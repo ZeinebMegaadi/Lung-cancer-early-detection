@@ -154,6 +154,21 @@ def numbers():
         put("testRecentN", f"{tr_['recent_subset']['rows']:,}".replace(",", "{,}"))
         put("testRecentCases", f"{tr_['recent_subset']['cases']}")
 
+    # post hoc checks (scripts/posthoc_checks.py): nothing fitted or selected
+    ph = RES / "posthoc"
+    if (ph / "test_slope_ci.json").exists():
+        for m, v in json.loads((ph / "test_slope_ci.json").read_text()).items():
+            if isinstance(v, dict):
+                put(f"test-{m}-slope-lo".replace("_", "-"), v["row_lo"], "{:.2f}")
+                put(f"test-{m}-slope-hi".replace("_", "-"), v["row_hi"], "{:.2f}")
+    if (ph / "age_band_calibration.csv").exists():
+        for r in pd.read_csv(ph / "age_band_calibration.csv").dropna(subset=["oe_ratio"]).itertuples():
+            k = f"ageband-{r.age_band}"
+            put(f"{k}-oe", r.oe_ratio, "{:.2f}")
+            put(f"{k}-cases", f"{r.cases}")
+            put(f"{k}-expected", r.expected, "{:.0f}")
+            put(f"{k}-auc", r.roc_auc, "{:.2f}")
+
     # historical
     e1 = pd.read_csv(HIST / "model_comparison.csv")
     e1 = e1[e1["analysis"] == "primary"]
@@ -264,6 +279,12 @@ def tables():
                                   "--" if pd.isna(r.C) else f"{r.C:g}", r"\texttt{" + r.artifact_sha256[:12] + "}"]
                                  for r in fm.itertuples()])
     co = pd.read_csv(RES / "final" / "coefficients_lr_reduced.csv").sort_values("coef_per_sd", ascending=False)
+    ab = RES / "posthoc" / "age_band_calibration.csv"
+    if ab.exists():
+        ab = pd.read_csv(ab).dropna(subset=["oe_ratio"])
+        write_table("age_bands", [[r.age_band.replace("-", "--"), f"{r.n:,}", r.cases, f"{r.expected:.1f}",
+                                   f"{r.oe_ratio:.2f}", f"{r.oe_lo:.2f}--{r.oe_hi:.2f}", f"{r.roc_auc:.2f}"]
+                                  for r in ab.itertuples()])
     write_table("coefficients", [[tex(r.column), f"{r.coef_per_sd:+.3f}", f"{r.odds_ratio_per_sd:.2f}"]
                                  for r in co.itertuples()])
 
@@ -287,13 +308,19 @@ def tables():
 
     if (RES / "test" / "test_metrics.csv").exists():
         tm = pd.read_csv(RES / "test" / "test_metrics.csv")
+        sci = RES / "posthoc" / "test_slope_ci.json"
+        sci = json.loads(sci.read_text()) if sci.exists() else {}
+
+        def slope_cell(r):
+            v = sci.get(r.model) if r.subset == "all" else None
+            return f(r.cal_slope) + (f" ({v['row_lo']:.2f}--{v['row_hi']:.2f})" if v else "")
         write_table("test_metrics", [[NAMES.get(r.model, tex(r.model)) + (" (recent $\\leq$2 y)" if r.subset != "all" else ""),
                                       f"{r.n:,}/{r.cases}", f"{r.ap:.4f}", f"{r.ap_row_lo:.4f}--{r.ap_row_hi:.4f}",
                                       f"{r.ap_psu_lo:.4f}--{r.ap_psu_hi:.4f}", f(r.roc_auc),
                                       f"{r.roc_auc_row_lo:.3f}--{r.roc_auc_row_hi:.3f}"] for r in tm.itertuples()])
         write_table("test_calibration", [[NAMES.get(r.model, tex(r.model)) + (" (recent)" if r.subset != "all" else ""),
                                           f(r.oe_ratio), f"{r.oe_ratio_row_lo:.2f}--{r.oe_ratio_row_hi:.2f}",
-                                          f(r.cal_intercept), f(r.cal_slope), f"{r.brier:.5f}",
+                                          f(r.cal_intercept), slope_cell(r), f"{r.brier:.5f}",
                                           f(r.scaled_brier, 4), f(r.ap_w, 4), f(r.roc_auc_w)] for r in tm.itertuples()])
         to = pd.read_csv(RES / "test" / "test_operating_points.csv")
         rows = []

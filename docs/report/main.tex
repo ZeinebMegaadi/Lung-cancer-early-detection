@@ -85,7 +85,7 @@ reverse-causation-prone} feature set, evaluated by repeated nested grouped cross
 repetitions), with XGBoost and a fuller feature set as sensitivity analyses. In cross-validation the primary model
 reached an average precision (AP) of \R{all-logreg-reduced-ap-mean} $\pm$ \R{all-logreg-reduced-ap-sd}
 (\R{all-logreg-reduced-lift}$\times$ the prevalence of \R{prevTrain}) and a ROC-AUC of
-\R{all-logreg-reduced-roc-auc-mean}, with good calibration (slope \R{all-logreg-reduced-cal-slope-mean}). Adding
+\R{all-logreg-reduced-roc-auc-mean}, and good overall calibration on the sample scale (slope \R{all-logreg-reduced-cal-slope-mean}); a post hoc check shows it is less well calibrated within age bands. Adding
 features that may follow a diagnosis (COPD, self-rated health, BMI, current vs former smoking) roughly doubled AP to
 \R{all-logreg-full-ap-mean}, which we read as an upper bound inflated by reverse causation. XGBoost did not improve on
 logistic regression. On the held-out test set, evaluated once, the frozen primary model reached AP

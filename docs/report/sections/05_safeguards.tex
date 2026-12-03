@@ -74,4 +74,8 @@ any decision is the only estimate free of that optimism. With \R{cTest} test cas
   probabilities (age-only model: slope 4.8). The superseded run is kept in
   \texttt{results/final\_v1/cv\_superseded\_ap\_selection/}. No final model had been trained and the test set had not
   been read.
+  \item Two checks were added \emph{after} the test evaluation, during a final audit
+  (\texttt{scripts/posthoc\_checks.py}): calibration by age band on the training out-of-fold predictions
+  (\cref{sec:ageband}) and a bootstrap interval for the test calibration slope. Both only re-read saved predictions;
+  no model, threshold or setting was changed because of them.
 \end{itemize}

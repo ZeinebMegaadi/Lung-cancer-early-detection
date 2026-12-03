@@ -82,12 +82,38 @@ Right: O/E per decile; low deciles hold very few expected cases. XGBoost's high 
 near-zero probabilities to adults among whom some cases occur, consistent with its slope below 1.}\label{fig:cv-cal}
 \end{figure}
 
-The logistic regressions are well calibrated on the sample scale: O/E $\approx$ 1, intercept $\approx$ 0 and slope
+Overall, the logistic regressions are well calibrated on the sample scale: O/E $\approx$ 1, intercept $\approx$ 0 and slope
 \R{all-logreg-reduced-cal-slope-mean} $\pm$ \R{all-logreg-reduced-cal-slope-sd} for the primary model. O/E alone would
 not show this; the slope and the decile plot do. XGBoost's slope (\R{all-xgb-reduced-cal-slope-mean}) means its
 probabilities are too extreme. The scaled Brier score is small for every model
 (primary: \R{all-logreg-reduced-scaled-brier-mean}). With a 0.4\% outcome the Brier score is dominated by the
 prevalence, so a small skill value is expected even for a useful ranking.
+
+\subsubsection*{Calibration by age band (post hoc, training rows only)}\label{sec:ageband}
+Overall calibration can hide miscalibration in subgroups. Subgroup calibration was not pre-specified; this check was
+added after the test evaluation and uses only the training out-of-fold predictions (repetition 0).
+
+\begin{table}[H]
+\centering\small
+\caption{Primary model by age band (training rows, repetition-0 out-of-fold predictions). O/E interval = exact
+Poisson interval for the observed count. Post hoc; no model or threshold was changed.}\label{tab:ageband}
+\begin{tabular}{lrrrrrr}
+\toprule
+Age & Adults & Cases & Expected & O/E & O/E 95\% & ROC-AUC in band \\
+\midrule
+\tablebody{generated/tab-age-bands.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+The model over-predicts in adults aged 18--49 (O/E \R{ageband-18-49-oe}: \R{ageband-18-49-cases} cases observed,
+\R{ageband-18-49-expected} expected) and under-predicts at 65--74 (O/E \R{ageband-65-74-oe}). Age enters the model as a
+single linear term on the log-odds scale, while a lifetime history accumulates steeply with age and flattens in the
+oldest group, where survivors die. An overall slope near 1 therefore does not mean that calibration holds in every
+group. Within an age band, ROC-AUC falls to \R{ageband-75-85-auc}--\R{ageband-18-49-auc}, which confirms that age carries
+most of the ranking. Sex and race/ethnicity groups were close to O/E 1, but that is largely by construction (they are
+model inputs), and several groups have too few cases to assess. A non-linear age term would be the natural fix; it
+would be a new model version evaluated in cross-validation, not a change to the frozen artifact.
 
 \subsection{Precision--recall and ROC curves}
 \begin{figure}[H]
@@ -162,8 +188,8 @@ Model & Rule & Threshold & Flagged \% OOF & Flagged \% refit & Recall OOF & Reca
 \begin{table}[H]
 \centering\footnotesize
 \caption{Lifetime-history cohort versus recent-diagnosis cohort (non-cases + cases diagnosed $\leq$ 2 years before
-interview; \R{dxLeTwoTrain} training cases). ROC-AUC and AP (lift) are comparable across cohorts; raw AP is not,
-because prevalence differs. Mean $\pm$ SD over 25 folds.}\label{tab:recent}
+interview; \R{dxLeTwoTrain} training cases). ROC-AUC is comparable across cohorts; AP is not, because it depends on prevalence (lift only partly
+corrects for that). Mean $\pm$ SD over 25 folds.}\label{tab:recent}
 \begin{adjustbox}{max width=\linewidth}\begin{tabular}{lrrrrr}
 \toprule
 Model & ROC-AUC (all) & ROC-AUC (recent) & AP all (lift) & AP recent (lift) & Slope (recent) \\
@@ -179,8 +205,10 @@ Model & ROC-AUC (all) & ROC-AUC (recent) & AP all (lift) & AP recent (lift) & Sl
 \end{figure}
 
 With only recently diagnosed cases, the primary model's ROC-AUC changes from \R{all-logreg-reduced-roc-auc-mean} to
-\R{recent-logreg-reduced-roc-auc-mean}. Its lift over chance does not fall. The identification is therefore not driven
-only by long-term survivors. The full set keeps a large advantage in the recent cohort, which fits the view that COPD
+\R{recent-logreg-reduced-roc-auc-mean}. On the test set the values are \R{test-lr-reduced-all-roc-auc} (all cases) and
+\R{test-lr-reduced-recent-le2-roc-auc} (\R{testRecentCases} recent cases). The identification is therefore not
+driven mainly by long-term survivors. It does not show that the features precede the cancer: recent cases also
+answered after their diagnosis, closer to the work-up. The full set keeps a large advantage in the recent cohort, which fits the view that COPD
 and self-rated health partly reflect the cancer and its recent work-up. With about 36 cases per fold the recent-cohort
 estimates are very noisy (AP coefficient of variation \R{recent-logreg-reduced-apcv}\%).
 
@@ -225,10 +253,10 @@ Model & $n$ / cases & AP & Row 95\% & PSU 95\% & ROC-AUC & Row 95\% \\
 \centering\scriptsize
 \caption{Test-set calibration and survey-weighted sensitivity. The row-bootstrap O/E interval keeps the number of
 cases fixed and is therefore too narrow; the PSU interval for the primary model is \R{test-lr-reduced-all-oe-ratio-psu-lo}--\R{test-lr-reduced-all-oe-ratio-psu-hi}.
-For the recent subset, O/E $<$ 1 is expected: the model predicts a lifetime history, and only recent cases are counted.}\label{tab:test-cal}
+The slope intervals were computed post hoc (\cref{sec:safeguards}). For the recent subset, O/E $<$ 1 is expected: the model predicts a lifetime history, and only recent cases are counted.}\label{tab:test-cal}
 \begin{adjustbox}{max width=\linewidth}\begin{tabular}{lrrrrrrrr}
 \toprule
-Model & O/E & O/E row 95\% & Intercept & Slope & Brier & Scaled Brier & AP (w) & ROC-AUC (w) \\
+Model & O/E & O/E row 95\% & Intercept & Slope (row 95\%) & Brier & Scaled Brier & AP (w) & ROC-AUC (w) \\
 \midrule
 \tablebody{generated/tab-test-calibration.tex}
 \bottomrule
@@ -265,7 +293,8 @@ Model & Rule & Threshold & Flagged (\%) & TP/FP/FN & Precision & Recall & Recall
 
 \textbf{Reading.} The primary model's test AP (\R{test-lr-reduced-all-ap};
 \R{test-lr-reduced-all-lift}$\times$ prevalence) and ROC-AUC (\R{test-lr-reduced-all-roc-auc}) fall inside the range
-of the CV folds. The calibration slope is \R{test-lr-reduced-all-cal-slope} and O/E is \R{test-lr-reduced-all-oe-ratio}.
+of the CV folds. The calibration slope is \R{test-lr-reduced-all-cal-slope} (95\% \R{test-lr-reduced-slope-lo}--\R{test-lr-reduced-slope-hi}):
+consistent with 1, but wide with \R{cTest} cases. O/E is \R{test-lr-reduced-all-oe-ratio}.
 At the frozen recall-0.60 threshold it flags \R{testop-lr-reduced-all-recall-060-flagged-pct}\% of test adults and
 finds \R{testop-lr-reduced-all-recall-060-recall} of cases (95\%
 \R{testop-lr-reduced-all-recall-060-recall-row-lo}--\R{testop-lr-reduced-all-recall-060-recall-row-hi}) with precision

@@ -62,8 +62,9 @@ Alternative visual demo: `python -m streamlit run app.py`. It uses the same `pre
   6× chance. That is modest, and we say so.
 - **ROC-AUC 0.86–0.87** looks strong only because false alarms are compared with ~28,000 non-cases. Precision, about
   0.02, is the honest everyday number.
-- **Calibration is good** on the sample scale (slope ≈ 1, O/E ≈ 1). This means the probabilities are honest, not that
-  the model is useful clinically.
+- **Calibration is good overall** on the sample scale (slope ≈ 1, test 1.05 with 95% 0.91–1.21; O/E ≈ 1). It is
+  **not** good within age bands: it over-predicts under 50 (O/E 0.41) and under-predicts at 65–74 (O/E 1.20), because
+  age enters linearly (post hoc, training rows). Good overall calibration does not make the model clinically useful.
 - **Full feature set AP ≈ 0.05–0.07:** higher, but it uses answers that can follow a diagnosis (COPD, health, BMI,
   quitting). It is an upper bound, not our result.
 - **The test set confirms CV.** With 111 cases the AP interval is 0.019–0.040, wide enough that it cannot rank models.
@@ -78,7 +79,9 @@ Alternative visual demo: `python -m streamlit run app.py`. It uses the same `pre
 | Why not use COPD if it helps? | It may be a consequence of the cancer work-up. NHIS does not date it, so we report it as a sensitivity analysis and upper bound. |
 | Did you tune on the test set? | No. Everything was chosen on training rows. The test set was evaluated once, by a command that refuses to run twice. We disclose that the test rows were described (not modelled) during the midterm. |
 | You changed the C-selection rule. Isn't that tuning? | It was changed after a training-only CV run showed AP cannot choose C (it over-shrank probabilities), before any final model or test use. The superseded run is kept and documented. |
-| Are the cases recent survivors only? | No. Only 219 of 570 were diagnosed ≤ 2 years before interview. A sensitivity analysis with only those cases gives a similar ROC-AUC (0.84 vs 0.86). |
+| Are the cases recent survivors only? | No. Only 219 of 570 were diagnosed ≤ 2 years before interview. A sensitivity analysis with only those cases gives a similar ROC-AUC (CV 0.84 vs 0.86; test 0.85 vs 0.87), so the result is not mainly about long-term survivors. It cannot show that features precede the cancer: recent cases also answered after diagnosis. |
+| Is it calibrated for everyone? | Overall yes; not by age. A post hoc training-only check shows O/E 0.41 under 50 and 1.20 at 65–74. A non-linear age term would be a new model version, not a change to the frozen one. |
+| How do we know the test set was used once? | The command refuses to run twice; its lock file records the hashes of the three artifacts, which match the committed files, and the saved predictions reproduce from them. Logs and file times show the order (CV, train, test). Everything was committed together afterwards, so this rests on those records, not on an earlier commit. |
 | Is the survey design used? | Weighted metrics are a sensitivity only, plus a PSU-cluster bootstrap on the test set. This is not a full design-based validation. |
 | Is the USPSTF comparison fair? | It is a proxy (age 50–80 and ever smoked). NHIS lacks pack-years and quit years, so it is not real eligibility. We compare at matched recall and matched workload only. |
 | Is it deployed? | It is a Dockerized research inference service with tests: an engineering demonstration, not a clinical deployment. |

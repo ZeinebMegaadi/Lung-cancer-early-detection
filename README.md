@@ -54,7 +54,10 @@ supports.
 | --- | --- | --- | --- |
 | CV, primary (25 folds, mean ± SD) | 0.024 ± 0.005 | 0.855 ± 0.017 | 0.99 |
 | CV, full feature set (upper bound) | 0.048 ± 0.007 | 0.895 | 1.01 |
-| **Test, primary (once)** | **0.025** (95% 0.019–0.040) | **0.867** (0.840–0.892) | 1.05 |
+| **Test, primary (once)** | **0.025** (95% 0.019–0.040) | **0.867** (0.840–0.892) | 1.05 (0.91–1.21) |
+
+Calibration is good **overall**, not within age bands: a post hoc check on training out-of-fold predictions gives
+O/E 0.41 at ages 18–49 and 1.20 at 65–74, because age enters linearly (`scripts/posthoc_checks.py`, report §9.3).
 
 At the frozen threshold (training recall 0.60), the primary model flags 12.4% of test adults and finds 62% of cases.
 Precision is 0.020. The age/ever-smoking proxy flags 21.8% for 67% of cases (precision 0.012).
@@ -104,6 +107,7 @@ python -m lung_cancer_pipeline build-cohort         # corrected cohort; asserts 
 python -m lung_cancer_pipeline cv --workers 16      # repeated nested grouped CV (about 6 min on 20 cores)
 python -m lung_cancer_pipeline train                # frozen artifacts -> models/final_v1 (about 30 s)
 python -m lung_cancer_pipeline figures              # figures from the saved CSVs
+python scripts/posthoc_checks.py                    # post hoc: age-band calibration (training), test slope interval
 ```
 
 Seeds are fixed: 42, with outer-CV repetitions using 42–46. Logs go to `results/final_v1/logs/`. All settings are in
@@ -159,7 +163,7 @@ Latest run: **52 passed, 0 failed, 0 skipped** (`results/final_v1/verification/p
 
 ## 11. Research report
 
-[docs/report/project_research_report.pdf](docs/report/project_research_report.pdf), 44 pages. To rebuild it (needs
+[docs/report/project_research_report.pdf](docs/report/project_research_report.pdf), 45 pages. To rebuild it (needs
 `pdflatex` and `bibtex`, e.g. MiKTeX or TeX Live):
 
 ```bash
@@ -174,7 +178,8 @@ The midterm report is unchanged in `report/`.
 - Features are reported at interview. Reverse causation is possible even in the reduced set, and the full set's higher
   AP is an upper bound.
 - Signal is weak: age and smoking carry most of it. Precision at useful recall is about 2%.
-- Probabilities are on the **unweighted NHIS sample** scale (0.41%), not the US population's (about 0.31%).
+- Probabilities are on the **unweighted NHIS sample** scale (0.41%), not the US population's (about 0.31%), and are
+  mis-calibrated across age bands (over-predicted under 50, under-predicted at 65–74).
 - Validation is internal: grouped CV and one split of the same survey. Weighted metrics are a sensitivity, not
   design-based inference.
 - The comparator is a **USPSTF-age/ever-smoking proxy**, not USPSTF eligibility (no pack-years or quit years).

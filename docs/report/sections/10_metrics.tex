@@ -70,7 +70,9 @@ Whether predicted probabilities match observed frequencies. If 1,000 adults each
   \item \textbf{Calibration intercept} (calibration-in-the-large): 0 is ideal; positive means predictions are too low
   overall. Test: \R{test-lr-reduced-all-cal-intercept}.
   \item \textbf{Calibration slope}: 1 is ideal; below 1 means predictions are too extreme (overfitting), above 1 too
-  timid. Test: \R{test-lr-reduced-all-cal-slope} \citep{vancalster2019}.
+  timid. Test: \R{test-lr-reduced-all-cal-slope} (95\% \R{test-lr-reduced-slope-lo}--\R{test-lr-reduced-slope-hi})
+  \citep{vancalster2019}. A slope near 1 overall does not guarantee calibration within subgroups
+  (\cref{sec:ageband}).
   \item \textbf{Reliability plot}: observed versus predicted by score decile (\cref{fig:test-cal}).
 \end{itemize}
 Calibration here is on the \emph{unweighted NHIS sample} scale (0.41\% prevalence), not the US population's.

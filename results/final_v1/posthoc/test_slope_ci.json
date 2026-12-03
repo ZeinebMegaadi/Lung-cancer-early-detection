@@ -1,0 +1,18 @@
+{
+  "lr_reduced": {
+    "cal_slope": 1.049483374602216,
+    "row_lo": 0.908643935210285,
+    "row_hi": 1.211172976056129
+  },
+  "lr_full": {
+    "cal_slope": 1.0300687816384702,
+    "row_lo": 0.9032997785842501,
+    "row_hi": 1.1684827701878449
+  },
+  "xgb_reduced": {
+    "cal_slope": 0.8946399759563542,
+    "row_lo": 0.7508239255700518,
+    "row_hi": 1.059578340839123
+  },
+  "note": "row bootstrap, cases and non-cases resampled separately, model fixed; computed post hoc"
+}

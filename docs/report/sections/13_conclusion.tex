@@ -15,7 +15,7 @@
   with a verified artifact, tests, an API and Docker.
   \item[What the final results show] On the reduced features: AP \R{all-logreg-reduced-ap-mean} in CV and
   \R{test-lr-reduced-all-ap} on test (about \R{test-lr-reduced-all-lift}$\times$ chance), ROC-AUC
-  $\approx$ \R{test-lr-reduced-all-roc-auc}, good calibration on the sample scale. At matched recall it flags fewer
+  $\approx$ \R{test-lr-reduced-all-roc-auc}, good overall calibration on the sample scale (not within age bands). At matched recall it flags fewer
   adults than the age/ever-smoking proxy, at a precision near 0.02. The full feature set roughly doubles AP; that is
   an upper bound.
   \item[Limitations] Lifetime history, survivor bias, reverse causation, self-report, internal validation only, sample-scale
