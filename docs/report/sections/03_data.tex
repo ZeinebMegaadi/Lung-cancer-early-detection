@@ -1,0 +1,105 @@
+\section{Dataset and cohort construction}\label{sec:data}
+
+\subsection{NHIS 2019--2023}
+The NHIS is an annual, nationally representative, cross-sectional household interview survey of the US civilian
+non-institutionalised population, run by the National Center for Health Statistics \citep{nhis2019}. One randomly
+selected adult per household answers the \emph{Sample Adult} questionnaire. We pool the 2019--2023 public-use adult
+files. The midterm cleaning pipeline (\texttt{scripts/build\_clean\_dataset.py}) recodes the answers. The final pipeline
+(\texttt{python -m lung\_cancer\_pipeline build-cohort}) then builds the corrected modelling cohort and asserts its
+counts on every run.
+
+\subsection{Target definition}
+\begin{itemize}
+  \item \textbf{1 (case):} \texttt{CANEV\_A = 1} (ever told cancer) and \texttt{LUNGCAN\_A = 1} (the cancer was lung cancer).
+  \item \textbf{0:} \texttt{CANEV\_A = 2} (never told any cancer), or \texttt{CANEV\_A = 1} and \texttt{LUNGCAN\_A = 2} (another cancer).
+  \item \textbf{Removed:} refused, not ascertained or ``don't know'' answers (codes 7/8/9) to either question.
+\end{itemize}
+The builder recomputes the target from the raw codes and checks that it equals the clean file for every row.
+
+\subsection{Cohort flow and the corrected population}
+The 2020 NHIS file contains 10,415 adults who had already been interviewed in 2019 (the CDC ``longitudinal''
+sub-sample, \texttt{adultlong20}). Keeping both of their rows would put the same person in the data twice, possibly once in
+training and once in test. Following CDC guidance for pooled cross-sectional analysis, their 2020 rows are dropped and
+the 2019 rows kept \citep{nhis2019}. The earlier test split of 29,986 rows / 124 cases contained such duplicates and
+is \textbf{not used}.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=7mm and 10mm, box/.style={draw=ink, rounded corners=2pt, fill=soft, align=center,
+  font=\small, minimum width=5.6cm, inner sep=4pt}, ex/.style={draw=gray, rounded corners=2pt, align=left, font=\footnotesize,
+  text width=5.2cm, inner sep=4pt}, ar/.style={-{Stealth[length=2.2mm]}, thick, ink}]
+\node[box] (raw) {NHIS adult files 2019--2023\\ interviews with a known target: 149{,}928 (619 cases)};
+\node[box, below=12mm of raw] (pop) {\textbf{Corrected cohort}: \R{nAll} adults, \R{cAll} cases\\ one row per participant};
+\coordinate (mid) at ($(raw.south)!0.5!(pop.north)$);
+\node[ex, anchor=west] (drop) at ($(mid) + (3.6, 0)$) {Excluded: 10{,}401 rows that are 2020 re-interviews of 2019 adults
+(their 2019 rows are kept).};
+\node[box, below left=9mm and -2.6cm of pop] (tr) {\textbf{Training}: \R{nTrain} adults\\ \R{cTrain} cases (\R{prevTrainPct}\%)\\[-1pt]
+\footnotesize all CV, selection, thresholds, final fit};
+\node[box, below right=9mm and -2.6cm of pop] (te) {\textbf{Held-out test}: \R{nTest} adults\\ \R{cTest} cases (\R{prevTestPct}\%)\\[-1pt]
+\footnotesize evaluated once, after freezing};
+\node[box, below=9mm of tr] (rec) {Recent-diagnosis sensitivity cohort (training)\\ \R{nonCasesTrain} non-cases + \R{dxLeTwoTrain} cases
+diagnosed $\leq$ 2 y};
+\node[ex, below=9mm of te, text width=5.4cm] (recex) {Excluded from the sensitivity cohort only (never relabelled):
+\R{dxGtTwoTrain} training cases diagnosed $>$ 2 years before interview and \R{dxUnkTrain} with undeterminable timing.};
+\draw[ar] (raw) -- (pop);
+\draw[ar, gray] (mid) -- (drop.west);
+\draw[ar] (pop) -- (tr);
+\draw[ar] (pop) -- (te);
+\draw[ar] (tr) -- (rec);
+\draw[ar, gray] (rec) -- (recex);
+\end{tikzpicture}
+\caption{Cohort construction. Counts are generated from \texttt{data/processed/cohort\_summary.json}; the builder
+asserts them on every run. Train/test labels are the unchanged midterm split (stratified, seed 42).}\label{fig:flow}
+\end{figure}
+
+No participant appears in both training and test, and no participant appears twice (asserted, and tested in
+\texttt{tests/test\_data.py}). Only 2019$\leftrightarrow$2020 participants can be linked. A person sampled
+independently in two other years cannot be detected, which is expected to be rare.
+
+\subsection{Positive-class prevalence}
+Cases are \R{prevTrainPct}\% of training adults: about 1 in 240. A model that always answers ``no'' is 99.6\%
+accurate and useless, which is why accuracy is never reported as a performance measure (\cref{sec:metrics}).
+
+\subsection{Survey weights and design}
+NHIS oversamples some groups. Each adult has a weight describing how many US adults they represent. For pooling, each
+annual weight is divided by the number of years (5). In 2020 the partial-sample weight \texttt{WTSA\_P} is used,
+because the 2020 sample combines a new sample with re-interviews \citep{nhis2019}. The strata (\texttt{PSTRAT}) and
+primary sampling units (\texttt{PPSU}) are kept unchanged. All models are trained \emph{unweighted}. Survey-weighted
+metrics are reported only as a \emph{sensitivity analysis}. They are not a design-based validation: the
+cross-validation does not respect strata and PSUs. The only design-aware uncertainty we compute is a PSU-cluster
+bootstrap on the test set (\cref{sec:test}).
+
+\subsection{Participant grouping}
+All folds are built with \texttt{StratifiedGroupKFold}, grouped by participant. After the population correction each
+participant has one row, so grouping is a safeguard rather than a necessity: the guarantee does not depend on the
+correction having been applied.
+
+\subsection{Diagnosis timing: definition of the recent-diagnosis cases}\label{sec:timing}
+The raw variable \texttt{LUNGAGETC\_A} (age at lung-cancer diagnosis) gives the time from diagnosis to interview as
+interview age $-$ diagnosis age. Both ages are top-coded at 85 (``85 or older''), so the exact rule is:
+\begin{itemize}
+  \item \textbf{$\leq$ 2 years:} interview age $<$ 85, diagnosis age $<$ 85, and $0 \leq$ difference $\leq 2$:
+        \R{dxLeTwo} cases (\R{dxLeTwoTrain} training, \R{dxLeTwoTest} test);
+  \item \textbf{$>$ 2 years:} exact difference $>$ 2, or interview age 85+ with $85 -$ diagnosis age $>$ 2 (a lower
+        bound, so certainly $>$ 2): \R{dxGtTwo} cases;
+  \item \textbf{undeterminable:} an age not ascertained (\R{dxUnkNA} cases), or interview age 85+ where the lower bound is
+        $\leq$ 2 (\R{dxUnkTop} cases): \R{dxUnk} cases in total.
+\end{itemize}
+\R{dxLeTwo} + \R{dxGtTwo} + \R{dxUnk} = \R{cAll}.
+
+\keybox{\textbf{Reconciliation with the Phase~A audit.} The audit reported 219 cases $\leq$ 2 years, 547 with a known
+diagnosis age and 23 unknown. Our rule reproduces 219, 138 ($\leq$ 1 year) and 332 ($\leq$ 5 years) exactly among the
+\R{dxExact} cases with an exact interval. The audit's ``547 known'' used a different denominator: diagnosis age not
+top-coded, while interview age could be. The brief's ``351 older + 23 unknown'' therefore does not add up to 570. The
+classification above is complete and every case falls in exactly one group.}
+
+\subsection{Limitations of the outcome}
+\begin{itemize}
+  \item \textbf{Lifetime history, not incidence.} Cases may have been diagnosed decades earlier.
+  \item \textbf{Prevalent survivors.} People who died of lung cancer before the survey are absent. Long-term survivors
+        (often early-stage, surgically treated) are over-represented.
+  \item \textbf{Self-report.} Misclassification is possible. \R{multiCancer} cases report more than one cancer, and a
+        ``lung cancer'' may be a metastasis.
+  \item \textbf{Timing of features.} Age is age at interview. Smoking status, health and conditions are reported after
+        most diagnoses.
+\end{itemize}

@@ -1,0 +1,77 @@
+\section{Data leakage and methodological safeguards}\label{sec:safeguards}
+
+Leakage means information the model would not have at prediction time reaching its training or selection. With
+\R{cTrain} training cases, even small leaks could inflate results more than any modelling choice. The safeguards
+below are enforced in code (assertions) and checked by automated tests (\cref{sec:tests}).
+
+\begin{table}[H]
+\centering\small
+\caption{Safeguards, how they are enforced, and where they are checked.}\label{tab:safeguards}
+\begin{tabularx}{\linewidth}{p{3.6cm} L p{3.9cm}}
+\toprule
+Safeguard & Implementation & Check \\
+\midrule
+One row per participant & 2020 re-interviews of 2019 adults removed; \texttt{participant} id for every row & \texttt{build\_cohort} assertions; \texttt{test\_cohort\_counts\_and\_integrity} \\
+Train/test separation & midterm split kept; test rows only returned by \texttt{load\_cohort(..., allow\_test=True)} & \texttt{test\_test\_rows\_need\_explicit\_permission}; zero participant overlap asserted \\
+Participant-grouped folds & \texttt{StratifiedGroupKFold} by participant, outer and inner & \texttt{test\_grouped\_folds\_keep\_participants\_together} \\
+Fold-local preprocessing & age median, one-hot encoder and scaler live inside the sklearn \texttt{Pipeline} and are fitted on the fit rows only; categories fixed by the schema, not learned & \texttt{test\_age\_imputed\_with\_fit\_rows\_median\_only} \\
+Nested selection & inner folds partition the outer-training rows only; $C$ chosen there & assertion in \texttt{cv.outer\_task}; \texttt{test\_outer\_task\_rejects\_overlapping\_rows} \\
+Training-side thresholds & thresholds chosen on inner out-of-fold predictions, applied once to the outer fold & \texttt{test\_outer\_fold\_uses\_no\_validation\_labels} (flipping validation labels changes nothing) \\
+No rule leakage & proxy-derived flags (\texttt{screening\_age\_smoker}) never used as features & feature sets in \texttt{config.py} \\
+Single test evaluation & \texttt{evaluate-test} refuses to run if results exist & lock file \texttt{results/final\_v1/test/test\_run.json} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Validation workflow}
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\small, box/.style={draw=ink, rounded corners=2pt, fill=soft, align=center, inner sep=4pt},
+  hold/.style={draw=accent, very thick, rounded corners=2pt, fill=white, align=center, inner sep=4pt},
+  ar/.style={-{Stealth[length=2.2mm]}, thick, ink}]
+\node[box, minimum width=12.5cm] (pop) {Corrected cohort: \R{nAll} adults, \R{cAll} cases};
+\node[box, below left=7mm and -5.2cm of pop, minimum width=8.2cm] (tr) {Training rows: \R{nTrain} adults, \R{cTrain} cases};
+\node[hold, below right=7mm and -3.6cm of pop, minimum width=3.6cm] (te) {Held-out test\\ \R{nTest} / \R{cTest}};
+\node[box, below=7mm of tr, minimum width=8.2cm, text width=7.9cm] (outer) {\textbf{Outer loop}: 5 grouped folds $\times$ 5 repetitions\\
+each fold: $\approx$\R{all-logreg-reduced-n} validation adults, $\approx$92 cases};
+\node[box, below=6mm of outer, text width=7.9cm] (inner) {\textbf{Inner loop} (outer-training rows only): 3 grouped folds\\
+choose $C$ (log-loss) \,$\rightarrow$\, inner out-of-fold scores \,$\rightarrow$\, thresholds};
+\node[box, below=6mm of inner, text width=7.9cm] (refit) {Refit on all outer-training rows \,$\rightarrow$\, score the outer fold \textbf{once}\\
+AP, ROC-AUC, calibration, confusion counts at the inner thresholds};
+\node[box, below=6mm of refit, text width=7.9cm] (final) {\textbf{Final models}: same procedure on all training rows\\
+(5-fold grouped CV for $C$ and thresholds, then one fit) \,$\rightarrow$\, frozen artifacts};
+\node[hold, right=8mm of final, text width=3.4cm] (eval) {Single test evaluation\\ (frozen models, frozen thresholds)};
+\draw[ar] (pop) -- (tr); \draw[ar] (pop) -- (te);
+\draw[ar] (tr) -- (outer); \draw[ar] (outer) -- (inner); \draw[ar] (inner) -- (refit); \draw[ar] (refit) -- (final);
+\draw[ar] (final) -- (eval); \draw[ar, accent] (te) |- (eval);
+\end{tikzpicture}
+\caption{Validation workflow. Everything inside the training rows (left column) is repeated within every outer fold;
+the test rows (blue boxes) are used once, by frozen models.}\label{fig:cv-workflow}
+\end{figure}
+
+\subsection{Disclosure: earlier descriptive inspection of the test rows}
+During the midterm, the test rows were inspected \emph{descriptively}: prevalence, PCA variance and the recall and
+precision of the age/ever-smoking rule were computed on them. They were never used for fitting, feature selection,
+tuning, model selection or threshold selection. The test set is therefore not ``untouched'', but it was not used to
+make any modelling decision. It was evaluated once, after the methodology, models and thresholds were frozen
+(\cref{sec:test}).
+
+\subsection{Why one final test evaluation still matters}
+Cross-validation estimates are reused to make decisions, for example which feature set is primary and which $C$
+grid to use. Every decision adds a little optimism \citep{varma2006,cawley2010}. A test set that played no part in
+any decision is the only estimate free of that optimism. With \R{cTest} test cases its uncertainty is wide, so it
+\emph{confirms} the CV picture rather than ranking models.
+
+\subsection{Post hoc decisions, recorded honestly}
+\begin{itemize}
+  \item The E3 convergence correction (LR outer fold 2, configuration 18 $\rightarrow$ 12) was adopted after E2's outer
+  results were seen. It used inner information only, and the original version is kept as a sensitivity analysis
+  (audit M6).
+  \item The recall target 0.60 was set from the proxy's recall on all training rows, including the rows later used
+  for outer validation. It is a design constant, not a fitted value (audit M5).
+  \item The final pipeline's $C$-selection rule was changed from inner AP to inner log-loss after a first CV run, on
+  training rows only, showed that AP cannot tell $C$ values apart and that its tie-break produced over-shrunk
+  probabilities (age-only model: slope 4.8). The superseded run is kept in
+  \texttt{results/final\_v1/cv\_superseded\_ap\_selection/}. No final model had been trained and the test set had not
+  been read.
+\end{itemize}

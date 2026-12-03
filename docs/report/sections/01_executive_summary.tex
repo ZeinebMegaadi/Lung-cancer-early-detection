@@ -1,0 +1,49 @@
+\section{Executive summary}\label{sec:exec}
+
+\paragraph{What we set out to do.} The project began as ``lung-cancer early detection'' from survey data. The data we
+have cannot support that goal (\cref{sec:scope}). The question we can answer is narrower: \emph{how well do survey
+answers separate adults who report having ever been told they had lung cancer from adults who do not, and which
+characteristics carry that separation?}
+
+\paragraph{Data.} The US National Health Interview Survey (NHIS) adult files for 2019--2023 \citep{nhis2019}. After
+removing the 2020 re-interviews of 2019 participants, the corrected cohort has \R{nAll} adults and \R{cAll} cases
+(\R{prevTrainPct}\% in the training split). The midterm split is kept: \R{nTrain} adults (\R{cTrain} cases) for all
+model development and \R{nTest} adults (\R{cTest} cases) held out and evaluated once, at the end.
+
+\paragraph{What the model predicts.} A probability, on the scale of the unweighted NHIS sample, that an adult with
+given answers \emph{reports a lifetime lung-cancer history}. The cases are mostly survivors interviewed a median of
+\R{dxMedian} years after diagnosis. The model is therefore neither a screening tool nor a future-risk estimate.
+
+\paragraph{What the experiments found.}
+\begin{itemize}
+  \item \textbf{Historical E1--E3} (37 features, \cref{sec:previous}). Sixteen model variants, nested tuning and
+  threshold rules all landed at AP $\approx$ 0.045--0.051 and ROC-AUC $\approx$ 0.89--0.90. No model family was
+  convincingly better. Class weighting and undersampling did not improve ranking and destroyed calibration.
+  \item \textbf{Audit} (\cref{sec:why}). Age alone gives ROC-AUC $\approx$ 0.79, and age plus smoking $\approx$ 0.85.
+  About half of the remaining lift came from COPD, self-rated health, BMI and current-versus-former smoking: features
+  that can be \emph{consequences} of a diagnosis.
+  \item \textbf{Final design} (\cref{sec:method,sec:results}). Primary model: unweighted L2 logistic regression on
+  the reduced, less reverse-causation-prone features. Repeated nested CV gives AP \R{all-logreg-reduced-ap-mean}
+  $\pm$ \R{all-logreg-reduced-ap-sd} (\R{all-logreg-reduced-lift}$\times$ prevalence), ROC-AUC
+  \R{all-logreg-reduced-roc-auc-mean} and calibration slope \R{all-logreg-reduced-cal-slope-mean}. The full feature
+  set reaches AP \R{all-logreg-full-ap-mean} (higher in all \R{pair-all-logreg-full-logreg-reduced-ap-wins} of 25
+  folds); we treat that as an upper bound contaminated by reverse causation. XGBoost matches but does not beat
+  logistic regression.
+  \item \textbf{Held-out test} (evaluated once, \cref{sec:test}). Primary model: AP \R{test-lr-reduced-all-ap}
+  (row-bootstrap 95\% interval \R{test-lr-reduced-all-ap-row-lo}--\R{test-lr-reduced-all-ap-row-hi}), ROC-AUC
+  \R{test-lr-reduced-all-roc-auc}, O/E \R{test-lr-reduced-all-oe-ratio}. These are consistent with cross-validation.
+\end{itemize}
+
+\paragraph{Why performance is modest.} The outcome is rare (about 1 adult in 240). The available answers carry little
+information about it beyond age and smoking. The target is a lifetime history held by survivors. More model
+complexity, more tuning or class weighting did not help, and none of these can fix the target.
+
+\paragraph{What the system can and cannot do.} It can rank survey respondents by similarity to adults who report a
+lung-cancer history, with honestly calibrated probabilities on the NHIS sample scale, through a reproducible pipeline,
+a validated API and a Docker container. It cannot detect cancer, diagnose it, predict who will develop it, or replace
+clinical screening criteria.
+
+\keybox{\textbf{One-sentence message for the professor.} With a cross-sectional lifetime-history target, survey answers
+identify adults reporting a lung-cancer history about \R{all-logreg-reduced-lift} times better than chance using
+features less likely to be consequences of the cancer, and about twice that with features that may be consequences.
+The honest contribution is the methodology, the uncertainty and the limits, not a high score.}

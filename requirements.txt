@@ -10,7 +10,22 @@ scipy>=1.11,<2
 matplotlib>=3.8,<4
 seaborn>=0.13,<0.14
 statsmodels>=0.14,<0.16
+# modelling (scripts/modelling.py); tested with xgboost 3.4.1, imbalanced-learn 0.14.2, psutil 7.2.2
+xgboost>=3.4,<4
+imbalanced-learn>=0.14,<0.15
+psutil>=5.9,<8
+# demonstration app (app.py); tested with streamlit 1.67.0
+streamlit>=1.40,<2
 # notebook (notebooks/lung_cancer_project.ipynb)
 jupyter>=1.0,<2
 ipykernel>=6.29,<8
 nbconvert>=7.16,<8
+# final pipeline (src/lung_cancer_pipeline, api/, tests/); tested with skops 0.16.0, fastapi 0.165.0,
+# pydantic 2.14.4, uvicorn 0.54.0, httpx 0.28.1, pytest 9.2.0. The Docker image pins its runtime set in
+# requirements-api.txt. Install the package itself with:  pip install -e .
+skops>=0.16,<0.17
+fastapi>=0.115,<1
+pydantic>=2.7,<3
+uvicorn>=0.30,<1
+httpx>=0.27,<1
+pytest>=8,<10

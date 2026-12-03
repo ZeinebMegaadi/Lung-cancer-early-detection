@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "lung-cancer-pipeline"
+version = "1.0.0"
+description = "Research pipeline: cross-sectional identification of adults reporting a lung-cancer history (NHIS 2019-2023)"
+requires-python = ">=3.11"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src", "."]
+markers = [
+    "data: needs the NHIS data files and data/processed/cohort.csv.gz",
+    "artifact: needs the trained artifact in models/final_v1",
+    "docker: needs the running container (set LCP_API_URL)",
+]
+filterwarnings = ["ignore::DeprecationWarning:skops"]

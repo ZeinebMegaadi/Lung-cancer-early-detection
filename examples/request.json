@@ -1,0 +1,13 @@
+{
+  "age": 62,
+  "sex": "Female",
+  "race_ethnicity": "White",
+  "education": "Some college",
+  "income_group": "Middle",
+  "smoking_status": "Former",
+  "ever_ecigarette": "No",
+  "asthma": "No",
+  "hypertension": "Yes",
+  "heart_disease": "No",
+  "diabetes": "No"
+}

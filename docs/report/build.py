@@ -1,0 +1,368 @@
+"""Build the research report:   python docs/report/build.py
+
+1. generated/numbers.tex : every number quoted in the prose, as \\R{key}, read from the saved outputs
+   generated/tab_*.tex   : table bodies built from the saved CSVs
+2. figures/              : copies of the figures used (sources: results/final_v1/figures, results/modelling/figures,
+                           results/figures)
+3. pdflatex -> bibtex -> pdflatex x2 -> project_research_report.pdf
+4. checks: undefined references/citations, missing \\R keys, overfull boxes, missing figures.
+Nothing here computes a result; it only formats what the pipeline saved.
+"""
+import json
+import re
+import shutil
+import subprocess
+import sys
+import xml.etree.ElementTree as ET
+from pathlib import Path
+
+import pandas as pd
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[1]
+RES = ROOT / "results" / "final_v1"
+HIST = ROOT / "results" / "modelling"
+GEN, FIGDIR = HERE / "generated", HERE / "figures"
+R = {}
+
+
+def put(key, value, fmt="{:.3f}"):
+    R[key] = value if isinstance(value, str) else fmt.format(value)
+
+
+def tex(s):
+    return str(s).replace("_", r"\_").replace("%", r"\%").replace("&", r"\&")
+
+
+def f(x, d=3):
+    return "--" if pd.isna(x) else f"{x:.{d}f}"
+
+
+def write_table(name, rows):
+    (GEN / f"tab-{name.replace('_', '-')}.tex").write_text("\n".join(" & ".join(map(str, r)) + r" \\" for r in rows) + "\n",
+                                         encoding="utf-8")
+
+
+NAMES = {"logreg_age_only": "LR, age only", "logreg_age_smoking": "LR, age + ever-smoking",
+         "logreg_reduced": r"\textbf{LR, reduced (primary)}", "xgb_reduced": "XGBoost, reduced",
+         "logreg_full": "LR, full", "xgb_full": "XGBoost, full", "uspstf_proxy": "USPSTF-age/ever-smoking proxy",
+         "lr_reduced": r"\textbf{LR, reduced (primary)}", "lr_full": "LR, full", "logreg": "Logistic regression",
+         "brf": "Balanced random forest", "xgb": "XGBoost", "dummy": "Prior (no skill)"}
+OPS = {"recall_0.60": "recall $\\geq$ 0.60", "max_f1": "max F1", "matched_workload": "matched workload",
+       "fixed_0.5": "fixed 0.5", "rule": "rule"}
+
+
+def numbers():
+    s = json.loads((ROOT / "data" / "processed" / "cohort_summary.json").read_text())
+    tr, te = s["by_split"]["train"], s["by_split"]["test"]
+    for k, v in {"nAll": s["rows"], "cAll": s["cases"], "nTrain": tr["rows"], "cTrain": tr["cases"],
+                 "nTest": te["rows"], "cTest": te["cases"], "dxLeTwo": s["dx_group_all_cases"]["le2"],
+                 "dxGtTwo": s["dx_group_all_cases"]["gt2"], "dxUnk": s["dx_group_all_cases"]["unknown"],
+                 "dxLeTwoTrain": tr["dx_group"]["le2"], "dxLeTwoTest": te["dx_group"]["le2"],
+                 "dxGtTwoTrain": tr["dx_group"]["gt2"], "dxUnkTrain": tr["dx_group"]["unknown"],
+                 "dxGtTwoTest": te["dx_group"]["gt2"], "dxUnkTest": te["dx_group"]["unknown"],
+                 "dxUnkNA": s["dx_unknown_not_ascertained"], "dxUnkTop": s["dx_unknown_topcoded_ambiguous"],
+                 "dxExact": s["years_since_dx_exact_n"], "dxLeOne": s["years_since_dx_le1"],
+                 "dxLeFive": s["years_since_dx_le5"], "multiCancer": s["cases_multiple_cancers"],
+                 "nonCasesTrain": tr["dx_group"]["non-case"], "nonCasesTest": te["dx_group"]["non-case"]}.items():
+        put(k, f"{v:,}".replace(",", "{,}"))
+    put("dxMedian", s["years_since_dx_median"], "{:.0f}")
+    put("prevTrainPct", 100 * tr["cases"] / tr["rows"], "{:.2f}")
+    put("prevTrain", tr["cases"] / tr["rows"], "{:.4f}")
+    put("prevTestPct", 100 * te["cases"] / te["rows"], "{:.2f}")
+    put("cohortSha", s["sha256"][:12])
+
+    cvs = pd.read_csv(RES / "cv" / "summary.csv")
+    for r in cvs.itertuples():
+        k = f"{r.cohort}-{r.analysis}".replace("_", "-")
+        for m in ("ap", "roc_auc", "ap_w", "roc_auc_w", "cal_slope", "cal_intercept", "oe_ratio", "scaled_brier",
+                  "brier", "prevalence"):
+            for st in ("mean", "sd", "min", "max", "sd_of_rep_means"):
+                d = 4 if m in ("ap", "ap_w", "brier", "prevalence", "scaled_brier") else 3
+                put(f"{k}-{m}-{st}".replace("_", "-"), getattr(r, f"{m}_{st}"), f"{{:.{d}f}}")
+        put(f"{k}-apcv", 100 * r.ap_cv, "{:.0f}")
+        put(f"{k}-lift", r.ap_mean / r.prevalence_mean, "{:.1f}")
+        put(f"{k}-cases", r.cases_mean, "{:.0f}")
+        put(f"{k}-n", r.n_mean, "{:,.0f}")
+        R[f"{k}-n"] = R[f"{k}-n"].replace(",", "{,}")
+    ops = pd.read_csv(RES / "cv" / "operating_summary.csv")
+    for r in ops.itertuples():
+        k = f"{r.cohort}-{r.analysis}-{r.operating_point}".replace("_", "-").replace(".", "")
+        for m in ("flagged_pct", "precision", "recall", "specificity", "f1"):
+            put(f"{k}-{m}".replace("_", "-"), getattr(r, f"{m}_mean"), "{:.1f}" if m == "flagged_pct" else "{:.3f}")
+            put(f"{k}-{m}-sd".replace("_", "-"), getattr(r, f"{m}_sd"), "{:.1f}" if m == "flagged_pct" else "{:.3f}")
+        put(f"{k}-thrmin", r.threshold_min, "{:.4f}")
+        put(f"{k}-thrmax", r.threshold_max, "{:.4f}")
+        put(f"{k}-recallmin", r.recall_min)
+        put(f"{k}-recallmax", r.recall_max)
+    pr = pd.read_csv(RES / "cv" / "paired.csv")
+    for r in pr.itertuples():
+        k = f"pair-{r.cohort}-{r.a}-{r.b}-{r.metric}".replace("_", "-")
+        put(f"{k}-mean", r.mean_diff, "{:.4f}")
+        put(f"{k}-sd", r.sd_diff, "{:.4f}")
+        put(f"{k}-wins", f"{r.folds_a_higher}")
+    cfg = json.loads((RES / "cv" / "run_config.json").read_text())
+    put("cvWall", cfg["wall_s"] / 60, "{:.0f}")
+    put("cvTasks", f"{cfg['tasks']}")
+
+    fm = pd.read_csv(RES / "final" / "final_models.csv")
+    for r in fm.itertuples():
+        put(f"final-{r.model}-C".replace("_", "-"), "--" if pd.isna(r.C) else f"{r.C:g}")
+        put(f"final-{r.model}-version".replace("_", "-"), tex(r.model_version))
+        put(f"final-{r.model}-sha".replace("_", "-"), r.artifact_sha256[:12])
+    th = pd.read_csv(RES / "final" / "threshold_transfer.csv")
+    for r in th.itertuples():
+        k = f"tr-{r.model}-{r.operating_point}".replace("_", "-").replace(".", "")
+        put(f"{k}-thr", r.threshold, "{:.4f}")
+        for m in ("oof_flagged_pct", "refit_insample_flagged_pct"):
+            put(f"{k}-{m}".replace("_", "-"), getattr(r, m), "{:.1f}")
+        for m in ("oof_recall", "refit_insample_recall", "oof_precision", "refit_insample_precision"):
+            put(f"{k}-{m}".replace("_", "-"), getattr(r, m))
+    tj = json.loads((RES / "final" / "train_run.json").read_text())
+    put("proxyWorkload", 100 * tj["proxy_workload_train"], "{:.1f}")
+    for k, v in tj["versions"].items():
+        put(f"ver-{k}".replace("_", "-"), tex(v))
+
+    if (RES / "test" / "test_metrics.csv").exists():
+        tm = pd.read_csv(RES / "test" / "test_metrics.csv")
+        for r in tm.itertuples():
+            k = f"test-{r.model}-{r.subset}".replace("_", "-")
+            put(f"{k}-n", f"{r.n:,}".replace(",", "{,}"))
+            put(f"{k}-cases", f"{r.cases}")
+            for m in ("ap", "roc_auc", "oe_ratio", "scaled_brier"):
+                d = 4 if m in ("ap", "scaled_brier") else 3
+                for suf in ("", "_row_lo", "_row_hi", "_psu_lo", "_psu_hi"):
+                    put(f"{k}-{m}{suf}".replace("_", "-"), getattr(r, f"{m}{suf}"), f"{{:.{d}f}}")
+            for m in ("cal_slope", "cal_intercept", "prevalence", "ap_w", "roc_auc_w", "brier"):
+                put(f"{k}-{m}".replace("_", "-"), getattr(r, m), "{:.4f}" if m in ("prevalence", "ap_w", "brier")
+                    else "{:.3f}")
+            put(f"{k}-lift", r.ap / r.prevalence, "{:.1f}")
+        to = pd.read_csv(RES / "test" / "test_operating_points.csv")
+        for r in to.itertuples():
+            k = f"testop-{r.model}-{r.subset}-{r.operating_point}".replace("_", "-").replace(".", "")
+            for m in ("tp", "fp", "fn", "tn", "n_flagged"):
+                put(f"{k}-{m}".replace("_", "-"), f"{int(getattr(r, m)):,}".replace(",", "{,}"))
+            for m in ("precision", "recall", "specificity", "f1", "precision_w", "recall_w"):
+                put(f"{k}-{m}".replace("_", "-"), getattr(r, m))
+            put(f"{k}-flagged-pct", r.flagged_pct, "{:.1f}")
+            for m in ("recall", "precision"):
+                for suf in ("_row_lo", "_row_hi", "_psu_lo", "_psu_hi"):
+                    if hasattr(r, f"{m}{suf}"):
+                        put(f"{k}-{m}{suf}".replace("_", "-"), getattr(r, f"{m}{suf}"))
+        tr_ = json.loads((RES / "test" / "test_run.json").read_text())
+        put("testDate", tr_["evaluated_utc"][:10])
+        put("testRecentN", f"{tr_['recent_subset']['rows']:,}".replace(",", "{,}"))
+        put("testRecentCases", f"{tr_['recent_subset']['cases']}")
+
+    # historical
+    e1 = pd.read_csv(HIST / "model_comparison.csv")
+    e1 = e1[e1["analysis"] == "primary"]
+    for r in e1.itertuples():
+        k = f"e1-{r.variant}".replace("_", "-").replace(":", "-")
+        put(f"{k}-ap", r.ap_fold_mean, "{:.4f}")
+        put(f"{k}-apsd", r.ap_fold_sd, "{:.4f}")
+        put(f"{k}-roc", r.roc_auc_fold_mean)
+        put(f"{k}-appooled", r.ap_pooled, "{:.4f}")
+        if not pd.isna(r.ap_boot_lo):
+            put(f"{k}-bootlo", r.ap_boot_lo, "{:.4f}")
+            put(f"{k}-boothi", r.ap_boot_hi, "{:.4f}")
+    e2 = pd.read_csv(HIST / "e2_model_summary.csv")
+    for r in e2.itertuples():
+        put(f"e2-{r.model}-ap".replace("_", "-"), r.outer_ap_mean, "{:.4f}")
+        put(f"e2-{r.model}-apsd".replace("_", "-"), r.outer_ap_sd, "{:.4f}")
+        put(f"e2-{r.model}-roc".replace("_", "-"), r.outer_roc_auc_mean)
+        if not pd.isna(r.pooled_oof_ap_secondary):
+            put(f"e2-{r.model}-pooled", r.pooled_oof_ap_secondary, "{:.4f}")
+    e2cfg = json.loads((HIST / "experiment_config.json").read_text())["e2"]
+    put("eTwoFits", f"{e2cfg['fits_run']}")
+    put("eTwoWall", e2cfg["wall_s"] / 60, "{:.0f}")
+    put("eTwoWarn", f"{e2cfg['configs_with_warnings']}")
+    cc = pd.read_csv(HIST / "e3_convergence_correction.csv")
+    for r in cc.itertuples():
+        put(f"e3corr-{r.config}-ap", r.outer_ap, "{:.4f}")
+
+    # tests and docker (saved by the verification commands documented in README.md)
+    junit = RES / "verification" / "pytest.xml"
+    if junit.exists():
+        ts = ET.parse(junit).getroot()
+        ts = ts if ts.tag == "testsuite" else ts.find("testsuite")
+        tot, fail, err, skip = (int(ts.get(a)) for a in ("tests", "failures", "errors", "skipped"))
+        put("testsTotal", f"{tot}")
+        put("testsPassed", f"{tot - fail - err - skip}")
+        put("testsFailed", f"{fail + err}")
+        put("testsSkipped", f"{skip}")
+    ds = RES / "verification" / "docker_smoke.json"
+    if ds.exists():
+        d = json.loads(ds.read_text())
+        put("docker-checks-passed", str(d["checks_passed"]))
+        put("docker-checks", str(d["checks"]))
+        put("docker-model-version", tex(d["model_version"]))
+        put("docker-max-abs-probability-difference", f"{d['max_abs_probability_difference']:.1e}")
+        put("docker-image-size-mb", str(d["image_size_mb"]))
+        put("docker-checked", d["checked_utc"][:10])
+
+    lines = [r"% generated by build.py from the saved pipeline outputs - do not edit"]
+    for k, v in sorted(R.items()):
+        lines.append(rf"\expandafter\def\csname r@{k}\endcsname{{{v}}}")
+    (GEN / "numbers.tex").write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
+def tables():
+    cvs = pd.read_csv(RES / "cv" / "summary.csv")
+    order = ["logreg_age_only", "logreg_age_smoking", "logreg_reduced", "xgb_reduced", "logreg_full", "xgb_full"]
+    a = cvs[cvs["cohort"] == "all"].set_index("analysis").loc[order]
+    write_table("cv_discrimination", [[NAMES[i], f"{f(r.ap_mean, 4)} $\\pm$ {f(r.ap_sd, 4)}",
+                                       f"{f(r.ap_min, 4)}--{f(r.ap_max, 4)}", f"{r.ap_mean / r.prevalence_mean:.1f}",
+                                       f"{f(r.roc_auc_mean)} $\\pm$ {f(r.roc_auc_sd)}", f(r.ap_w_mean, 4),
+                                       f(r.roc_auc_w_mean)] for i, r in a.iterrows()])
+    write_table("cv_calibration", [[NAMES[i], f"{f(r.oe_ratio_mean)} $\\pm$ {f(r.oe_ratio_sd)}",
+                                    f"{f(r.cal_intercept_mean)} $\\pm$ {f(r.cal_intercept_sd)}",
+                                    f"{f(r.cal_slope_mean)} $\\pm$ {f(r.cal_slope_sd)}",
+                                    f"{r.brier_mean:.5f}", f"{f(r.scaled_brier_mean, 4)} $\\pm$ {f(r.scaled_brier_sd, 4)}"]
+                                   for i, r in a.iterrows()])
+    rc = cvs[cvs["cohort"] == "recent"].set_index("analysis").loc[["logreg_age_smoking", "logreg_reduced",
+                                                                    "logreg_full"]]
+    rows = []
+    for i, r in rc.iterrows():
+        al = a.loc[i]
+        rows.append([NAMES[i], f"{f(al.roc_auc_mean)} $\\pm$ {f(al.roc_auc_sd)}",
+                     f"{f(r.roc_auc_mean)} $\\pm$ {f(r.roc_auc_sd)}", f"{f(al.ap_mean, 4)} ({al.ap_mean / al.prevalence_mean:.1f}$\\times$)",
+                     f"{f(r.ap_mean, 4)} ({r.ap_mean / r.prevalence_mean:.1f}$\\times$)", f(r.cal_slope_mean)])
+    write_table("recent", rows)
+
+    ops = pd.read_csv(RES / "cv" / "operating_summary.csv")
+    ops = ops[ops["cohort"] == "all"]
+    rows = []
+    for an, op in [("logreg_reduced", "recall_0.60"), ("logreg_reduced", "max_f1"),
+                   ("logreg_reduced", "matched_workload"), ("logreg_reduced", "fixed_0.5"),
+                   ("xgb_reduced", "recall_0.60"), ("logreg_full", "recall_0.60"), ("logreg_full", "max_f1"),
+                   ("logreg_age_smoking", "recall_0.60"), ("uspstf_proxy", "rule")]:
+        r = ops[(ops["analysis"] == an) & (ops["operating_point"] == op)].iloc[0]
+        thr = "--" if pd.isna(r.threshold_min) else f"{r.threshold_min:.4f}--{r.threshold_max:.4f}"
+        rows.append([NAMES[an], OPS[op], thr, f"{r.flagged_pct_mean:.1f}", f(r.precision_mean),
+                     f"{f(r.recall_mean)} $\\pm$ {f(r.recall_sd)}", f(r.specificity_mean), f(r.f1_mean),
+                     f(r.precision_w_mean), f(r.recall_w_mean)])
+    write_table("cv_operating", rows)
+
+    pr = pd.read_csv(RES / "cv" / "paired.csv")
+    rows = []
+    for r in pr.itertuples():
+        if r.metric == "cal_slope":
+            continue
+        rows.append([r.cohort, f"{NAMES[r.a]} $-$ {NAMES[r.b]}", {"ap": "AP", "roc_auc": "ROC-AUC"}[r.metric],
+                     f"{r.mean_diff:+.4f}", f"{r.sd_diff:.4f}", f"{r.min_diff:+.4f} to {r.max_diff:+.4f}",
+                     f"{r.folds_a_higher}/{r.folds}"])
+    write_table("paired", rows)
+
+    th = pd.read_csv(RES / "final" / "threshold_transfer.csv")
+    th = th[th["operating_point"] != "fixed_0.5"]
+    write_table("transfer", [[NAMES.get(r.model, tex(r.model)), OPS[r.operating_point], f"{r.threshold:.4f}",
+                              f"{r.oof_flagged_pct:.1f}", f"{r.refit_insample_flagged_pct:.1f}", f(r.oof_recall),
+                              f(r.refit_insample_recall)] for r in th.itertuples()])
+    fm = pd.read_csv(RES / "final" / "final_models.csv")
+    write_table("final_models", [[NAMES.get(r.model, tex(r.model)), r.role, r.feature_set,
+                                  "--" if pd.isna(r.C) else f"{r.C:g}", r"\texttt{" + r.artifact_sha256[:12] + "}"]
+                                 for r in fm.itertuples()])
+    co = pd.read_csv(RES / "final" / "coefficients_lr_reduced.csv").sort_values("coef_per_sd", ascending=False)
+    write_table("coefficients", [[tex(r.column), f"{r.coef_per_sd:+.3f}", f"{r.odds_ratio_per_sd:.2f}"]
+                                 for r in co.itertuples()])
+
+    # historical
+    e1 = pd.read_csv(HIST / "model_comparison.csv")
+    e1 = e1[e1["analysis"] == "primary"].sort_values("ap_fold_mean", ascending=False)
+    write_table("e1", [[tex(r.variant), f"{r.ap_fold_mean:.4f}", f(r.ap_fold_sd, 4), f"{r.ap_pooled:.4f}",
+                        "--" if pd.isna(r.ap_boot_lo) else f"{r.ap_boot_lo:.4f}--{r.ap_boot_hi:.4f}",
+                        f(r.roc_auc_fold_mean)] for r in e1.itertuples()])
+    e2 = pd.read_csv(HIST / "e2_model_summary.csv")
+    write_table("e2", [[NAMES[r.model], f"{r.outer_ap_mean:.4f}", f(r.outer_ap_sd, 4),
+                        f"{r.outer_ap_min:.4f}--{r.outer_ap_max:.4f}", f(r.outer_roc_auc_mean),
+                        f(r.pooled_oof_ap_secondary, 4), "--" if pd.isna(r.e1_default_ap_mean) else f(r.e1_default_ap_mean, 4)]
+                       for r in e2.itertuples()])
+    e3 = pd.read_csv(HIST / "e3_summary.csv")
+    e3 = e3[e3["set"] == "primary"]
+    write_table("e3", [[NAMES[r.model], OPS[r.operating_point],
+                        "--" if pd.isna(r.threshold_min) else f"{r.threshold_min:.4f}--{r.threshold_max:.4f}",
+                        f"{r.flagged_pct_mean:.1f}", f(r.precision_mean), f(r.recall_mean), f(r.specificity_mean),
+                        f"{r.tp_sum}/{r.fp_sum}/{r.fn_sum}"] for r in e3.itertuples()])
+
+    if (RES / "test" / "test_metrics.csv").exists():
+        tm = pd.read_csv(RES / "test" / "test_metrics.csv")
+        write_table("test_metrics", [[NAMES.get(r.model, tex(r.model)) + (" (recent $\\leq$2 y)" if r.subset != "all" else ""),
+                                      f"{r.n:,}/{r.cases}", f"{r.ap:.4f}", f"{r.ap_row_lo:.4f}--{r.ap_row_hi:.4f}",
+                                      f"{r.ap_psu_lo:.4f}--{r.ap_psu_hi:.4f}", f(r.roc_auc),
+                                      f"{r.roc_auc_row_lo:.3f}--{r.roc_auc_row_hi:.3f}"] for r in tm.itertuples()])
+        write_table("test_calibration", [[NAMES.get(r.model, tex(r.model)) + (" (recent)" if r.subset != "all" else ""),
+                                          f(r.oe_ratio), f"{r.oe_ratio_row_lo:.2f}--{r.oe_ratio_row_hi:.2f}",
+                                          f(r.cal_intercept), f(r.cal_slope), f"{r.brier:.5f}",
+                                          f(r.scaled_brier, 4), f(r.ap_w, 4), f(r.roc_auc_w)] for r in tm.itertuples()])
+        to = pd.read_csv(RES / "test" / "test_operating_points.csv")
+        rows = []
+        for r in to.itertuples():
+            if r.operating_point == "fixed_0.5" and r.model != "lr_reduced":
+                continue
+            ci = "--" if pd.isna(getattr(r, "recall_row_lo", float("nan"))) else \
+                f"{r.recall_row_lo:.2f}--{r.recall_row_hi:.2f}"
+            rows.append([NAMES.get(r.model, tex(r.model)) + (" (recent)" if r.subset != "all" else ""),
+                         OPS[r.operating_point], "--" if pd.isna(r.threshold) else f"{r.threshold:.4f}",
+                         f"{int(r.n_flagged):,} ({r.flagged_pct:.1f})", f"{int(r.tp)}/{int(r.fp):,}/{int(r.fn)}",
+                         f(r.precision), f(r.recall), ci, f(r.specificity), f(r.f1)])
+        write_table("test_operating", rows)
+
+
+FIGURES = {
+    "final": ["desc_target_and_timing", "desc_missingness", "cv_discrimination_by_fold", "cv_reduced_vs_full",
+              "cv_pr_roc", "cv_calibration", "cv_confusion", "cv_threshold_transfer", "cv_recent_vs_all",
+              "test_pr_roc", "test_calibration", "test_confusion"],
+    "hist": ["e1_ap_by_fold", "e1_pr_curves", "e2_outer_ap", "e3_logreg_recall60_confusion_matrix",
+             "e3_brf_fixed05_confusion_matrix"],
+    "eda": ["fig06_smoking_vs_lung_cancer", "fig07_age_vs_lung_cancer", "fig09_odds_ratios_conditions",
+            "fig13_regional_factors"],
+}
+
+
+def figures():
+    FIGDIR.mkdir(exist_ok=True)
+    src = {"final": RES / "figures", "hist": HIST / "figures", "eda": ROOT / "results" / "figures"}
+    for group, names in FIGURES.items():
+        for n in names:
+            p = src[group] / f"{n}.png"
+            if p.exists():
+                shutil.copy2(p, FIGDIR / p.name)
+            else:
+                print(f"WARNING: figure missing: {p}")
+
+
+def compile_pdf():
+    def run(*cmd):
+        r = subprocess.run(cmd, cwd=HERE, capture_output=True, text=True, encoding="utf-8", errors="replace")
+        if r.returncode:
+            print(r.stdout[-4000:])
+            sys.exit(f"{cmd[0]} failed")
+    pdf = ["pdflatex", "-interaction=nonstopmode", "-halt-on-error", "main.tex"]
+    run(*pdf)
+    run("bibtex", "main")
+    run(*pdf)
+    run(*pdf)
+    shutil.copy2(HERE / "main.pdf", HERE / "project_research_report.pdf")
+    log = (HERE / "main.log").read_text(encoding="utf-8", errors="replace")
+    problems = re.findall(r"(LaTeX Warning: (?:Reference|Citation)[^\n]*|LaTeX Warning: There were undefined[^\n]*)", log)
+    overfull = re.findall(r"Overfull \\hbox \((\d+\.\d+)pt too wide\)[^\n]*lines? (\d+)", log)
+    big = [o for o in overfull if float(o[0]) > 2]
+    missing = re.findall(r"MISSING-R\{([^}]*)\}", (HERE / "main.log").read_text(errors="replace"))
+    pages = re.search(r"Output written on main.pdf \((\d+) pages", log)
+    print(f"pages: {pages.group(1) if pages else '?'}; undefined refs/cites: {len(problems)}; "
+          f"overfull > 2pt: {len(big)}; missing number keys: {sorted(set(missing))}")
+    for p in problems[:20]:
+        print("  ", p)
+    for o in big[:20]:
+        print("   overfull", o)
+    return not problems and not missing
+
+
+if __name__ == "__main__":
+    GEN.mkdir(exist_ok=True)
+    numbers()
+    tables()
+    figures()
+    ok = compile_pdf()
+    sys.exit(0 if ok else 1)

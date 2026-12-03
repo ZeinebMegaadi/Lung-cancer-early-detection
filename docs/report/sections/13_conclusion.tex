@@ -1,0 +1,48 @@
+\section{Conclusion and what to present to the professor}\label{sec:conclusion}
+
+\begin{description}[style=nextline, leftmargin=0.4cm]
+  \item[What we initially tried] An ``early detection'' framing, 37 features including regional aggregates, 16 model
+  variants (E1), nested tuning of three families (E2), and threshold rules (E3).
+  \item[What did not work, and why] No model, imbalance strategy or tuning separated itself from the others. AP
+  stayed near 0.05 because the outcome is rare, the features carry little information beyond age and smoking, and the
+  target is a lifetime history held by survivors. Class weighting only distorted probabilities.
+  \item[What the audit revealed] The CV engine was correct, but the framing was not. About half the lift came from
+  possibly post-diagnosis features. Pooled E2 metrics were invalid. The regional features were neutral, and the
+  inference code duplicated the encoding.
+  \item[What we changed] A cross-sectional framing. A reduced, less reverse-causation-prone primary feature set. One
+  simple unweighted model with honest probabilities. Repeated nested grouped CV with calibration and operating-point
+  evaluation. A recent-diagnosis sensitivity analysis. A single, pre-specified test evaluation. One shared pipeline
+  with a verified artifact, tests, an API and Docker.
+  \item[What the final results show] On the reduced features: AP \R{all-logreg-reduced-ap-mean} in CV and
+  \R{test-lr-reduced-all-ap} on test (about \R{test-lr-reduced-all-lift}$\times$ chance), ROC-AUC
+  $\approx$ \R{test-lr-reduced-all-roc-auc}, good calibration on the sample scale. At matched recall it flags fewer
+  adults than the age/ever-smoking proxy, at a precision near 0.02. The full feature set roughly doubles AP; that is
+  an upper bound.
+  \item[Limitations] Lifetime history, survivor bias, reverse causation, self-report, internal validation only, sample-scale
+  probabilities, no clinical meaning (\cref{sec:modelcard}).
+  \item[What the Docker pipeline demonstrates] A reproducible path from raw public data to a verified artifact served
+  by a validated API. The container gives results identical to the local pipeline, and \R{testsPassed} automated
+  tests pass. It demonstrates engineering quality, not clinical readiness.
+\end{description}
+
+\subsection{Suggested professor presentation}\label{sec:presentation}
+About 15 minutes:
+\begin{enumerate}
+  \item \textbf{Question and honest scope (2 min).} \Cref{tab:framings}: early detection vs prospective risk vs what we
+  can do. Say plainly that the model identifies adults \emph{reporting} a history.
+  \item \textbf{Data and corrections (2 min).} \Cref{fig:flow}: re-interviews removed, corrected counts, the 0.4\%
+  prevalence, the disclosed descriptive look at the test rows.
+  \item \textbf{Safeguards (1.5 min).} \Cref{fig:cv-workflow} and \cref{tab:safeguards}: grouping, fold-local
+  preprocessing, nested selection, inner-only thresholds, one test evaluation.
+  \item \textbf{What E1--E3 taught us (2 min).} \Cref{fig:e1} (no winner, fold spread) and \cref{tab:e2}. Mention the
+  invalid pooled E2 AP and the convergence correction as examples of careful checking.
+  \item \textbf{Why modest (2 min).} \Cref{tab:layers}: age $\rightarrow$ + smoking $\rightarrow$ reduced
+  $\rightarrow$ full. This is the key slide.
+  \item \textbf{Final results (3 min).} \Cref{fig:cv-disc}, \cref{fig:red-full}, \cref{fig:cv-cal}, then the test
+  \cref{tab:test} and \cref{fig:test-cm}. Separate ranking, calibration and threshold performance.
+  \item \textbf{Recent-diagnosis check (1 min).} \Cref{fig:recent}.
+  \item \textbf{Live demo (1.5 min).} \texttt{/health}, one \texttt{/predict} call, one rejected input
+  (\texttt{docs/DEMO\_GUIDE.md}).
+  \item \textbf{Limitations and next steps (1 min).} \Cref{sec:modelcard}; prospective data (a cohort with follow-up
+  and pack-years) would be needed for real risk prediction.
+\end{enumerate}

@@ -1,0 +1,33 @@
+\section{Research question and scope}\label{sec:scope}
+
+Three tasks are easy to confuse. They need different data, and only the third one matches ours.
+
+\begin{table}[H]
+\centering\small
+\caption{Three possible framings and what each would require.}\label{tab:framings}
+\begin{tabularx}{\linewidth}{>{\bfseries}p{3.1cm} L L L}
+\toprule
+ & Early detection & Prospective risk prediction & Cross-sectional identification (this project) \\
+\midrule
+Question & Does this person have an undiagnosed cancer now? & Will this person be diagnosed in the next $k$ years? & Does this person report a past lung-cancer diagnosis? \\
+Outcome needed & Confirmed current disease (imaging, pathology) & Incident diagnoses during follow-up & Self-reported lifetime history \\
+Timing of features & Before diagnosis, by design & Measured at baseline, before any diagnosis & At interview, usually \emph{after} diagnosis \\
+Data needed & Screening cohort or trial & Longitudinal cohort with follow-up & One cross-sectional survey \\
+Supported by NHIS? & No & No & \textbf{Yes} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Why NHIS supports only the third framing.} The target is \texttt{CANEV\_A = 1 and LUNGCAN\_A = 1}: the adult
+was \emph{ever} told by a doctor that they had lung cancer. Every adult is interviewed once and never followed up.
+Nobody's future is observed, so incidence cannot be modelled. The cases are already diagnosed, so ``early''
+detection cannot be assessed. Of the \R{dxExact} cases with an exact interval, half were interviewed \R{dxMedian} or
+more years after their diagnosis. What we model is therefore the profile of people \emph{living after} a lung-cancer
+diagnosis compared with everyone else.
+
+\paragraph{Research question.} \emph{In NHIS 2019--2023, how well do demographic, socio-economic, smoking and
+chronic-condition answers identify adults who report a lifetime lung-cancer diagnosis? How much of that
+identification depends on features that may be consequences of the diagnosis?}
+
+\paragraph{Out of scope.} Screening eligibility, diagnosis, prognosis, causal effects of any feature, and any
+clinical use. The repository name (``early detection'') records the project's starting point, not its result.

@@ -1,0 +1,69 @@
+\section{Exploratory analysis}\label{sec:eda}
+
+Two sources feed this section. The \emph{midterm EDA} (\texttt{results/eda\_results.txt}, figures
+\texttt{results/figures/fig*.png}) described all 149,928 interviews with a known target, before the population
+correction, test rows included. That descriptive inspection of the test rows is disclosed in \cref{sec:safeguards}.
+The \emph{new descriptive figures} below use the corrected \textbf{training} rows only.
+
+\subsection{Target imbalance and diagnosis timing}
+\begin{figure}[H]
+\centering\includegraphics[width=0.95\linewidth]{desc_target_and_timing}
+\caption{Left: reported lung-cancer history by survey year in the corrected training rows. Prevalence rises over
+time, which the regional features could have absorbed as year effects (audit M8). Right: years from diagnosis to
+interview for training cases with an exact interval. Many cases are years past diagnosis; the dashed line marks the
+recent-diagnosis sensitivity cut-off ($\leq$ 2 years).}\label{fig:target}
+\end{figure}
+
+\subsection{Missing answers}
+\begin{figure}[H]
+\centering\includegraphics[width=0.72\linewidth]{desc_missingness}
+\caption{Share of `Unknown' (refused, not ascertained, don't know) answers per model input field in the training rows.
+Missing categorical answers are an explicit `Unknown' category in training and inference alike; missing age (only
+field with a numeric value) is imputed with the training median inside the pipeline. Income has no missing values
+because NCHS imputes the income-to-poverty ratio.}\label{fig:missing}
+\end{figure}
+Missingness is low (at most about 3\%, for smoking status, e-cigarette use and BMI). It is treated explicitly:
+`Unknown' smoking status is never merged with `Never'. In the earlier pipeline, unknown answers to the five
+chronic-condition questions were coded as `No' (audit M7). The final pipeline gives them their own category.
+
+\subsection{Key relationships (midterm EDA, all 149,928 interviews)}
+\begin{itemize}
+  \item \textbf{Smoking.} Ever-smokers have 7.7 times the odds of a lung-cancer history (95\% CI 6.2--9.4). Within
+  the same age group the Mantel--Haenszel odds ratio is still 5.8.
+  \item \textbf{Age.} Median age is 72 for cases versus 54 for other adults. The survey-weighted rate rises from below
+  0.1\% at 18--44 to over 2\% at 75+ among ever-smokers.
+  \item \textbf{Chronic conditions.} COPD has the strongest association (odds ratio 15.1, falling to 9.3 after
+  adjustment for smoking). Heart disease (4.6), hypertension (3.3), diabetes (2.3) and asthma (1.4) are weaker.
+  E-cigarette use is not significantly associated (1.1, 95\% CI 0.9--1.4).
+  \item \textbf{Socio-demographics.} Race/ethnicity, education, income, BMI and self-rated health are associated
+  (Holm-corrected $p < 10^{-12}$), all with small effect sizes. Sex is not.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}{0.49\linewidth}\includegraphics[width=\linewidth]{fig06_smoking_vs_lung_cancer}\caption{Smoking status}\end{subfigure}
+\begin{subfigure}{0.49\linewidth}\includegraphics[width=\linewidth]{fig07_age_vs_lung_cancer}\caption{Age}\end{subfigure}
+\caption{Midterm EDA (all 149,928 interviews, before the population correction): the two dominant associations.
+Age and smoking alone carry most of the identifiable signal (\cref{sec:why}).}\label{fig:eda-main}
+\end{figure}
+
+\begin{figure}[H]
+\centering\includegraphics[width=0.7\linewidth]{fig09_odds_ratios_conditions}
+\caption{Midterm EDA: crude odds ratios of chronic conditions (95\% CI). COPD's large odds ratio is the reason it is
+both the most informative and the most reverse-causation-prone feature.}\label{fig:eda-cond}
+\end{figure}
+
+\subsection{Regional context and why it was excluded from modelling}
+The midterm joined three region $\times$ year aggregates: EPA PM2.5, BRFSS adult smoking rate and USCS lung-cancer
+incidence. They provide only 20 distinct values (4 Census regions $\times$ 5 years). The NHIS regional rate tracks
+registry incidence ($\rho = 0.79$), driven by differences between regions. PM2.5 and regional smoking prevalence show no
+detectable link (\cref{fig:regional}). In modelling they added nothing: with versus without them, logistic-regression
+AP was 0.0476 versus 0.0474 (audit C2). They would also tie inference to a 2019--2023 region-year lookup table. They
+are therefore \textbf{excluded from all final models}. Their descriptive analysis remains in the midterm report and
+\texttt{results/tables/regional\_*.csv}.
+
+\begin{figure}[H]
+\centering\includegraphics[width=0.85\linewidth]{fig13_regional_factors}
+\caption{Midterm EDA: regional factors versus the NHIS rate over 20 region-years. Descriptive only; not used by the
+final models.}\label{fig:regional}
+\end{figure}

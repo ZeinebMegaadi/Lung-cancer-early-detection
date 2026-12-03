@@ -1,0 +1,69 @@
+\section{Why the initial performance was modest}\label{sec:why}
+
+An AP of about 0.05 can look like a failure. It is not a bug and not a lack of effort. It follows from the outcome,
+the features and the target definition. The Phase~A audit (\texttt{docs/AUDIT\_PHASE\_A.md}) tested each candidate
+explanation on training rows. The final cross-validation (\cref{sec:results}) reproduces the key numbers inside the
+repository.
+
+\subsection{The signal is weak and mostly carried by age and smoking}
+\begin{table}[H]
+\centering\small
+\caption{How much each layer of information adds (final repeated CV: logistic regression, training rows, 25 folds;
+mean $\pm$ SD). Lift = AP / prevalence; prevalence = no-skill AP = \R{prevTrain}.}\label{tab:layers}
+\begin{adjustbox}{max width=\linewidth}\begin{tabular}{lrrr}
+\toprule
+Information used & AP & Lift & ROC-AUC \\
+\midrule
+Age only & \R{all-logreg-age-only-ap-mean} $\pm$ \R{all-logreg-age-only-ap-sd} & \R{all-logreg-age-only-lift}$\times$ & \R{all-logreg-age-only-roc-auc-mean} \\
++ ever-smoking & \R{all-logreg-age-smoking-ap-mean} $\pm$ \R{all-logreg-age-smoking-ap-sd} & \R{all-logreg-age-smoking-lift}$\times$ & \R{all-logreg-age-smoking-roc-auc-mean} \\
++ sex, race/ethnicity, education, income, e-cigarettes, asthma, hypertension, heart disease, diabetes (\textbf{reduced}) & \R{all-logreg-reduced-ap-mean} $\pm$ \R{all-logreg-reduced-ap-sd} & \R{all-logreg-reduced-lift}$\times$ & \R{all-logreg-reduced-roc-auc-mean} \\
++ COPD, self-rated health, BMI, current vs former smoking (\textbf{full}) & \R{all-logreg-full-ap-mean} $\pm$ \R{all-logreg-full-ap-sd} & \R{all-logreg-full-lift}$\times$ & \R{all-logreg-full-roc-auc-mean} \\
+\bottomrule
+\end{tabular}\end{adjustbox}
+\end{table}
+
+Age alone already gives a ROC-AUC near 0.8, and age plus smoking about 0.85. Nine further reduced-set answers add only
+\R{pair-all-logreg-reduced-logreg-age-smoking-ap-mean} AP (higher in \R{pair-all-logreg-reduced-logreg-age-smoking-ap-wins}
+of 25 folds). The remaining jump comes almost entirely from the four features in the last row, and those are the
+ones most open to reverse causation.
+
+\subsection{The target is misaligned with early detection}
+A model that recognises \emph{survivors of} lung cancer is learning what life after diagnosis looks like: older,
+former smokers, with COPD found during the cancer work-up and poorer self-rated health. None of that describes a
+person \emph{before} a diagnosis.
+
+\subsection{Survivor bias}
+Lung cancer has low survival, so the cases interviewed are disproportionately long-term survivors, often of early,
+operable disease. Adults who died before the survey are invisible. Their profile, perhaps heavier smokers with later
+diagnoses, is missing.
+
+\subsection{Reverse causation and post-diagnosis features}
+\begin{itemize}
+  \item \textbf{Smoking status.} A diagnosis makes people quit. Among former-smoker cases with dated quitting (2020 and
+  2022, $n = 121$), 33\% quit at or after their diagnosis age (audit C2). ``Former smoker'' is therefore partly a
+  \emph{consequence}. Ever-smoking is not affected, which is why the reduced set uses Ever/Never/Unknown.
+  \item \textbf{COPD.} Spirometry and CT during the cancer work-up find COPD. NHIS does not date the COPD diagnosis.
+  \item \textbf{Self-rated health and BMI.} Both are directly affected by cancer and its treatment.
+\end{itemize}
+The reduced set is \emph{less} prone to these effects, but not free of them. Age and smoking are still reported at
+interview, so it is not a ``pre-diagnosis'' feature set.
+
+\subsection{Class weighting and calibration}
+Class weighting and undersampling change the \emph{scale} of the scores, not their \emph{order}. In E1 they never
+improved AP. They pushed mean predicted probabilities from 0.004 to about 0.23, against an observed 0.004 (O/E 0.02),
+and they made scores from different folds incomparable (audit H1--H2, \citealp{vandengoorbergh2022}). The final
+models are unweighted, and the imbalance is handled where it belongs: in the choice of threshold.
+
+\subsection{Why more complex models did not help}
+If the information is not in the features, a more flexible learner cannot extract it. XGBoost (interactions,
+non-linearity) did not beat logistic regression in E1, E2 or the final CV
+(AP difference \R{pair-all-xgb-reduced-logreg-reduced-ap-mean} on the reduced set, higher in only
+\R{pair-all-xgb-reduced-logreg-reduced-ap-wins} of 25 folds). Tuned models were no better than defaults. Tuning spent
+over 12,000 CPU-seconds on logistic regression alone without improvement (audit H3).
+
+\subsection{Why fold variability matters}
+Each validation fold holds only about 92 cases. One fold's AP can differ substantially from another's purely
+because of which cases it happens to contain. For the primary model the coefficient of variation of AP across the 25 folds is
+\R{all-logreg-reduced-apcv}\%, with a range of \R{all-logreg-reduced-ap-min}--\R{all-logreg-reduced-ap-max}. Any
+difference between models smaller than about one fold SD is indistinguishable from noise. That rules out declaring a
+``winner'' among LR, BRF and XGBoost.

@@ -1,0 +1,224 @@
+{
+  "model_version": "lr_reduced@final_v1+8aa1ec783746",
+  "model_name": "lr_reduced",
+  "run_version": "final_v1",
+  "role": "primary",
+  "status": "frozen before the held-out test evaluation",
+  "created_utc": "2026-12-03T09:18:07+00:00",
+  "model": {
+    "type": "logistic regression (L2, unweighted, lbfgs)",
+    "C": 0.1,
+    "C_grid": [
+      0.001,
+      0.01,
+      0.1,
+      1.0,
+      10.0,
+      100.0
+    ],
+    "xgb_params": null,
+    "C_selection": "mean log-loss over grouped folds of the training-side rows; ties -> smaller C (5 participant-grouped folds of all training rows)",
+    "seed": 42,
+    "pipeline": [
+      "derive",
+      "prep",
+      "scale",
+      "model"
+    ]
+  },
+  "feature_set": {
+    "name": "reduced",
+    "note": "PRIMARY: reduced, less reverse-causation-prone feature set (not 'pre-diagnosis': age and smoking are measured at interview)",
+    "model_columns": [
+      "age",
+      "sex",
+      "race_ethnicity",
+      "education",
+      "income_group",
+      "smoking_ever",
+      "ever_ecigarette",
+      "asthma",
+      "hypertension",
+      "heart_disease",
+      "diabetes"
+    ],
+    "matrix_columns": [
+      "age",
+      "sex_Female",
+      "sex_Male",
+      "sex_Unknown",
+      "race_ethnicity_White",
+      "race_ethnicity_Hispanic",
+      "race_ethnicity_Black",
+      "race_ethnicity_Asian",
+      "race_ethnicity_AIAN",
+      "race_ethnicity_AIAN and other",
+      "race_ethnicity_Other or multiple",
+      "education_Less than high school",
+      "education_High school / GED",
+      "education_Some college",
+      "education_Bachelor",
+      "education_Graduate",
+      "education_Unknown",
+      "income_group_Below poverty",
+      "income_group_Low",
+      "income_group_Middle",
+      "income_group_High",
+      "smoking_ever_Never",
+      "smoking_ever_Ever",
+      "smoking_ever_Unknown",
+      "ever_ecigarette_No",
+      "ever_ecigarette_Yes",
+      "ever_ecigarette_Unknown",
+      "asthma_No",
+      "asthma_Yes",
+      "asthma_Unknown",
+      "hypertension_No",
+      "hypertension_Yes",
+      "hypertension_Unknown",
+      "heart_disease_No",
+      "heart_disease_Yes",
+      "heart_disease_Unknown",
+      "diabetes_No",
+      "diabetes_Yes",
+      "diabetes_Unknown"
+    ]
+  },
+  "input_schema": {
+    "fields": [
+      "age",
+      "sex",
+      "race_ethnicity",
+      "education",
+      "income_group",
+      "smoking_status",
+      "ever_ecigarette",
+      "asthma",
+      "hypertension",
+      "heart_disease",
+      "diabetes"
+    ],
+    "age_range": [
+      18,
+      85
+    ],
+    "categories": {
+      "sex": [
+        "Female",
+        "Male",
+        "Unknown"
+      ],
+      "race_ethnicity": [
+        "White",
+        "Hispanic",
+        "Black",
+        "Asian",
+        "AIAN",
+        "AIAN and other",
+        "Other or multiple"
+      ],
+      "education": [
+        "Less than high school",
+        "High school / GED",
+        "Some college",
+        "Bachelor",
+        "Graduate",
+        "Unknown"
+      ],
+      "income_group": [
+        "Below poverty",
+        "Low",
+        "Middle",
+        "High"
+      ],
+      "smoking_status": [
+        "Never",
+        "Former",
+        "Current",
+        "Unknown"
+      ],
+      "ever_ecigarette": [
+        "No",
+        "Yes",
+        "Unknown"
+      ],
+      "asthma": [
+        "No",
+        "Yes",
+        "Unknown"
+      ],
+      "hypertension": [
+        "No",
+        "Yes",
+        "Unknown"
+      ],
+      "heart_disease": [
+        "No",
+        "Yes",
+        "Unknown"
+      ],
+      "diabetes": [
+        "No",
+        "Yes",
+        "Unknown"
+      ]
+    },
+    "missing": "categorical: 'Unknown'; age: null (imputed with the training median 54.0)"
+  },
+  "training_data": {
+    "cohort_file": "data\\processed\\cohort.csv.gz",
+    "cohort_sha256": "a6e41a736b8877b2ad70d14e9869e259dd774e535185242a9c2fe30249906bdf",
+    "split": "train",
+    "rows": 111565,
+    "cases": 459,
+    "prevalence": 0.004114193519472953
+  },
+  "thresholds": {
+    "fixed_0.5": 0.5,
+    "max_f1": 0.020099993475473706,
+    "recall_0.60": 0.009752910401242721,
+    "matched_workload": 0.005483440118600771
+  },
+  "operating_point": "recall_0.60",
+  "threshold_policy": "thresholds chosen on the 5-fold out-of-fold training predictions of this procedure; primary operating point 'recall_0.60' = the highest threshold whose OOF recall >= 0.6 (matched to the proxy's recall); never chosen on test data",
+  "cv_evaluation": {
+    "ap_mean": 0.02440790539491321,
+    "ap_sd": 0.005114528222452763,
+    "roc_auc_mean": 0.8551206357854394,
+    "roc_auc_sd": 0.017353230218758724,
+    "cal_slope_mean": 0.9861634342728038,
+    "cal_intercept_mean": -0.0023450061758722523,
+    "oe_ratio_mean": 0.9978243251052871,
+    "scaled_brier_mean": 0.00984536107569916,
+    "prevalence_mean": 0.004114193519472952,
+    "recall_0.60_recall": 0.60786430960344,
+    "recall_0.60_precision": 0.01990491909380808,
+    "recall_0.60_flagged_pct": 12.541029892887554,
+    "recall_0.60_specificity": 0.8765827301043365
+  },
+  "versions": {
+    "python": "3.13.12",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "numpy": "2.5.4",
+    "pandas": "3.1.0",
+    "scikit-learn": "1.9.1",
+    "skops": "0.16.0",
+    "statsmodels": "0.15.0",
+    "lung_cancer_pipeline": "1.0.0",
+    "xgboost": "3.4.1"
+  },
+  "limitations": [
+    "Outcome = self-reported LIFETIME history of a lung-cancer diagnosis in a cross-sectional survey; cases are prevalent survivors (median 3 years after diagnosis); not incident or future cancer.",
+    "Features are measured at interview, after most diagnoses; reverse causation and survivor bias are possible even for the reduced feature set (age and smoking status are reported at interview).",
+    "Probabilities are on the unweighted NHIS sample scale (0.41% prevalence), not the US population (about 0.31%).",
+    "Validated only internally (grouped CV) and on one held-out split of the same survey; no external or prospective validation; not a diagnostic, screening or early-detection tool.",
+    "The comparator is a USPSTF-age/ever-smoking PROXY (age 50-80 and ever smoked), not USPSTF eligibility."
+  ],
+  "disclaimer": "Research-model output. The score is the model's estimated probability, in the unweighted NHIS 2019-2023 training sample, that an adult with these survey answers REPORTS HAVING EVER BEEN TOLD they had lung cancer. It is not a diagnosis, not a screening result and not a prediction of future cancer; it has no clinical validity and must not be used for medical decisions.",
+  "artifact_file": "lr_reduced.skops",
+  "artifact_sha256": "8aa1ec783746bd99ad32f09a608a6bea6ac0e6e2ee880456737c5950f61a2cfe",
+  "skops_trusted_types": [
+    "lung_cancer_pipeline.model.derive",
+    "numpy.dtype"
+  ]
+}

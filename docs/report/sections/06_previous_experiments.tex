@@ -1,0 +1,113 @@
+\section{Previous experiments: E1, E2 and E3 (historical)}\label{sec:previous}
+
+\keybox{\textbf{Historical results.} E1--E3 used the earlier \emph{37-feature} set: the full set plus the three
+regional features and current/former smoking. Their files in \texttt{results/modelling/} are unchanged; the numbers
+below are read from them. They motivated the final design and are \textbf{not} its results.}
+
+All three experiments used training rows only and the same 5 participant-grouped folds (seed 42). Each fold held
+about 22,300 adults and 92 cases.
+
+\subsection{E1: exploratory screen of 16 model variants}
+\textbf{Question.} Does any model family or imbalance strategy clearly outperform the others? \textbf{Design.} Logistic
+regression, decision tree, random forest, extra trees, histogram gradient boosting and XGBoost, each unweighted,
+moderately or fully class-weighted, plus a balanced random forest (undersampling), a prior-only dummy, and the
+USPSTF-age/ever-smoking proxy, all with library defaults.
+
+\begin{table}[H]
+\centering\footnotesize
+\caption{E1 (historical, 37 features, training rows, 5 grouped folds; \R{nTrain} adults, \R{cTrain} cases). Fold-mean
+AP $\pm$ SD is the primary summary. Pooled AP and its bootstrap interval resample pooled out-of-fold rows with the fold
+models fixed and ignore PSU clustering, so the intervals are too narrow. The proxy's AP comes from a binary score and is
+not comparable (audit M1).}\label{tab:e1}
+\begin{adjustbox}{max width=\linewidth}\begin{tabular}{lrrrrr}
+\toprule
+Variant & AP fold mean & SD & Pooled AP & Pooled 95\% bootstrap & ROC-AUC \\
+\midrule
+\tablebody{generated/tab-e1.tex}
+\bottomrule
+\end{tabular}\end{adjustbox}
+\end{table}
+
+\textbf{What it shows.} The balanced random forest had the highest fold-mean AP
+(\R{e1-brf-undersampled-ap} $\pm$ \R{e1-brf-undersampled-apsd}), with unweighted logistic regression next
+(\R{e1-logreg-unweighted-ap} $\pm$ \R{e1-logreg-unweighted-apsd}). The difference is a fraction of one fold SD, and the
+pooled bootstrap intervals overlap almost entirely. \textbf{What it does not show.} That any family is better. For
+every family, the unweighted or moderate variant ranked at least as well as the balanced one: class weighting did not
+help ranking.
+
+\begin{figure}[H]
+\centering\includegraphics[width=0.7\linewidth]{e1_ap_by_fold}
+\caption{E1 (historical): AP of every variant in each of the 5 folds (dots) and their mean (bar). The fold-to-fold
+spread is as large as the gaps between the best families.}\label{fig:e1}
+\end{figure}
+
+\subsection{E2: nested hyperparameter tuning of the shortlist}
+\textbf{Question.} Does tuning separate logistic regression, balanced random forest and XGBoost? \textbf{Design.} Nested
+CV: 5 outer $\times$ 3 inner grouped folds, 20 random configurations per family (including class-weight power), selected
+by mean inner AP; \R{eTwoFits} fits in about \R{eTwoWall} minutes; no fit failed. In \R{eTwoWarn} configuration $\times$
+fold cells, elastic-net (\texttt{saga}) configurations raised convergence warnings. One selected configuration (LR,
+outer fold 2, configuration 18) was among them.
+
+\begin{table}[H]
+\centering\small
+\caption{E2 (historical): outer-fold results of the tuned models. The pooled AP is shown only to document why it must
+not be used. Fold-specific configurations and class weights put the folds' scores on different scales.}\label{tab:e2}
+\begin{adjustbox}{max width=\linewidth}\begin{tabular}{lrrrrrr}
+\toprule
+Model & Outer AP mean & SD & Range & ROC-AUC & Pooled AP (invalid) & E1 default AP \\
+\midrule
+\tablebody{generated/tab-e2.tex}
+\bottomrule
+\end{tabular}\end{adjustbox}
+\end{table}
+
+\textbf{What it shows.} XGBoost had the highest mean (\R{e2-xgb-ap} $\pm$ \R{e2-xgb-apsd}) against
+\R{e2-logreg-ap} for logistic regression. With 5 folds of about 92 cases and paired differences well inside the fold
+SD, that is not evidence of superiority. Tuned models were no better than the E1 defaults. Different folds selected
+different configurations.
+
+\textbf{Why pooled E2 AP is lower.} In one outer fold per model the selected configuration used moderate class weighting.
+That fold's scores were about ten times larger, so pooling ranked that fold's non-cases above the other folds' cases
+(audit H1). Fold-level metrics are the valid summary.
+
+\begin{figure}[H]
+\centering\includegraphics[width=0.72\linewidth]{e2_outer_ap}
+\caption{E2 (historical): outer-fold AP of the tuned models (filled) next to the E1 defaults on the same folds
+(hollow).}\label{fig:e2}
+\end{figure}
+
+\subsection{E3: decision thresholds}
+\textbf{Question.} What happens at concrete operating points? \textbf{Design.} For each model and outer fold, thresholds
+were chosen on the \emph{inner} out-of-fold predictions of that fold's selected configuration and applied once to its
+outer fold:
+fixed 0.5 (reference), maximum inner F1 (ties to the higher threshold), and the highest threshold reaching inner
+recall $\geq$ 0.60. \textbf{Convergence correction.} For LR fold 2, the non-converged configuration 18 was replaced by
+the best converged one (12), with inner and outer predictions regenerated. Outer AP: \R{e3corr-12-ap} (configuration
+12) versus \R{e3corr-18-ap} (configuration 18). Configuration 18 is kept as a sensitivity analysis.
+
+\begin{table}[H]
+\centering\footnotesize
+\caption{E3 (historical): outer-validation results; thresholds differ by fold (range shown); rates are fold means;
+TP/FP/FN are summed over the 5 folds.}\label{tab:e3}
+\begin{adjustbox}{max width=\linewidth}\begin{tabular}{llrrrrrr}
+\toprule
+Model & Rule & Threshold range & Flagged \% & Precision & Recall & Specificity & TP/FP/FN \\
+\midrule
+\tablebody{generated/tab-e3.tex}
+\bottomrule
+\end{tabular}\end{adjustbox}
+\end{table}
+
+\textbf{What it shows.} At 0.5, unweighted logistic regression flags nobody, because its probabilities are honest
+and none exceeds 50\%. The balanced random forest flags 16\% because undersampling inflates its scores. Neither is a
+finding about the disease: it is the scale of the scores (audit H2). At matched recall ($\approx$0.6), all three models
+flag about 7.5--8\% of adults with precision $\approx$0.03, against the proxy's 21\% and 0.012. \textbf{Limitation.} These
+models still used the possibly post-diagnosis features.
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}{0.48\linewidth}\includegraphics[width=\linewidth]{e3_logreg_recall60_confusion_matrix}\caption{LR, recall-0.60 thresholds}\end{subfigure}
+\begin{subfigure}{0.48\linewidth}\includegraphics[width=\linewidth]{e3_brf_fixed05_confusion_matrix}\caption{BRF at 0.5 (score-scale artifact)}\end{subfigure}
+\caption{E3 (historical): outer-validation confusion counts summed over 5 folds, with fold-specific thresholds
+($n$ = \R{nTrain}).}\label{fig:e3}
+\end{figure}

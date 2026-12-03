@@ -1,0 +1,101 @@
+\section{Final modelling methodology}\label{sec:method}
+
+Everything in this section was fixed before the test set was evaluated. The settings live in one file,
+\texttt{src/lung\_cancer\_pipeline/config.py}.
+
+\subsection{Feature sets}
+\begin{table}[H]
+\centering\small
+\caption{Feature sets (model inputs after derivation). `Unknown' is an explicit category wherever answers can be
+missing; ever-smoking is derived from smoking status inside the pipeline.}\label{tab:featuresets}
+\begin{tabularx}{\linewidth}{p{2.6cm} p{2.3cm} L}
+\toprule
+Set & Role & Inputs \\
+\midrule
+\textbf{reduced} & \textbf{primary} & age, sex, race/ethnicity, education, income, ever-smoking (Ever/Never/Unknown), e-cigarette ever, asthma, hypertension, heart disease, diabetes \\
+full & sensitivity & reduced with ever-smoking replaced by smoking status (Current/Former/Never/Unknown), plus COPD, self-rated health, BMI category \\
+age\_smoking & reference & age, ever-smoking \\
+age\_only & reference & age \\
+\bottomrule
+\end{tabularx}
+\end{table}
+The reduced set is described as \emph{less reverse-causation-prone}, never as ``pre-diagnosis''. The regional features
+are excluded from all sets (\cref{sec:eda}). The rule-derived flags (\texttt{screening\_age\_smoker}) are never
+features, because they would put the comparator inside the model.
+
+\subsection{Models}
+\begin{itemize}
+  \item \textbf{Primary: logistic regression}, L2 penalty, unweighted, \texttt{lbfgs}, after one-hot encoding and
+  standardisation. It was chosen by a pre-specified rule (parsimony, calibration, interpretability), not by a score:
+  no family performed better (\cref{sec:previous}). Its coefficients can be read directly (\cref{app:coef}).
+  \item \textbf{Sensitivity: XGBoost}, E1 default configuration (300 trees, depth 4, learning rate 0.05,
+  \texttt{hist}), unweighted, no search. It checks whether interactions or non-linearity add anything.
+\end{itemize}
+
+\subsection{One preprocessing pipeline}
+\begin{center}\small
+raw answers $\rightarrow$ derive ever-smoking $\rightarrow$
+\fbox{median-impute age | one-hot with the schema's fixed categories} $\rightarrow$ scale (LR) $\rightarrow$ model
+\end{center}
+All of it is one scikit-learn \texttt{Pipeline} \citep{pedregosa2011}. It is fitted on the fit rows only, saved as a
+single artifact, and used unchanged for cross-validation, the final fit, the test evaluation and inference (API,
+command line, Streamlit). Categories come from the input schema, not from the data. The column order is therefore
+identical in every fold. A value outside the schema is rejected at inference, and inside the pipeline it would
+encode as all zeros.
+
+\subsection{Cross-validation design}
+\begin{itemize}
+  \item \textbf{Outer:} 5 participant-grouped, stratified folds $\times$ 5 repetitions (seeds 42--46). Repetition 0
+  reproduces the E1--E3 folds exactly (tested). Each training row is validated once per repetition.
+  \item \textbf{Why 5 $\times$ 5:} 5 folds keep about 92 cases per validation fold. Fewer cases would make each fold's
+  AP even noisier, and more folds would shrink that number further. Repetitions average over partition luck. The full
+  run (\R{cvTasks} outer-fold tasks) took \R{cvWall} minutes.
+  \item \textbf{Inner:} 3 grouped folds built from each outer-training part only.
+  \item \textbf{Not independent:} repeated folds share training rows, so the 25 scores are not 25 independent
+  observations \citep{nadeau2003}. We report mean, SD, range and the SD of the 5 repetition means, and we do not run
+  significance tests.
+\end{itemize}
+
+\subsection{Hyperparameter policy}
+Only logistic regression's $C$ is selected, from $\{0.001, 0.01, 0.1, 1, 10, 100\}$, by the lowest mean inner
+\textbf{log-loss} (ties to the smaller $C$). Log-loss is a proper scoring rule: it rewards both ranking and honest
+probabilities. AP was rejected for this step because it depends only on the ranking and cannot see how strongly $C$
+shrinks the probabilities (\cref{sec:safeguards}). In every outer fold the primary model chose $C = 0.1$, and the
+final model also chose \R{final-lr-reduced-C}. XGBoost is not tuned.
+
+\subsection{Threshold policy}
+Thresholds are chosen on \emph{training-side} predictions only: inner out-of-fold predictions in CV, and 5-fold
+out-of-fold predictions for the final model. They are then frozen.
+\begin{itemize}
+  \item \textbf{recall $\geq$ 0.60 (primary):} the highest threshold whose training-side recall is at least 0.60, the
+  recall of the USPSTF-age/ever-smoking proxy. This gives a matched-recall comparison with the proxy.
+  \item \textbf{matched workload:} the highest threshold flagging at least the proxy's share of adults
+  (\R{proxyWorkload}\%). This gives a matched-effort comparison.
+  \item \textbf{max F1:} the highest F1, ties to the higher threshold.
+  \item \textbf{fixed 0.5:} reference only.
+\end{itemize}
+
+\subsection{Comparator}
+The \textbf{USPSTF-age/ever-smoking proxy} flags adults aged 50--80 who ever smoked. It is \emph{not} USPSTF
+eligibility \citep{uspstf2021}: the recommendation also requires $\geq$ 20 pack-years and quitting within 15 years,
+which NHIS does not provide for most adults. It is a fixed rule, so it is compared at matched operating points, not
+by AP.
+
+\subsection{Evaluation metrics}
+Discrimination: AP (primary; no-skill value = prevalence) and ROC-AUC \citep{saito2015}. Calibration: O/E,
+calibration intercept and slope, Brier and scaled Brier \citep{steyerberg2010,vancalster2019}. Operating points:
+confusion counts, precision, recall, specificity, F1, number and percentage flagged. Survey-weighted AP, ROC-AUC,
+precision and recall are reported as a sensitivity. Accuracy is never a performance measure. \Cref{sec:metrics}
+explains each metric.
+
+\subsection{Recent-diagnosis sensitivity}
+The same CV design is run on the recent-diagnosis cohort (\cref{sec:timing}): all non-cases plus the
+\R{dxLeTwoTrain} training cases diagnosed $\leq$ 2 years before interview. If the model mainly recognised long-term
+survivors, discrimination would drop sharply here. This analysis is still cross-sectional, not a prospective
+incident-diagnosis study.
+
+\subsection{Pre-specified test evaluation}
+Frozen before the test set was read: the three artifacts (LR reduced = primary; LR full and XGBoost reduced =
+sensitivity), their thresholds, the metrics, the recent-diagnosis subgroup for the primary model, and the
+uncertainty method. That method is a stratified row bootstrap (cases and non-cases resampled separately) and a
+PSU-cluster bootstrap within strata, with 2,000 resamples each. Both treat the fitted model as fixed.

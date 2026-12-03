@@ -1,0 +1,98 @@
+\section{Metric interpretation for the whole team}\label{sec:metrics}
+
+The examples use the primary model on the held-out test set: \R{nTest} adults, \R{cTest} cases, at the frozen
+recall-0.60 threshold (\cref{tab:test-ops}).
+
+\keybox{\textbf{Three different questions, three different metric families.}
+\textbf{Ranking} (AP, ROC-AUC): are cases scored above non-cases?
+\textbf{Calibration} (O/E, intercept, slope, Brier): when the model says 2\%, do about 2\% have the outcome?
+\textbf{Classification at a threshold} (confusion matrix, precision, recall, specificity, F1): what happens if we flag
+everyone above a cut-off? A model can be good at one and poor at another. A high ROC-AUC does not prove good
+probabilities or useful precision.}
+
+\subsection{Confusion matrix}
+Once a threshold is chosen, every adult falls in one of four cells:
+\begin{center}\small
+\begin{adjustbox}{max width=\linewidth}\begin{tabular}{lll}
+\toprule
+ & \textbf{not flagged} & \textbf{flagged} \\
+\midrule
+\textbf{non-case} & TN: correctly left alone (\R{testop-lr-reduced-all-recall-060-tn}) & FP: false alarm (\R{testop-lr-reduced-all-recall-060-fp}) \\
+\textbf{case} & FN: missed case (\R{testop-lr-reduced-all-recall-060-fn}) & TP: case found (\R{testop-lr-reduced-all-recall-060-tp}) \\
+\bottomrule
+\end{tabular}\end{adjustbox}
+\end{center}
+In our context a ``case found'' means an adult who reports a lung-cancer history. It does \emph{not} mean an
+undiagnosed cancer detected.
+
+\subsection{Accuracy and why it misleads here}
+Accuracy = (TP + TN) / all. Answering ``no'' for everyone would be right for \R{nonCasesTest} of \R{nTest} test adults,
+about 99.6\%, while finding no case at all. With a 0.4\% outcome, accuracy rewards doing nothing, so we never use it
+as a performance measure.
+
+\subsection{Precision}
+Among flagged adults, the share who are cases: TP / (TP + FP) = \R{testop-lr-reduced-all-recall-060-precision}. About 2
+in 100 flagged adults report a lung-cancer history. That is low in absolute terms but about five times the base rate,
+and the proxy rule's precision is \R{testop-uspstf-proxy-all-rule-precision}.
+
+\subsection{Recall (sensitivity)}
+Among cases, the share flagged: TP / (TP + FN) = \R{testop-lr-reduced-all-recall-060-recall}. The threshold was chosen
+on training data to give about 0.60.
+
+\subsection{Specificity}
+Among non-cases, the share \emph{not} flagged: TN / (TN + FP) = \R{testop-lr-reduced-all-recall-060-specificity}. Because
+non-cases vastly outnumber cases, even 88\% specificity produces thousands of false alarms.
+
+\subsection{F1}
+The harmonic mean of precision and recall, 2PR / (P + R). It is high only when both are high. Here it is
+\R{testop-lr-reduced-all-recall-060-f1}, because precision is low. F1 ignores true negatives and depends on the
+threshold. It is one of our threshold rules (max F1), not a summary of the model.
+
+\subsection{Average precision (AP, PR-AUC)}
+The area under the precision--recall curve (scikit-learn's step-wise version): the average precision over all
+recall levels as the threshold sweeps from high to low. A model with no skill scores the prevalence (about 0.004),
+so AP must always be read against it. The primary model's test AP is \R{test-lr-reduced-all-ap}, about
+\R{test-lr-reduced-all-lift} times chance. AP is the primary metric because it focuses on the rare positive class
+\citep{saito2015}.
+
+\subsection{ROC-AUC}
+The probability that a randomly chosen case scores higher than a randomly chosen non-case: 0.5 = chance, 1 = perfect.
+The primary model's test ROC-AUC is \R{test-lr-reduced-all-roc-auc}. ROC-AUC looks strong here because it weighs a few
+thousand false alarms against \R{nonCasesTest} non-cases (a small \emph{rate}). Precision weighs the same false alarms
+against the few true positives. This is why a ROC-AUC near 0.87 coexists with precision near 0.02.
+
+\subsection{Calibration}
+Whether predicted probabilities match observed frequencies. If 1,000 adults each get 2\%, about 20 should be cases.
+\begin{itemize}
+  \item \textbf{O/E ratio} = observed cases / sum of predicted probabilities. Test: \R{test-lr-reduced-all-oe-ratio}
+  (1 = right on average). O/E $\approx$ 1 alone does \emph{not} prove good calibration: errors at the top and bottom of
+  the score range can cancel.
+  \item \textbf{Calibration intercept} (calibration-in-the-large): 0 is ideal; positive means predictions are too low
+  overall. Test: \R{test-lr-reduced-all-cal-intercept}.
+  \item \textbf{Calibration slope}: 1 is ideal; below 1 means predictions are too extreme (overfitting), above 1 too
+  timid. Test: \R{test-lr-reduced-all-cal-slope} \citep{vancalster2019}.
+  \item \textbf{Reliability plot}: observed versus predicted by score decile (\cref{fig:test-cal}).
+\end{itemize}
+Calibration here is on the \emph{unweighted NHIS sample} scale (0.41\% prevalence), not the US population's.
+
+\subsection{Brier score and scaled Brier}
+The mean squared difference between predicted probability and outcome (0 = perfect). With a 0.4\% outcome, predicting
+0.004 for everyone already scores about 0.0040, so raw Brier values all look ``excellent''. The scaled Brier,
+1 $-$ Brier / Brier(prevalence), is the improvement over that baseline. Test: \R{test-lr-reduced-all-scaled-brier},
+a small but positive gain, as expected when the signal is weak \citep{steyerberg2010}.
+
+\subsection{Thresholds}
+A threshold turns scores into flags. Lower it and more adults are flagged: recall rises, precision falls, and false
+alarms grow quickly. On the test set the max-F1 threshold (\R{testop-lr-reduced-all-max-f1-flagged-pct}\% flagged)
+finds \R{testop-lr-reduced-all-max-f1-recall} of cases; the recall-0.60 threshold
+(\R{testop-lr-reduced-all-recall-060-flagged-pct}\% flagged) finds \R{testop-lr-reduced-all-recall-060-recall}; the
+matched-workload threshold (\R{testop-lr-reduced-all-matched-workload-flagged-pct}\% flagged) finds
+\R{testop-lr-reduced-all-matched-workload-recall}. No threshold is ``correct''. The choice depends on the relative cost
+of missed cases and false alarms, which a research model cannot settle. All our thresholds were chosen on training
+predictions only.
+
+\subsection{Fold variability}
+A validation fold contains about 92 cases. Which cases land in a fold changes its AP noticeably: across the 25 CV
+folds the primary model's AP ranged from \R{all-logreg-reduced-ap-min} to \R{all-logreg-reduced-ap-max}. A single fold,
+or a single test set with \R{cTest} cases, gives one draw from that spread. That is why we report means, SDs, ranges
+and intervals, and why differences smaller than the fold SD are not called improvements.

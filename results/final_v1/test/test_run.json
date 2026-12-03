@@ -1,0 +1,31 @@
+{
+  "evaluated_utc": "2026-12-03T09:26:03+00:00",
+  "artifacts": {
+    "lr_reduced": {
+      "model_version": "lr_reduced@final_v1+8aa1ec783746",
+      "artifact_sha256": "8aa1ec783746bd99ad32f09a608a6bea6ac0e6e2ee880456737c5950f61a2cfe"
+    },
+    "lr_full": {
+      "model_version": "lr_full@final_v1+53a18c0096f7",
+      "artifact_sha256": "53a18c0096f78ef1790eb29683c9822e07a017d462189ec958e69bc0fff61a74"
+    },
+    "xgb_reduced": {
+      "model_version": "xgb_reduced@final_v1+89c0931f5ff0",
+      "artifact_sha256": "89c0931f5ff0459640b1a31e7e50874ec08babc516fbacb99de7d6ea4f29f205"
+    }
+  },
+  "rows": 27962,
+  "cases": 111,
+  "recent_subset": {
+    "rows": 27891,
+    "cases": 40
+  },
+  "bootstrap": {
+    "resamples": 2000,
+    "seed": 42,
+    "row": "cases and non-cases resampled separately; model fixed",
+    "psu": "PSUs resampled within strata (PSTRAT/PPSU); model fixed"
+  },
+  "wall_s": 377.0,
+  "note": "single pre-specified evaluation; no model, feature, threshold or setting was changed afterwards"
+}

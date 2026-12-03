@@ -1,0 +1,123 @@
+{
+  "run_version": "final_v1",
+  "seed": 42,
+  "cv": {
+    "outer_splits": 5,
+    "repeats": 5,
+    "inner_splits": 3,
+    "final_selection_splits": 5
+  },
+  "lr_c_grid": [
+    0.001,
+    0.01,
+    0.1,
+    1.0,
+    10.0,
+    100.0
+  ],
+  "c_selection": "mean log-loss over grouped folds of the training-side rows; ties -> smaller C",
+  "xgb_params": {
+    "tree_method": "hist",
+    "n_estimators": 300,
+    "learning_rate": 0.05,
+    "max_depth": 4
+  },
+  "recall_target": 0.6,
+  "analyses": [
+    [
+      "all",
+      "logreg",
+      "reduced"
+    ],
+    [
+      "all",
+      "logreg",
+      "full"
+    ],
+    [
+      "all",
+      "xgb",
+      "reduced"
+    ],
+    [
+      "all",
+      "xgb",
+      "full"
+    ],
+    [
+      "all",
+      "logreg",
+      "age_only"
+    ],
+    [
+      "all",
+      "logreg",
+      "age_smoking"
+    ],
+    [
+      "recent",
+      "logreg",
+      "reduced"
+    ],
+    [
+      "recent",
+      "logreg",
+      "full"
+    ],
+    [
+      "recent",
+      "logreg",
+      "age_smoking"
+    ]
+  ],
+  "feature_sets": {
+    "age_only": [
+      "age"
+    ],
+    "age_smoking": [
+      "age",
+      "smoking_ever"
+    ],
+    "reduced": [
+      "age",
+      "sex",
+      "race_ethnicity",
+      "education",
+      "income_group",
+      "smoking_ever",
+      "ever_ecigarette",
+      "asthma",
+      "hypertension",
+      "heart_disease",
+      "diabetes"
+    ],
+    "full": [
+      "age",
+      "sex",
+      "race_ethnicity",
+      "education",
+      "income_group",
+      "ever_ecigarette",
+      "asthma",
+      "hypertension",
+      "heart_disease",
+      "diabetes",
+      "smoking_status",
+      "copd",
+      "general_health",
+      "bmi_category"
+    ]
+  },
+  "feature_set_notes": {
+    "age_only": "reference: age at interview only",
+    "age_smoking": "reference: age + ever-smoking (Never / Ever / Unknown), the proxy rule's inputs",
+    "reduced": "PRIMARY: reduced, less reverse-causation-prone feature set (not 'pre-diagnosis': age and smoking are measured at interview)",
+    "full": "SENSITIVITY: reduced + COPD, self-rated health, BMI category and the Current/Former distinction, which may be consequences of a diagnosis"
+  },
+  "cohort_sha256": "a6e41a736b8877b2ad70d14e9869e259dd774e535185242a9c2fe30249906bdf",
+  "tasks": 225,
+  "workers": 20,
+  "wall_s": 326.9,
+  "fits_with_warnings": 0,
+  "test_rows_used": 0
+}

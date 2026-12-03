@@ -1,0 +1,99 @@
+\section{Feature definitions}\label{app:features}
+\begin{table}[H]
+\centering\footnotesize
+\caption{Model inputs and their NHIS source variables (codes 7/8/9 = refused / not ascertained / don't know $\rightarrow$
+`Unknown').}\label{tab:featdef}
+\begin{tabularx}{\linewidth}{p{2.7cm} p{2.5cm} L}
+\toprule
+Input & NHIS variable & Values \\
+\midrule
+age & AGEP\_A & 18--85 (85 = 85 or older); unknown $\rightarrow$ training median \\
+sex & SEX\_A & Female, Male, Unknown \\
+race\_ethnicity & HISPALLP\_A & White, Hispanic, Black, Asian, AIAN, AIAN and other, Other or multiple \\
+education & EDUC\_A / EDUCP\_A & Less than high school, High school / GED, Some college, Bachelor, Graduate, Unknown \\
+income\_group & RATCAT\_A & family income / poverty threshold: Below poverty ($<$1), Low (1--2), Middle (2--4), High ($\geq$4) \\
+smoking\_status & SMKCIGST\_A & Current, Former, Never, Unknown; reduced set uses ever-smoking = Ever / Never / Unknown \\
+ever\_ecigarette & ECIGEV\_A & Yes, No, Unknown \\
+asthma, hypertension, heart\_disease, diabetes & ASEV\_A, HYPEV\_A, CHDEV\_A, DIBEV\_A & ever told: Yes, No, Unknown \\
+copd (full set) & COPDEV\_A & ever told COPD, emphysema or chronic bronchitis: Yes, No, Unknown \\
+general\_health (full) & PHSTAT\_A & Excellent, Very good, Good, Fair, Poor, Unknown \\
+bmi\_category (full) & BMICAT\_A & Underweight, Healthy, Overweight, Obese, Unknown \\
+target & CANEV\_A, LUNGCAN\_A & see \cref{sec:data} \\
+diagnosis timing & LUNGAGETC\_A & age at lung-cancer diagnosis (sensitivity cohort only; never a feature) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Model configurations and hyperparameters}
+\begin{itemize}
+  \item Logistic regression: \texttt{LogisticRegression(C, solver="lbfgs", max\_iter=5000)}, L2 penalty, no class weights;
+        $C \in \{0.001, 0.01, 0.1, 1, 10, 100\}$ chosen by mean log-loss (ties $\rightarrow$ smaller $C$); final
+        $C$ = \R{final-lr-reduced-C} (reduced), \R{final-lr-full-C} (full).
+  \item XGBoost: \texttt{XGBClassifier} with \texttt{tree\_method="hist"}, \texttt{n\_estimators=300},
+        \texttt{learning\_rate=0.05}, \texttt{max\_depth=4}, \texttt{n\_jobs=1}; unweighted; library defaults otherwise.
+  \item Preprocessing: \texttt{SimpleImputer(strategy="median")} for age; \texttt{OneHotEncoder} with the schema's
+        categories and \texttt{handle\_unknown="ignore"}; \texttt{StandardScaler} (LR only).
+  \item Seed 42 for every random step (folds of repetition $r$ use seed $42 + r$).
+\end{itemize}
+
+\section{Cross-validation details}
+Outer: \texttt{StratifiedGroupKFold(5, shuffle=True, random\_state=42+r)}, $r = 0..4$, groups = participant. Inner:
+\texttt{StratifiedGroupKFold(3, shuffle=True, random\_state=42)} on the outer-training rows. Final selection: the
+repetition-0 outer folds on all training rows. Assertions: every row is validated exactly once per repetition, no
+participant crosses a fold, and the inner folds partition the outer-training rows.
+
+\section{Threshold-selection rules}
+On training-side predictions $(y, p)$, with ``flag if $p \geq t$'':
+\begin{itemize}
+  \item recall\_0.60: $t^* = \max\{t : \mathrm{recall}(t) \geq 0.60\}$;
+  \item max\_f1: $t^* = \max \arg\max_t F_1(t)$ (ties to the higher threshold);
+  \item matched\_workload: $t^* = $ the $\lceil w n \rceil$-th largest score, $w$ = proxy flag rate on the same rows;
+  \item fixed\_0.5: $t = 0.5$.
+\end{itemize}
+Tested in \texttt{tests/test\_metrics\_cv.py} (including exact ties and the leakage check).
+
+\section{Primary model coefficients}\label{app:coef}
+\begin{longtable}{lrr}
+\caption{Primary model: coefficients per standard deviation of each model-matrix column (all one-hot columns kept;
+with L2 they are read relative to the average adult, not to a reference category). Associations, not causal
+effects.}\label{tab:coef}\\
+\toprule
+Column & Coefficient & Odds ratio per SD \\
+\midrule
+\endfirsthead
+\toprule
+Column & Coefficient & Odds ratio per SD \\
+\midrule
+\endhead
+\tablebody{generated/tab-coefficients.tex}
+\bottomrule
+\end{longtable}
+
+\section{Additional figures}
+\begin{figure}[H]
+\centering\includegraphics[width=0.75\linewidth]{e1_pr_curves}
+\caption{E1 (historical): pooled out-of-fold precision--recall curves on the 37-feature set.}\label{fig:e1pr}
+\end{figure}
+
+\section{Reproducibility commands}
+{\footnotesize\begin{verbatim}
+python -m venv .venv          # then activate it (.venv\Scripts\activate on Windows)
+pip install -r requirements.txt && pip install -e .
+python run_all.py                                # midterm pipeline -> data/clean
+python -m lung_cancer_pipeline build-cohort      # corrected cohort, counts asserted
+python -m lung_cancer_pipeline cv --workers 16   # repeated nested CV (~6 min)
+python -m lung_cancer_pipeline train             # final models -> models/final_v1
+python -m lung_cancer_pipeline evaluate-test     # ONCE; refuses to run again
+python -m lung_cancer_pipeline figures
+python -m lung_cancer_pipeline predict examples/request.json
+python -m pytest                                 # test suite
+docker compose up -d --build
+python scripts/docker_smoke.py                   # container vs local pipeline
+python docs/report/build.py                      # this report
+\end{verbatim}}
+
+\section{Software versions}
+Python \R{ver-python}; numpy \R{ver-numpy}; pandas \R{ver-pandas}; scikit-learn \R{ver-scikit-learn}; skops
+\R{ver-skops}; statsmodels \R{ver-statsmodels}; xgboost \R{ver-xgboost}; package \texttt{lung\_cancer\_pipeline}
+\R{ver-lung-cancer-pipeline}. Platform: \R{ver-platform}. The Docker image pins the same versions of its runtime
+dependencies (\texttt{requirements-api.txt}).

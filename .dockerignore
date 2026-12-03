@@ -1,0 +1,7 @@
+*
+!requirements-api.txt
+!pyproject.toml
+!src/
+!api/
+**/__pycache__
+**/*.egg-info

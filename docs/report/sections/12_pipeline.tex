@@ -1,0 +1,106 @@
+\section{Pipeline architecture and Docker deployment}\label{sec:pipeline}
+
+\subsection{Architecture}
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\footnotesize, box/.style={draw=ink, rounded corners=2pt, fill=soft, align=center, inner sep=3pt,
+  minimum height=10mm, text width=2.55cm}, art/.style={box, draw=accent, very thick, fill=white},
+  ar/.style={-{Stealth[length=2mm]}, thick, ink}]
+% explicit grid: columns 3.2 cm apart, rows 1.9 cm apart
+\node[box] (raw) at (0, 0) {\texttt{data/raw/nhis}\\ public NHIS zips};
+\node[box] (clean) at (3.2, 0) {midterm cleaning\\ \texttt{data/clean/}};
+\node[box] (cohort) at (6.4, 0) {\texttt{build-cohort}\\ cohort file};
+\node[box] (cv) at (9.6, 0) {\texttt{cv}\\ repeated nested CV};
+\node[box] (report) at (12.8, 0) {figures + report\\ (saved results)};
+\node[art] (artifact) at (6.4, -1.9) {\textbf{artifact}\\ \texttt{.skops} + manifest};
+\node[box] (train) at (9.6, -1.9) {\texttt{train}\\ final fit, thresholds};
+\node[box] (cli) at (0, -3.8) {CLI \texttt{predict},\\ Streamlit app};
+\node[box] (api) at (3.2, -3.8) {FastAPI in\\ Docker container};
+\node[box] (predict) at (6.4, -3.8) {\texttt{predict.py}\\ validate + score};
+\node[box] (test) at (9.6, -3.8) {\texttt{evaluate-test}\\ runs once};
+\draw[ar] (raw) -- (clean); \draw[ar] (clean) -- (cohort); \draw[ar] (cohort) -- (cv); \draw[ar] (cv) -- (report);
+\draw[ar] (cv) -- (train); \draw[ar] (train) -- (artifact); \draw[ar] (artifact) -- (predict);
+\draw[ar] (predict) -- (api); \draw[ar] (api) -- (cli);
+\draw[ar, accent] (artifact.south east) -- (test.north west);
+\draw[ar] (test.east) -| (report.south);
+\end{tikzpicture}
+\caption{Data-to-training, artifact and inference workflows. One package (\texttt{src/lung\_cancer\_pipeline}) holds
+every step; inference has a single implementation (\texttt{predict.py}) used by the CLI, the API and the Streamlit
+app.}\label{fig:arch}
+\end{figure}
+
+\begin{table}[H]
+\centering\small
+\caption{Modules of \texttt{src/lung\_cancer\_pipeline}.}\label{tab:modules}
+\begin{tabularx}{\linewidth}{p{2.6cm} L}
+\toprule
+\texttt{config.py} & every fixed setting: paths, seed, expected counts, input schema, feature sets, $C$ grid, CV design, thresholds rule \\
+\texttt{data.py} & target from raw codes, cohort construction, diagnosis timing, guarded loading, grouped folds \\
+\texttt{model.py} & the one sklearn pipeline (derivation, imputation, encoding, scaling, model); proxy rule; contributions \\
+\texttt{metrics.py} & ranking, calibration, confusion, threshold rules, bootstrap \\
+\texttt{cv.py} & repeated nested grouped CV and its summaries \\
+\texttt{final.py} & final fit, manifests, threshold transfer, single test evaluation \\
+\texttt{artifacts.py} & skops save/load with SHA-256 check and type allow-list \\
+\texttt{predict.py} & input validation and scoring (shared by CLI, API, app) \\
+\texttt{figures.py} & every figure, from saved CSVs only \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Model artifact}
+\texttt{models/final\_v1/lr\_reduced.skops} holds the fitted pipeline: preprocessing and model together.
+\texttt{lr\_reduced.json} is the manifest. It records the model version (\texttt{\R{final-lr-reduced-version}}), the
+SHA-256 of the artifact, the feature set and model-matrix columns, the input schema, the model configuration and seed,
+the training-data identifier (cohort SHA-256, rows, cases), the creation time, the thresholds and threshold policy, the
+CV evaluation summary, the package versions and the limitations. Loading refuses a file whose hash differs from the
+manifest, and skops loads only the allow-listed types (the derivation function and \texttt{numpy.dtype}). No
+arbitrary pickle is ever executed.
+
+\subsection{FastAPI service}
+\begin{itemize}
+  \item \texttt{GET /health}: status, model version, artifact SHA-256, feature set, operating point, threshold.
+  \item \texttt{POST /predict}: one JSON record with exactly the 11 input fields. It returns the model version,
+  probability, threshold, flag, ratio to training prevalence, an interpretation and the disclaimer.
+  \item Validation: the request schema is generated from the artifact manifest (\texttt{extra="forbid"}, strict
+  types). Unknown categories, out-of-range or textual ages, and missing or extra fields return \texttt{422} with the
+  offending field named. \texttt{"Unknown"} answers and \texttt{null} age are accepted and handled exactly as in training.
+  \item Logs: one JSON line per request (method, path, status, latency) and per rejected input. Input values are not
+  logged.
+  \item Documentation: OpenAPI schema at \texttt{/docs} and \texttt{/openapi.json}.
+\end{itemize}
+
+\subsection{Docker image and Compose}
+The image is based on \texttt{python:3.13-slim}. It contains only code and the pinned runtime dependencies listed in
+\texttt{requirements-api.txt}. It runs as a non-root user and has a health check. It contains no NHIS data and no
+model. Compose mounts \texttt{models/final\_v1} read-only at \texttt{/models}, so the container serves the very file
+the local pipeline uses. The verification below confirms this through matching SHA-256 values and identical
+probabilities.
+
+\subsection{Automated tests}\label{sec:tests}
+The pytest suite (\texttt{tests/}) covers data and cohort (target codes, re-interview removal, expected counts,
+duplicates, train/test overlap, grouping, reproduction of the historical folds), preprocessing (fit-rows-only
+imputation, unknown categories, stable column order, training/inference parity), modelling (training,
+probabilities, serialisation round trip, tampered or disallowed artifacts refused), evaluation (AP/ROC-AUC on known
+cases, confusion totals, threshold rules and ties, calibration on simulated data, a leakage test that flips
+validation labels and checks nothing changes), and the API and container. Latest run: \textbf{\R{testsPassed} of
+\R{testsTotal} passed}, \R{testsFailed} failed, \R{testsSkipped} skipped, including the live-container test
+(\texttt{results/final\_v1/verification/pytest.xml}).
+
+\subsection{Docker verification}
+\texttt{scripts/docker\_smoke.py} ran against the Compose service and recorded its evidence in
+\texttt{results/final\_v1/verification/docker\_smoke.json}: \R{docker-checks-passed} of \R{docker-checks} checks
+passed. The checks covered health, the same artifact SHA-256 as local, valid requests, probabilities in $[0,1]$,
+container output equal to the local pipeline (maximum absolute difference \R{docker-max-abs-probability-difference}),
+and rejection of unknown categories, out-of-range and textual ages, missing and extra fields, and malformed JSON.
+Served model: \texttt{\R{docker-model-version}}.
+
+\subsection{How to run}
+{\footnotesize\begin{verbatim}
+docker compose up -d --build          # build the image and start the service on :8000
+curl http://localhost:8000/health
+curl -X POST http://localhost:8000/predict -H "content-type: application/json" \
+  -d @examples/request.json
+docker compose logs -f api            # structured JSON logs
+docker compose down                   # stop
+\end{verbatim}}
+This is a Dockerized \emph{research} inference pipeline, not a clinical deployment.

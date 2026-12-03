@@ -1,0 +1,42 @@
+\section{Model card and limitations}\label{sec:modelcard}
+
+Following \citet{mitchell2019}; the same card is maintained as \texttt{docs/model\_card.md}.
+
+\begin{table}[H]
+\centering\small
+\caption{Model card of the primary model.}\label{tab:card}
+\begin{tabularx}{\linewidth}{>{\bfseries}p{3.4cm} L}
+\toprule
+Model & \texttt{\R{final-lr-reduced-version}}: L2 logistic regression ($C$ = \R{final-lr-reduced-C}), unweighted, inside one scikit-learn pipeline (ever-smoking derivation, age median imputation, one-hot encoding, standardisation) \\
+Output & Probability, on the unweighted NHIS sample scale, that an adult with these answers reports a lifetime lung-cancer diagnosis; a flag at the frozen recall-0.60 threshold (\R{tr-lr-reduced-recall-060-thr}) \\
+Inputs & age (18--85, or unknown), sex, race/ethnicity, education, income-to-poverty group, smoking status (collapsed to ever/never/unknown), ever e-cigarette, asthma, hypertension, heart disease, diabetes (Yes/No/Unknown) \\
+Training data & NHIS 2019--2023, corrected cohort, training split: \R{nTrain} adults, \R{cTrain} cases (cohort file SHA-256 \texttt{\R{cohortSha}}\ldots) \\
+Intended use & Research and teaching: describing how survey characteristics relate to a reported lung-cancer history; demonstrating a leakage-safe, reproducible pipeline \\
+Out of scope & Diagnosis, screening, triage, early detection, prediction of future cancer, individual risk communication, any clinical or insurance decision, populations outside US adults 2019--2023 \\
+CV performance & AP \R{all-logreg-reduced-ap-mean} $\pm$ \R{all-logreg-reduced-ap-sd}; ROC-AUC \R{all-logreg-reduced-roc-auc-mean} $\pm$ \R{all-logreg-reduced-roc-auc-sd}; slope \R{all-logreg-reduced-cal-slope-mean} \\
+Test performance & AP \R{test-lr-reduced-all-ap} (\R{test-lr-reduced-all-ap-row-lo}--\R{test-lr-reduced-all-ap-row-hi}); ROC-AUC \R{test-lr-reduced-all-roc-auc}; O/E \R{test-lr-reduced-all-oe-ratio}; slope \R{test-lr-reduced-all-cal-slope}; at threshold: recall \R{testop-lr-reduced-all-recall-060-recall}, precision \R{testop-lr-reduced-all-recall-060-precision}, \R{testop-lr-reduced-all-recall-060-flagged-pct}\% flagged \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Dataset limitations.} A cross-sectional household survey with self-reported answers. 2020 was partly a
+telephone, COVID-era year. Only 2019$\leftrightarrow$2020 participants can be linked.
+\paragraph{Population limitations.} US civilian non-institutionalised adults. People in nursing homes, the military,
+prisons or hospitals are excluded, and people who died before the interview are absent.
+\paragraph{Target limitations.} Lifetime history, not incident disease. Self-report misclassification is possible,
+and multiple cancers or metastases may be reported as lung cancer.
+\paragraph{Potential biases.} Survivor bias. Associations with race/ethnicity, education and income may reflect access
+to diagnosis and survival rather than risk. Small groups (e.g.\ AIAN) have few cases, so their coefficients are
+uncertain. The model has not been checked for subgroup calibration.
+\paragraph{Feature limitations.} No pack-years, years since quitting, family history, occupational or radon exposure,
+or imaging. Age and smoking are reported at interview. The reduced set is less reverse-causation-prone, not
+pre-diagnosis.
+\paragraph{Calibration limitations.} Calibrated to the unweighted NHIS sample (0.41\%), not the US population
+(about 0.31\% weighted). There is no recalibration for other settings.
+\paragraph{Validation limitations.} Internal only: grouped CV and one held-out split of the same survey. No
+external, temporal or prospective validation. Weighted metrics are not design-based. Bootstrap intervals hold the
+model fixed.
+\paragraph{Why this is not a diagnostic or early-detection tool.} The cases had already been diagnosed when they
+answered. The model has never seen anyone before their diagnosis, so it cannot say anything about undiagnosed disease
+or future risk. A ``flag'' means ``resembles adults who report a past lung-cancer diagnosis''. Even then, about 98\% of
+flagged adults are not such cases.

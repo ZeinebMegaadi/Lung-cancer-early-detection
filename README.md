@@ -1,94 +1,192 @@
-# Lung Cancer Risk Factors in US Adults
+# Adults reporting a lung-cancer history: a cross-sectional research pipeline (NHIS 2019–2023)
 
-This project studies which personal and regional factors are associated with a lung-cancer history in US adults. It combines the National Health Interview Survey (NHIS) 2019–2023 (149,928 adults, 619 cases) with regional air-quality, smoking-prevalence and cancer-registry data. The scope is CRISP-DM phases 1–6, from business understanding to feature engineering; no predictive model is trained.
+**Research report (PDF):** [docs/report/project_research_report.pdf](docs/report/project_research_report.pdf) ·
+**Presentation guide:** [docs/DEMO_GUIDE.md](docs/DEMO_GUIDE.md) · **Model card:** [docs/model_card.md](docs/model_card.md)
 
-## Quick access
+## 1. What the project does
 
-- Report (PDF): [report/Lung_Cancer_Midterm_Report.pdf](report/Lung_Cancer_Midterm_Report.pdf)
-- Notebook: [notebooks/lung_cancer_project.ipynb](notebooks/lung_cancer_project.ipynb), saved with all outputs, so it renders directly on GitHub. If GitHub cannot display it, open it on nbviewer: <https://nbviewer.org/github/ZeinebMegaadi/Lung-cancer-early-detection/blob/main/notebooks/lung_cancer_project.ipynb>
-- LaTeX source of the report: [report/](report/)
-- Results (figures, tables, text results): [results/](results/)
+It measures how well survey answers from the US National Health Interview Survey (NHIS 2019–2023) identify adults
+who **report having ever been told they had lung cancer**, and how much of that identification depends on answers
+that may be consequences of the diagnosis. It provides:
 
-## Key results
+- a corrected, verified cohort;
+- one shared preprocessing-and-model pipeline;
+- repeated nested grouped cross-validation, plus a single held-out test evaluation;
+- a frozen, hash-verified model artifact;
+- a FastAPI service in Docker;
+- a pytest suite;
+- a LaTeX research report generated from the saved results.
 
-- RQ1, smoking: ever-smokers have 7.7 times the odds of a lung-cancer history (95% CI 6.2–9.4); within the same age group the odds ratio is still 5.8 (Mantel–Haenszel, 95% CI 4.7–7.1), and it differs between age groups (Breslow–Day p = 0.005).
-- RQ2a, age: median age 72 for cases vs 54 for other adults (Mann–Whitney p = 3.1e-141, rank-biserial r = 0.59); the weighted rate rises from 0.02% at 18–44 to 1.25% at 75+.
-- RQ2b, chronic conditions: COPD has the strongest association (odds ratio 15.1); the crude 14.8 falls to 9.3 after adjusting for smoking and to 5.7 after adjusting for smoking × age group. Heart disease, hypertension and diabetes are moderate (2.3–4.6); e-cigarette use is not significant.
-- RQ2c, socio-demographic factors: sex is not associated; race/ethnicity, education, income, BMI and self-rated health are (Holm p < 1e-12), all with small Cramér's V.
-- RQ3, regional context: the NHIS regional rate follows the official registry incidence (Spearman ρ = 0.79 over 20 region-years, p = 3.5e-05), driven by differences between the 4 regions; PM2.5 and regional smoking prevalence show no detectable link.
-- Testing: 14 of the 18 hypothesis tests remain significant after Holm correction.
-- Feature set: 67 candidates reduced to 38 features with no leakage and a maximum VIF of 7.49; PCA needs 32 of 38 components for 95% of the variance, so the original features are kept.
+## 2. What it does not do
 
-## Research questions
+It does **not** detect lung cancer early, diagnose it, screen for it, or predict who will develop it. The cases are
+survivors interviewed a median of 3 years after their diagnosis, and every answer was given at interview. The output
+is a research score with no clinical validity. The repository name records where the project started, not what it
+supports.
 
-Outcome: having ever been told by a doctor that one had lung cancer, self-reported by US adults in NHIS 2019–2023. The full wording is in §1.3 of the [report](report/Lung_Cancer_Midterm_Report.pdf).
+## 3. Dataset and target
 
-| RQ | Question | Where answered |
-| --- | --- | --- |
-| RQ1 | How much higher are the odds for ever-smokers, and how much remains within age groups? | Report §4; `eda_results.txt` §2; Fig. 6 |
-| RQ2a | Are adults with a lung-cancer history older, and how does the rate change with age and smoking? | Report §4; `eda_results.txt` §3, §5; Fig. 7–8 |
-| RQ2b | Which chronic conditions (and e-cigarette use) are associated, and does COPD remain after adjusting for smoking? | Report §4; `eda_results.txt` §4, §4b; Fig. 9–10 |
-| RQ2c | Are sex, race/ethnicity, education, income, BMI and self-rated health associated? | Report §4; `eda_results.txt` §4c; Fig. 11 |
-| RQ3 | Does the regional NHIS rate follow registry incidence, PM2.5 and regional smoking, and how informative are regional features? | Report §4–5; `eda_results.txt` §7, §9; Fig. 13–14 |
+- **Source:** NHIS adult public-use files 2019–2023 (NCHS/CDC).
+- **Target:** `CANEV_A == 1 and LUNGCAN_A == 1`, ever told by a doctor of lung cancer (refused/unknown answers removed).
+- **Cohort:** 2020 re-interviews of 2019 adults are removed, leaving one row per participant.
 
-## Repository structure
+| Population | Adults | Cases |
+| --- | ---: | ---: |
+| Corrected cohort | 139,527 | 570 |
+| Training (all CV, selection, thresholds, final fit) | 111,565 | 459 |
+| Held-out test (evaluated once, after freezing) | 27,962 | 111 |
+
+**Final design:**
+
+- **Primary model:** unweighted L2 logistic regression on the *reduced, less reverse-causation-prone* feature set
+  (age, sex, race/ethnicity, education, income, ever-smoking, e-cigarette use, asthma, hypertension, heart disease,
+  diabetes).
+- **Sensitivity analyses:**
+  - the full feature set (+ COPD, self-rated health, BMI, current vs former smoking);
+  - XGBoost (E1 default);
+  - cases diagnosed ≤ 2 years before interview.
+- **Regional features** (PM2.5, regional smoking, regional incidence) are excluded from modelling. They added nothing
+  measurable.
+
+**Results:**
+
+| | AP (no-skill ≈ 0.004) | ROC-AUC | Calibration slope |
+| --- | --- | --- | --- |
+| CV, primary (25 folds, mean ± SD) | 0.024 ± 0.005 | 0.855 ± 0.017 | 0.99 |
+| CV, full feature set (upper bound) | 0.048 ± 0.007 | 0.895 | 1.01 |
+| **Test, primary (once)** | **0.025** (95% 0.019–0.040) | **0.867** (0.840–0.892) | 1.05 |
+
+At the frozen threshold (training recall 0.60), the primary model flags 12.4% of test adults and finds 62% of cases.
+Precision is 0.020. The age/ever-smoking proxy flags 21.8% for 67% of cases (precision 0.012).
+
+## 4. Project structure
 
 ```text
-data/raw/                  original NHIS, EPA, BRFSS and US Cancer Statistics files
-data/clean/                clean dataset, model-ready (and scaled) dataset, data dictionary, cleaning logs
-scripts/                   pipeline steps: download, regional data, cleaning, EDA, PCA, supplementary checks, report build
-scripts/common.py          shared paths, constants and statistics helpers imported by every script and the notebook
-notebooks/                 project notebook, calling the functions in scripts/
-results/                   pipeline outputs: figures/, tables/ and text results (index in results/README.md)
-report/                    LaTeX source and compiled PDF of the report, built from results/ (see report/README.md)
-docs/                      midterm-feedback-changelog.md: record of how the midterm feedback was addressed
-run_all.py                 runs the whole pipeline in order
-requirements.txt           Python dependencies
+src/lung_cancer_pipeline/   the final pipeline package
+  config.py                 every fixed setting (paths, seed, expected counts, schema, feature sets, CV design)
+  data.py                   target, cohort construction, diagnosis timing, guarded loading, grouped folds
+  model.py                  the ONE sklearn pipeline (derive -> impute/one-hot -> scale -> LR or XGBoost)
+  metrics.py  cv.py  final.py  artifacts.py  predict.py  figures.py  __main__.py (CLI)
+api/main.py                 FastAPI service (/health, /predict)
+app.py                      optional Streamlit presentation app (uses predict.py)
+tests/                      pytest suite
+Dockerfile, docker-compose.yml, requirements-api.txt
+models/final_v1/            frozen artifacts (*.skops + *.json manifest; committed; produced by `train`)
+results/final_v1/           cv/, final/, test/, figures/, verification/ (new, versioned)
+results/modelling/          historical E1, E2, E3 (unchanged)
+results/figures, tables     midterm EDA outputs
+data/                       raw/, clean/, processed/ (see data/README.md)
+docs/                       report/ (LaTeX), methodology.md, model_card.md, DEMO_GUIDE.md, AUDIT_PHASE_A.md,
+                            PHASE_B_PLAN.md, FINAL_AUDIT.md
+scripts/                    midterm pipeline, historical modelling.py (E1-E3), docker_smoke.py
+report/                     midterm LaTeX report (unchanged)
+legacy/                     earlier Streamlit demo, kept for the record
 ```
 
-## Reproduce
+## 5. Environment setup
 
-Requirements: Python 3.11–3.13. From the repository root:
+Python 3.13 (tested 3.13.12). From the repository root:
 
 ```bash
 python -m venv .venv
-# Windows PowerShell: .venv\Scripts\Activate.ps1
-# macOS / Linux:      source .venv/bin/activate
+# Windows: .venv\Scripts\Activate.ps1     macOS/Linux: source .venv/bin/activate
 pip install -r requirements.txt
-python run_all.py
+pip install -e .
 ```
 
-The raw data is already in `data/raw/`, so only missing files are downloaded. A full run takes about two minutes. Every random step uses seed 42, so the outputs are identical on every machine.
+## 6. Reproduce training
 
-Notebook (re-executes in place; the options keep the saved file byte-identical between runs, about two minutes):
+The raw NHIS files are needed (`python scripts/download_data.py`; see [data/README.md](data/README.md)).
 
 ```bash
-jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.record_timing=False --NotebookExporter.preprocessors=nbconvert.preprocessors.CoalesceStreamsPreprocessor notebooks/lung_cancer_project.ipynb
+python run_all.py                                   # midterm cleaning -> data/clean (about 2 min)
+python -m lung_cancer_pipeline build-cohort         # corrected cohort; asserts every count
+python -m lung_cancer_pipeline cv --workers 16      # repeated nested grouped CV (about 6 min on 20 cores)
+python -m lung_cancer_pipeline train                # frozen artifacts -> models/final_v1 (about 30 s)
+python -m lung_cancer_pipeline figures              # figures from the saved CSVs
 ```
 
-`REBUILD = False` in the first cell reuses `data/clean/` and `results/`; `REBUILD = True` reruns the pipeline from `data/raw/` first.
+Seeds are fixed: 42, with outer-CV repetitions using 42–46. Logs go to `results/final_v1/logs/`. All settings are in
+`src/lung_cancer_pipeline/config.py`.
 
-Report: install MiKTeX (Windows) or TeX Live (macOS / Linux) so that `pdflatex` is on the PATH, then run
+## 7. Evaluate
 
 ```bash
-python scripts/build_report.py
+python -m lung_cancer_pipeline evaluate-test        # the single held-out evaluation; refuses to run twice
 ```
 
-This writes `report/generated/` from the pipeline outputs and runs pdflatex twice into `report/build/main.pdf` (about ten seconds). In VS Code, the LaTeX Workshop recipe "pdflatex x2" does the same compile (setup in [report/README.md](report/README.md)). Copy `report/build/main.pdf` to `report/Lung_Cancer_Midterm_Report.pdf` to update the committed PDF.
+This command has **already been run** (2026-12-03). Its results are in `results/final_v1/test/`, and the lock file
+`test_run.json` records which artifacts were evaluated. Do not delete it to re-run: a second look at the test set
+must be a documented decision.
+
+## 8. Run inference
+
+```bash
+python -m lung_cancer_pipeline predict examples/request.json
+```
+
+The input is the 11 fields in `examples/request.json`. Categorical answers may be `"Unknown"`; `age` may be `null`
+(imputed with the training median inside the pipeline). Invalid values and missing or extra fields are rejected with a
+message naming the field.
+
+## 9. Docker
+
+```bash
+docker compose up -d --build                         # build the image and start the API on http://localhost:8000
+curl http://localhost:8000/health
+curl -X POST http://localhost:8000/predict -H "content-type: application/json" -d @examples/request.json
+python scripts/docker_smoke.py                       # 11 checks; container must equal the local pipeline
+docker compose logs -f api                           # structured JSON logs
+docker compose ps                                    # status (healthy)
+docker compose down                                  # stop
+```
+
+The image contains code and pinned runtime dependencies only. The frozen artifact `models/final_v1/` is committed to the
+repository and mounted read-only, so the API, `predict` and the Streamlit app run **without the NHIS data and without
+retraining**. API documentation: <http://localhost:8000/docs>.
+
+Optional presentation app: `python -m streamlit run app.py`.
+
+## 10. Tests
+
+```bash
+python -m pytest                                     # unit + data + artifact tests
+LCP_API_URL=http://localhost:8000 python -m pytest   # also the live-container test
+```
+
+Latest run: **52 passed, 0 failed, 0 skipped** (`results/final_v1/verification/pytest.xml`). Tests marked `data` or
+`artifact` skip automatically when the NHIS data or the trained artifact are absent.
+
+## 11. Research report
+
+[docs/report/project_research_report.pdf](docs/report/project_research_report.pdf), 44 pages. To rebuild it (needs
+`pdflatex` and `bibtex`, e.g. MiKTeX or TeX Live):
+
+```bash
+python docs/report/build.py      # regenerates tables + number macros from the saved outputs, then compiles
+```
+
+The midterm report is unchanged in `report/`.
+
+## 12. Important limitations
+
+- The outcome is a **lifetime, self-reported** history held by **survivors**, not incident disease.
+- Features are reported at interview. Reverse causation is possible even in the reduced set, and the full set's higher
+  AP is an upper bound.
+- Signal is weak: age and smoking carry most of it. Precision at useful recall is about 2%.
+- Probabilities are on the **unweighted NHIS sample** scale (0.41%), not the US population's (about 0.31%).
+- Validation is internal: grouped CV and one split of the same survey. Weighted metrics are a sensitivity, not
+  design-based inference.
+- The comparator is a **USPSTF-age/ever-smoking proxy**, not USPSTF eligibility (no pack-years or quit years).
 
 ## Data sources
 
 | Source | Content | Link |
 | --- | --- | --- |
-| NHIS 2019–2023 (CDC) | one row per adult: demographics, smoking, chronic conditions, lung-cancer history | <https://ftp.cdc.gov/pub/Health_Statistics/NCHS/Datasets/NHIS/> |
-| EPA AirData | annual PM2.5 concentration by monitor, averaged per region and year | <https://aqs.epa.gov/aqsweb/airdata/> |
-| BRFSS (CDC) | adult current-smoking prevalence by state and year | <https://data.cdc.gov/resource/dttw-5yxu> |
-| US Cancer Statistics (CDC, NCI) | lung-cancer incidence by state and year | <https://www.cdc.gov/cancer/uscs/> |
-
-The regional sources are joined to NHIS on US Census region and survey year. A dataset supplied earlier (`data/raw/other/lung_cancer_combined_22457.csv`) was rejected: it repeats a 309-person Kaggle survey, and once the repeats are removed no question is associated with lung cancer.
+| NHIS 2019–2023 (CDC/NCHS) | adult interviews: demographics, smoking, conditions, cancer history | <https://ftp.cdc.gov/pub/Health_Statistics/NCHS/Datasets/NHIS/> |
+| EPA AirData, BRFSS, US Cancer Statistics | regional context (midterm EDA only) | see `scripts/download_data.py` |
 
 ## Authors
 
 Maether Guennichi, Israa Daasi, Mayssa Gloulou, Zeineb Megaadi, Hiba Allah Msallem, Nouha Aouinti, Aicha Lassoued.
-
 CS434 Data Science, instructor Dr. Dorra Louati, MedTech – Mediterranean Institute of Technology (SMU).

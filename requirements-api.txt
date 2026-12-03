@@ -1,0 +1,10 @@
+# Runtime dependencies of the inference service (Docker image). Pinned to the versions the artifact was trained and
+# tested with: a skops artifact must be loaded with the same scikit-learn version it was saved with.
+numpy==2.5.4
+pandas==3.1.0
+scikit-learn==1.9.1
+scipy==1.18.1
+skops==0.16.0
+fastapi==0.165.0
+pydantic==2.14.4
+uvicorn==0.54.0

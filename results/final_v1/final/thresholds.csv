@@ -1,0 +1,13 @@
+model,operating_point,threshold,primary
+lr_reduced,fixed_0.5,0.5,False
+lr_reduced,max_f1,0.020099993475473706,False
+lr_reduced,recall_0.60,0.009752910401242721,True
+lr_reduced,matched_workload,0.005483440118600771,False
+lr_full,fixed_0.5,0.5,False
+lr_full,max_f1,0.049985705863175404,False
+lr_full,recall_0.60,0.01189142461598382,False
+lr_full,matched_workload,0.0037368686656424777,False
+xgb_reduced,fixed_0.5,0.5,False
+xgb_reduced,max_f1,0.026817526668310165,False
+xgb_reduced,recall_0.60,0.009718149900436401,False
+xgb_reduced,matched_workload,0.005112268961966038,False

@@ -1,0 +1,16 @@
+{
+  "wall_s": 30.7,
+  "proxy_workload_train": 0.2135526374759109,
+  "versions": {
+    "python": "3.13.12",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "numpy": "2.5.4",
+    "pandas": "3.1.0",
+    "scikit-learn": "1.9.1",
+    "skops": "0.16.0",
+    "statsmodels": "0.15.0",
+    "lung_cancer_pipeline": "1.0.0",
+    "xgboost": "3.4.1"
+  },
+  "test_rows_used": 0
+}

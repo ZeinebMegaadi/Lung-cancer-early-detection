@@ -1,0 +1,12 @@
+services:
+  api:
+    build: .
+    image: lung-cancer-research-api:1.0.0
+    container_name: lung-cancer-research-api
+    ports:
+      - "8000:8000"
+    environment:
+      MODEL_DIR: /models
+    volumes:
+      - ./models/final_v1:/models:ro      # the same artifact files the local pipeline uses
+    restart: unless-stopped

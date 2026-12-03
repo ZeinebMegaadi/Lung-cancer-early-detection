@@ -1,0 +1,277 @@
+\section{Final experimental results}\label{sec:results}
+
+Sources: \texttt{results/final\_v1/cv/} (repeated CV, training rows), \texttt{results/final\_v1/final/} (final fit)
+and \texttt{results/final\_v1/test/} (single test evaluation). All tables are generated from these files.
+
+\subsection{Discrimination in repeated cross-validation}
+\begin{table}[H]
+\centering\footnotesize
+\caption{Discrimination, repeated grouped CV (training rows; 25 outer folds of $\approx$\R{all-logreg-reduced-n} adults
+and $\approx$\R{all-logreg-reduced-cases} cases). Mean $\pm$ SD over folds. Lift = AP / prevalence
+(\R{prevTrain}). ``w'' = survey-weighted (sensitivity, not design-based). LR = logistic regression.}\label{tab:cv-disc}
+\begin{adjustbox}{max width=\linewidth}\begin{tabular}{lrrrrrr}
+\toprule
+Model & AP & AP range & Lift & ROC-AUC & AP (w) & ROC-AUC (w) \\
+\midrule
+\tablebody{generated/tab-cv-discrimination.tex}
+\bottomrule
+\end{tabular}\end{adjustbox}
+\end{table}
+
+\begin{figure}[H]
+\centering\includegraphics[width=\linewidth]{cv_discrimination_by_fold}
+\caption{AP and ROC-AUC in each of the 25 outer folds (dots) and their mean (bar). The fold spread is large relative
+to the differences between LR and XGBoost, and small relative to the reduced-versus-full gap.}\label{fig:cv-disc}
+\end{figure}
+
+\textbf{Reading.} The primary model reaches AP \R{all-logreg-reduced-ap-mean} $\pm$ \R{all-logreg-reduced-ap-sd}:
+\R{all-logreg-reduced-lift} times the no-skill value. Its ROC-AUC is \R{all-logreg-reduced-roc-auc-mean} $\pm$
+\R{all-logreg-reduced-roc-auc-sd}. The SD of the five repetition means (\R{all-logreg-reduced-ap-sd-of-rep-means}) is
+much smaller than the fold SD, so the mean is stable to the choice of partition; individual folds are not.
+XGBoost on the same features is no better (paired difference \R{pair-all-xgb-reduced-logreg-reduced-ap-mean}, higher in
+\R{pair-all-xgb-reduced-logreg-reduced-ap-wins}/25 folds).
+
+\subsection{Reduced versus full feature set}
+\begin{table}[H]
+\centering\footnotesize
+\caption{Paired differences on identical folds (A $-$ B; 25 folds). Folds are not independent: the count of folds where
+A is higher describes consistency, not significance.}\label{tab:paired}
+\begin{adjustbox}{max width=\linewidth}\begin{tabular}{llrrrrr}
+\toprule
+Cohort & Comparison & Metric & Mean & SD & Range & A higher \\
+\midrule
+\tablebody{generated/tab-paired.tex}
+\bottomrule
+\end{tabular}\end{adjustbox}
+\end{table}
+
+\begin{figure}[H]
+\centering\includegraphics[width=0.85\linewidth]{cv_reduced_vs_full}
+\caption{Each dot is one outer fold: AP and ROC-AUC of the reduced (x) and full (y) logistic regression on the same
+rows. Every fold lies above the diagonal.}\label{fig:red-full}
+\end{figure}
+
+Adding COPD, self-rated health, BMI and the current/former split raises AP by
+\R{pair-all-logreg-full-logreg-reduced-ap-mean} (from \R{all-logreg-reduced-ap-mean} to \R{all-logreg-full-ap-mean})
+and ROC-AUC by \R{pair-all-logreg-full-logreg-reduced-roc-auc-mean}, in all
+\R{pair-all-logreg-full-logreg-reduced-ap-wins} folds. \textbf{Interpretation.} This gap is the part of the
+identification that rests on features which may be consequences of the diagnosis. Some of it may be genuine
+pre-diagnosis risk (COPD is a known risk factor). NHIS cannot separate the two because it does not date these
+conditions. The full-set result is therefore an \emph{upper bound}. The comparison does not prove that reverse
+causation is eliminated from the reduced set.
+
+\subsection{Calibration}
+\begin{table}[H]
+\centering\footnotesize
+\caption{Calibration in repeated CV (mean $\pm$ SD over 25 folds). Ideal: O/E 1, intercept 0, slope 1. Scaled Brier
+= 1 $-$ Brier / Brier of predicting the prevalence.}\label{tab:cv-cal}
+\begin{adjustbox}{max width=\linewidth}\begin{tabular}{lrrrrr}
+\toprule
+Model & O/E & Intercept & Slope & Brier & Scaled Brier \\
+\midrule
+\tablebody{generated/tab-cv-calibration.tex}
+\bottomrule
+\end{tabular}\end{adjustbox}
+\end{table}
+
+\begin{figure}[H]
+\centering\includegraphics[width=0.95\linewidth]{cv_calibration}
+\caption{Reliability by score decile (repetition-0 out-of-fold predictions of each procedure, pooled over its 5 folds;
+pooling is reasonable here because the models are unweighted and the primary model chose $C = 0.1$ in every fold).
+Right: O/E per decile; low deciles hold very few expected cases. XGBoost's high O/E in decile 1 shows it assigns
+near-zero probabilities to adults among whom some cases occur, consistent with its slope below 1.}\label{fig:cv-cal}
+\end{figure}
+
+The logistic regressions are well calibrated on the sample scale: O/E $\approx$ 1, intercept $\approx$ 0 and slope
+\R{all-logreg-reduced-cal-slope-mean} $\pm$ \R{all-logreg-reduced-cal-slope-sd} for the primary model. O/E alone would
+not show this; the slope and the decile plot do. XGBoost's slope (\R{all-xgb-reduced-cal-slope-mean}) means its
+probabilities are too extreme. The scaled Brier score is small for every model
+(primary: \R{all-logreg-reduced-scaled-brier-mean}). With a 0.4\% outcome the Brier score is dominated by the
+prevalence, so a small skill value is expected even for a useful ranking.
+
+\subsection{Precision--recall and ROC curves}
+\begin{figure}[H]
+\centering\includegraphics[width=\linewidth]{cv_pr_roc}
+\caption{Repetition-0 out-of-fold curves (training rows). The proxy is a single operating point (star), not a curve.
+Precision stays low at every useful recall, the expected picture for a rare outcome.}\label{fig:cv-curves}
+\end{figure}
+
+\subsection{Operating points}
+\begin{table}[H]
+\centering\scriptsize
+\caption{Outer-fold performance at thresholds chosen on inner training-side predictions (mean over 25 folds; recall
+$\pm$ SD). Thresholds differ by fold; the range is shown. ``w'' = survey-weighted.}\label{tab:cv-ops}
+\setlength{\tabcolsep}{3.5pt}
+\begin{adjustbox}{max width=\linewidth}\begin{tabular}{llrrrrrrrr}
+\toprule
+Model & Rule & Threshold range & Flagged \% & Precision & Recall & Specificity & F1 & Prec.\ (w) & Rec.\ (w) \\
+\midrule
+\tablebody{generated/tab-cv-operating.tex}
+\bottomrule
+\end{tabular}\end{adjustbox}
+\end{table}
+
+\begin{figure}[H]
+\centering\includegraphics[width=\linewidth]{cv_confusion}
+\caption{Outer-validation confusion counts, repetition 0: each training adult appears exactly once, and counts are
+summed over the 5 folds after applying each fold's own threshold.}\label{fig:cv-cm}
+\end{figure}
+
+\textbf{Matched comparisons with the proxy.}
+\begin{itemize}
+  \item \emph{Same recall.} At recall $\approx$ \R{all-logreg-reduced-recall-060-recall}, the primary model flags
+  \R{all-logreg-reduced-recall-060-flagged-pct}\% of adults (precision \R{all-logreg-reduced-recall-060-precision}).
+  The proxy flags \R{all-uspstf-proxy-rule-flagged-pct}\% for recall \R{all-uspstf-proxy-rule-recall} (precision
+  \R{all-uspstf-proxy-rule-precision}). About 40\% fewer adults are flagged for the same share of cases found.
+  \item \emph{Same workload.} Flagging the proxy's share of adults, the model finds
+  \R{all-logreg-reduced-matched-workload-recall} of cases against the proxy's \R{all-uspstf-proxy-rule-recall}.
+\end{itemize}
+Even so, about 98 of every 100 flagged adults are non-cases (precision $\approx$ 0.02). At the fixed threshold 0.5 the
+model flags nobody, because its probabilities are honest and none reaches 50\%.
+
+\subsection{Threshold transfer}
+\begin{figure}[H]
+\centering\includegraphics[width=\linewidth]{cv_threshold_transfer}
+\caption{Outer-fold recall and flag rate when the recall-0.60 threshold chosen on inner predictions is applied to the
+refitted outer model.}\label{fig:transfer}
+\end{figure}
+In CV, the inner-chosen recall-0.60 threshold gave a mean outer recall of \R{all-logreg-reduced-recall-060-recall}
+(SD \R{all-logreg-reduced-recall-060-recall-sd}, range \R{all-logreg-reduced-recall-060-recallmin}--\R{all-logreg-reduced-recall-060-recallmax}).
+The threshold keeps its meaning \emph{on average} after refitting, but any single application can land well away from
+0.60. For the final model (\cref{tab:transfer}), the out-of-fold threshold \R{tr-lr-reduced-recall-060-thr} flags
+\R{tr-lr-reduced-recall-060-oof-flagged-pct}\% out-of-fold and \R{tr-lr-reduced-recall-060-refit-insample-flagged-pct}\%
+of the same rows under the refitted model: the score distributions match. In-sample recall
+(\R{tr-lr-reduced-recall-060-refit-insample-recall}) is optimistic by construction. For XGBoost the in-sample recall is
+much higher than out-of-fold, because XGBoost fits its training rows more closely. Only out-of-sample recall is
+meaningful.
+
+\begin{table}[H]
+\centering\footnotesize
+\caption{Final models: thresholds from 5-fold out-of-fold (OOF) training predictions and their behaviour on the
+refitted model (in-sample, training rows).}\label{tab:transfer}
+\begin{adjustbox}{max width=\linewidth}\begin{tabular}{llrrrrr}
+\toprule
+Model & Rule & Threshold & Flagged \% OOF & Flagged \% refit & Recall OOF & Recall refit (in-sample) \\
+\midrule
+\tablebody{generated/tab-transfer.tex}
+\bottomrule
+\end{tabular}\end{adjustbox}
+\end{table}
+
+\subsection{Recent-diagnosis sensitivity analysis}
+\begin{table}[H]
+\centering\footnotesize
+\caption{Lifetime-history cohort versus recent-diagnosis cohort (non-cases + cases diagnosed $\leq$ 2 years before
+interview; \R{dxLeTwoTrain} training cases). ROC-AUC and AP (lift) are comparable across cohorts; raw AP is not,
+because prevalence differs. Mean $\pm$ SD over 25 folds.}\label{tab:recent}
+\begin{adjustbox}{max width=\linewidth}\begin{tabular}{lrrrrr}
+\toprule
+Model & ROC-AUC (all) & ROC-AUC (recent) & AP all (lift) & AP recent (lift) & Slope (recent) \\
+\midrule
+\tablebody{generated/tab-recent.tex}
+\bottomrule
+\end{tabular}\end{adjustbox}
+\end{table}
+
+\begin{figure}[H]
+\centering\includegraphics[width=0.95\linewidth]{cv_recent_vs_all}
+\caption{Recent-diagnosis sensitivity: the same models and CV design on the two case definitions.}\label{fig:recent}
+\end{figure}
+
+With only recently diagnosed cases, the primary model's ROC-AUC changes from \R{all-logreg-reduced-roc-auc-mean} to
+\R{recent-logreg-reduced-roc-auc-mean}. Its lift over chance does not fall. The identification is therefore not driven
+only by long-term survivors. The full set keeps a large advantage in the recent cohort, which fits the view that COPD
+and self-rated health partly reflect the cancer and its recent work-up. With about 36 cases per fold the recent-cohort
+estimates are very noisy (AP coefficient of variation \R{recent-logreg-reduced-apcv}\%).
+
+\subsection{Survey-weighted sensitivity}
+Weighted AP and ROC-AUC (\cref{tab:cv-disc}) and weighted precision and recall (\cref{tab:cv-ops}) keep the same
+ordering and similar magnitudes as the unweighted results. Weighting by pooled NHIS weights does not change the
+conclusions. This is not a design-based validation: strata and PSUs are not used by the CV.
+
+\subsection{Final models}
+\begin{table}[H]
+\centering\small
+\caption{Frozen final models (fitted once on all \R{nTrain} training rows). SHA-256 prefixes identify the artifact
+files in \texttt{models/final\_v1/}.}\label{tab:final}
+\begin{adjustbox}{max width=\linewidth}\begin{tabular}{lllll}
+\toprule
+Model & Role & Feature set & $C$ & Artifact SHA-256 \\
+\midrule
+\tablebody{generated/tab-final-models.tex}
+\bottomrule
+\end{tabular}\end{adjustbox}
+\end{table}
+
+\subsection{Held-out test set (single evaluation)}\label{sec:test}
+The three frozen models were applied once (\R{testDate}) to the \R{nTest} test adults (\R{cTest} cases). Nothing was
+changed afterwards.
+
+\begin{table}[H]
+\centering\footnotesize
+\caption{Test-set discrimination with 95\% bootstrap intervals (2,000 resamples). Row = cases and non-cases resampled
+separately; PSU = sampling units resampled within strata. Both hold the fitted model fixed. Recent = test non-cases
++ \R{testRecentCases} cases diagnosed $\leq$ 2 years before interview.}\label{tab:test}
+\begin{adjustbox}{max width=\linewidth}\begin{tabular}{lrrrrrr}
+\toprule
+Model & $n$ / cases & AP & Row 95\% & PSU 95\% & ROC-AUC & Row 95\% \\
+\midrule
+\tablebody{generated/tab-test-metrics.tex}
+\bottomrule
+\end{tabular}\end{adjustbox}
+\end{table}
+
+\begin{table}[H]
+\centering\scriptsize
+\caption{Test-set calibration and survey-weighted sensitivity. The row-bootstrap O/E interval keeps the number of
+cases fixed and is therefore too narrow; the PSU interval for the primary model is \R{test-lr-reduced-all-oe-ratio-psu-lo}--\R{test-lr-reduced-all-oe-ratio-psu-hi}.
+For the recent subset, O/E $<$ 1 is expected: the model predicts a lifetime history, and only recent cases are counted.}\label{tab:test-cal}
+\begin{adjustbox}{max width=\linewidth}\begin{tabular}{lrrrrrrrr}
+\toprule
+Model & O/E & O/E row 95\% & Intercept & Slope & Brier & Scaled Brier & AP (w) & ROC-AUC (w) \\
+\midrule
+\tablebody{generated/tab-test-calibration.tex}
+\bottomrule
+\end{tabular}\end{adjustbox}
+\end{table}
+
+\begin{table}[H]
+\centering\scriptsize
+\caption{Test-set operating points with the frozen thresholds. TP/FP/FN counts; recall interval = row bootstrap.}\label{tab:test-ops}
+\setlength{\tabcolsep}{3pt}
+\begin{adjustbox}{max width=\linewidth}\begin{tabular}{llrrrrrrrr}
+\toprule
+Model & Rule & Threshold & Flagged (\%) & TP/FP/FN & Precision & Recall & Recall 95\% & Specificity & F1 \\
+\midrule
+\tablebody{generated/tab-test-operating.tex}
+\bottomrule
+\end{tabular}\end{adjustbox}
+\end{table}
+
+\begin{figure}[H]
+\centering\includegraphics[width=\linewidth]{test_pr_roc}
+\caption{Held-out test set: PR and ROC curves of the frozen models, with the proxy's single operating point.}\label{fig:test-curves}
+\end{figure}
+
+\begin{figure}[H]
+\centering\includegraphics[width=0.95\linewidth]{test_calibration}
+\caption{Held-out test set: calibration by score decile.}\label{fig:test-cal}
+\end{figure}
+
+\begin{figure}[H]
+\centering\includegraphics[width=\linewidth]{test_confusion}
+\caption{Held-out test set: confusion matrices of the primary model at its two frozen thresholds and of the proxy.}\label{fig:test-cm}
+\end{figure}
+
+\textbf{Reading.} The primary model's test AP (\R{test-lr-reduced-all-ap};
+\R{test-lr-reduced-all-lift}$\times$ prevalence) and ROC-AUC (\R{test-lr-reduced-all-roc-auc}) fall inside the range
+of the CV folds. The calibration slope is \R{test-lr-reduced-all-cal-slope} and O/E is \R{test-lr-reduced-all-oe-ratio}.
+At the frozen recall-0.60 threshold it flags \R{testop-lr-reduced-all-recall-060-flagged-pct}\% of test adults and
+finds \R{testop-lr-reduced-all-recall-060-recall} of cases (95\%
+\R{testop-lr-reduced-all-recall-060-recall-row-lo}--\R{testop-lr-reduced-all-recall-060-recall-row-hi}) with precision
+\R{testop-lr-reduced-all-recall-060-precision}. The proxy flags \R{testop-uspstf-proxy-all-rule-flagged-pct}\% for
+recall \R{testop-uspstf-proxy-all-rule-recall} and precision \R{testop-uspstf-proxy-all-rule-precision}; the two
+recall intervals overlap. The full-set model again ranks higher (AP \R{test-lr-full-all-ap}), with the same caveat.
+XGBoost is again no better than logistic regression. With \R{cTest} cases the intervals are wide (AP
+\R{test-lr-reduced-all-ap-row-lo}--\R{test-lr-reduced-all-ap-row-hi}). The test confirms the CV picture; it does not
+rank the models.

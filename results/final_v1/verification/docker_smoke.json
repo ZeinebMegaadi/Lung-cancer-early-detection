@@ -1,0 +1,39 @@
+{
+  "url": "http://localhost:8000",
+  "all_passed": true,
+  "checks_passed": 11,
+  "checks": 11,
+  "model_version": "lr_reduced@final_v1+8aa1ec783746",
+  "artifact_sha256": "8aa1ec783746bd99ad32f09a608a6bea6ac0e6e2ee880456737c5950f61a2cfe",
+  "max_abs_probability_difference": 2.0816681711721685e-17,
+  "example_probabilities": [
+    0.007356680164620414,
+    0.0050008629435844805,
+    0.05245235837721075,
+    0.00015143175426276902
+  ],
+  "image_id": "sha256:1b20ff05c071",
+  "image_size_mb": 148,
+  "compose_ps": "{\"Command\":\"\\\"uvicorn api.main:ap\u00e2\u20ac\u00a6\\\"\",\"CreatedAt\":\"2026-12-03 10:27:29 +0100 WAT\",\"ExitCode\":0,\"Health\":\"starting\",\"ID\":\"915485b90a76\",\"Image\":\"lung-cancer-research-api:1.0.0\",\"Labels\":\"com.docker.compose.config-hash=526fa37e6019aa27d2b6f59e2be8df470ba5984d157a6481a5df70b720d303bb,com.docker.compose.image=sha256:1b20ff05c0715ebdbe2243997b54a15fca07a45544511266e67314a83f1b2b26,com.docker.compose.",
+  "log_sample": [
+    "{\"ts\": \"2026-12-03T09:27:33\", \"level\": \"INFO\", \"logger\": \"lcp.api\", \"event\": \"request\", \"method\": \"POST\", \"path\": \"/predict\", \"status\": 422, \"ms\": 0.3}",
+    "{\"ts\": \"2026-12-03T09:27:33\", \"level\": \"INFO\", \"logger\": \"lcp.api\", \"event\": \"rejected input\", \"errors\": [{\"field\": \"copd\", \"problem\": \"Extra inputs are not permitted\"}]}",
+    "{\"ts\": \"2026-12-03T09:27:33\", \"level\": \"INFO\", \"logger\": \"lcp.api\", \"event\": \"request\", \"method\": \"POST\", \"path\": \"/predict\", \"status\": 422, \"ms\": 0.3}",
+    "{\"ts\": \"2026-12-03T09:27:33\", \"level\": \"INFO\", \"logger\": \"lcp.api\", \"event\": \"rejected input\", \"errors\": [{\"field\": \"1\", \"problem\": \"JSON decode error\"}]}",
+    "{\"ts\": \"2026-12-03T09:27:33\", \"level\": \"INFO\", \"logger\": \"lcp.api\", \"event\": \"request\", \"method\": \"POST\", \"path\": \"/predict\", \"status\": 422, \"ms\": 0.3}"
+  ],
+  "detail": {
+    "health_200": true,
+    "same_artifact_sha256": true,
+    "valid_requests_200": true,
+    "probabilities_in_0_1": true,
+    "container_equals_local_pipeline": true,
+    "rejects_unknown_category_422": true,
+    "rejects_age_out_of_range_422": true,
+    "rejects_age_as_text_422": true,
+    "rejects_missing_field_422": true,
+    "rejects_extra_field_422": true,
+    "rejects_malformed_json_422": true
+  },
+  "checked_utc": "2026-12-03T09:27:33Z"
+}
