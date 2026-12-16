@@ -78,3 +78,21 @@ location and can be overridden with `LCP_ROOT`.
    deprecation warning about `httpx`.
 7. **Midterm EDA figures** in the report describe the pre-correction population (149,928). They are labelled so in
    their captions.
+
+## Update 2026-12-04 (engineering hardening; the text above is kept as written on 2026-12-03)
+
+Details: [FINAL_ENGINEERING_REPORT.md](FINAL_ENGINEERING_REPORT.md).
+
+- **Tests:** "52 passed, 0 skipped" held only with a running container. Without one, the suite skips the live-container
+  test. The suite is now larger: synthetic end-to-end, report verifier, logging and error leakage, version guard.
+- **Open issue 4 (subgroup calibration)** is now examined in an exploratory way, on training rows only:
+  `results/experimental_v2/`. The age-band pattern is confirmed and stable. A spline for age does not fix it. Sex and
+  race/ethnicity O/E near 1 is largely mechanical.
+- **Open issue 2 (superseded files):** all kept. `docs/modelling_findings_summary.html` now has a visible "historical"
+  banner. `CHANGES_PLAN.md` and `models/demo_logreg.*` exist only locally (excluded / ignored), not in the repository.
+- **Reproducibility:** dependencies locked (`uv.lock`). Base image pinned by digest. Cohort rebuilt from raw data with
+  identical content. Artifact version guard added. CI added.
+- **Report errata found** (report not changed): (a) the 30 undeterminable-timing cases split 10 not ascertained /
+  20 top-coded, not 7 / 23 (§3.7, macros `dxUnkNA`/`dxUnkTop` come from a `cohort_summary.json` written by an earlier
+  version of the code; total 30 and all models unaffected); (b) §9.3 and §11 attribute the age-band miscalibration to
+  linear age and call a non-linear age term "the natural fix". The follow-up does not support that.

@@ -1,0 +1,95 @@
+{
+  "created_utc": "2026-12-06T15:41:44+00:00",
+  "script": "scripts/rare_event_study.py",
+  "rows": 111565,
+  "cases": 459,
+  "test_rows_used": 0,
+  "cohort_sha256": "a6e41a736b8877b2ad70d14e9869e259dd774e535185242a9c2fe30249906bdf",
+  "folds": "final_v1 CV folds: 5 participant-grouped stratified folds x 5 repetitions (seeds 42-46)",
+  "inner_threshold_folds": 3,
+  "lr_C": 0.1,
+  "seed": 42,
+  "neg_pos_ratio": 242.06100217864923,
+  "strategies": {
+    "majority": [
+      "baseline",
+      "always predicts the training prevalence (DummyClassifier, prior)"
+    ],
+    "lr_unweighted": [
+      "logistic",
+      "final_v1 configuration: L2 logistic regression, C=0.1, no weighting"
+    ],
+    "lr_w5": [
+      "logistic",
+      "positive-class weight 5"
+    ],
+    "lr_w20": [
+      "logistic",
+      "positive-class weight 20"
+    ],
+    "lr_balanced": [
+      "logistic",
+      "class_weight='balanced' (positive weight ~ 242)"
+    ],
+    "lr_balanced_sigmoid": [
+      "logistic",
+      "balanced weighting, then Platt (sigmoid) recalibration on training folds"
+    ],
+    "lr_ros_1to1": [
+      "resampling",
+      "random oversampling of cases to 1:1 inside the training part"
+    ],
+    "lr_rus_1to10": [
+      "resampling",
+      "random undersampling of non-cases to 10:1 inside the training part"
+    ],
+    "rf": [
+      "forest",
+      "random forest, 300 trees, min_samples_leaf=50, max_features='sqrt', no weighting"
+    ],
+    "rf_balanced": [
+      "forest",
+      "same forest, class_weight='balanced_subsample'"
+    ],
+    "xgb": [
+      "boosting",
+      "XGBoost E1 default (300 trees, depth 4, lr 0.05), unweighted (= final_v1 xgb_reduced)"
+    ],
+    "xgb_spw_sqrt": [
+      "boosting",
+      "same, scale_pos_weight = sqrt(neg/pos) ~ 15.6"
+    ],
+    "xgb_spw_full": [
+      "boosting",
+      "same, scale_pos_weight = neg/pos ~ 242"
+    ],
+    "xgb_sigmoid": [
+      "boosting",
+      "unweighted XGBoost + sigmoid recalibration on training folds"
+    ],
+    "xgb_isotonic": [
+      "boosting",
+      "unweighted XGBoost + isotonic recalibration on training folds"
+    ],
+    "lr_reduced_regional": [
+      "ablation",
+      "final_v1 configuration + the 3 regional-context variables"
+    ],
+    "uspstf_proxy_rule": [
+      "baseline",
+      "age 50-80 and ever smoked (fixed rule; decisions only)"
+    ]
+  },
+  "smote": "not run: 10 of 11 inputs are categorical (see module docstring)",
+  "threshold_rules": "recall_0.60 = highest inner-OOF threshold with recall >= 0.60; max_f1 = highest inner-OOF threshold maximising F1; fixed_0.5 = reference",
+  "versions": {
+    "python": "3.13.12",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "numpy": "2.5.4",
+    "pandas": "3.1.0",
+    "scikit-learn": "1.9.1",
+    "xgboost": "3.4.1",
+    "imbalanced-learn": "0.14.2"
+  },
+  "wall_s": 532.9
+}

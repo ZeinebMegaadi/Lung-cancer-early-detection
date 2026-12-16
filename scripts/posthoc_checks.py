@@ -8,6 +8,7 @@ Nothing here fits, selects or changes a model, threshold or setting; it only re-
   2. test_slope_ci.json       : row-bootstrap 95% interval of the test calibration slope, from the saved test
      predictions (same resampling as the other test intervals: cases and non-cases separately, model fixed).
 """
+
 import json
 
 import numpy as np
@@ -16,7 +17,8 @@ import statsmodels.api as sm
 from scipy.stats import chi2
 from sklearn.metrics import roc_auc_score
 
-from lung_cancer_pipeline import config as C, data, metrics
+from lung_cancer_pipeline import config as C
+from lung_cancer_pipeline import data, metrics
 from lung_cancer_pipeline.model import logit
 
 OUT = C.RESULTS / "posthoc"
@@ -37,12 +39,30 @@ def age_bands():
     for b, g in o.groupby("band", observed=True):
         y, p = g["y"].to_numpy(), g["logreg_reduced_rep0"].to_numpy()
         k, e = int(y.sum()), p.sum()
-        lo = chi2.ppf(0.025, 2 * k) / 2 if k else 0.0            # exact Poisson interval for the observed count
+        lo = chi2.ppf(0.025, 2 * k) / 2 if k else 0.0  # exact Poisson interval for the observed count
         hi = chi2.ppf(0.975, 2 * k + 2) / 2
-        rows.append({"age_band": b, "n": len(g), "cases": k, "expected": e, "oe_ratio": k / e, "oe_lo": lo / e,
-                     "oe_hi": hi / e, "roc_auc": roc_auc_score(y, p)})
-    rows.append({"age_band": "unknown age", "n": int(o["band"].isna().sum()), "cases": int(o.loc[o["band"].isna(), "y"].sum()),
-                 "expected": o.loc[o["band"].isna(), "logreg_reduced_rep0"].sum(), "oe_ratio": np.nan, "roc_auc": np.nan})
+        rows.append(
+            {
+                "age_band": b,
+                "n": len(g),
+                "cases": k,
+                "expected": e,
+                "oe_ratio": k / e,
+                "oe_lo": lo / e,
+                "oe_hi": hi / e,
+                "roc_auc": roc_auc_score(y, p),
+            }
+        )
+    rows.append(
+        {
+            "age_band": "unknown age",
+            "n": int(o["band"].isna().sum()),
+            "cases": int(o.loc[o["band"].isna(), "y"].sum()),
+            "expected": o.loc[o["band"].isna(), "logreg_reduced_rep0"].sum(),
+            "oe_ratio": np.nan,
+            "roc_auc": np.nan,
+        }
+    )
     pd.DataFrame(rows).to_csv(OUT / "age_band_calibration.csv", index=False)
 
 

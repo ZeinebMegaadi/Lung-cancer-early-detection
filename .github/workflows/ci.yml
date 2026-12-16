@@ -1,0 +1,100 @@
+# Lint, tests (synthetic end-to-end + real-data tests when the public NHIS files are available), Docker build and
+# smoke test, dependency and secret scans. Nothing is published. Local equivalents: docs/DEVELOPMENT.md.
+# Actions are pinned by commit SHA (tag in the comment); container images by digest.
+name: CI
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  UV_VERSION: "0.9.30"
+
+jobs:
+  test:
+    name: Lint and tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: ${{ env.UV_VERSION }}
+          python-version: "3.13"
+          enable-cache: true
+      - name: Install the locked environment (fails if uv.lock is out of date)
+        run: uv sync --locked --all-extras
+      - name: Exported requirement files match uv.lock (pip and Docker install from them)
+        run: |
+          uv export --frozen --no-dev --no-emit-project -o requirements-api.txt -q
+          uv export --frozen --all-extras --no-emit-project -o requirements.txt -q
+          git diff --exit-code requirements-api.txt requirements.txt
+      - name: Ruff lint
+        run: uv run ruff check --output-format=github .
+      - name: Ruff format check
+        run: uv run ruff format --check .
+      - name: Build the real cohort (public-use NHIS; optional, enables the data tests)
+        # Downloads only files missing from the checkout (the 2020 linkage files) from the CDC FTP and checks them
+        # against data/raw/nhis/SHA256SUMS. If CDC is unreachable the data tests are skipped, not failed.
+        continue-on-error: true
+        run: |
+          uv run python scripts/download_data.py nhis
+          uv run python -m lung_cancer_pipeline build-cohort > /dev/null
+      - name: Tests (unit, synthetic end-to-end, API, artifact; data tests if the cohort was built)
+        run: uv run pytest -ra
+
+  docker:
+    name: Docker build and smoke test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Build (not pushed)
+        run: docker build -t lung-cancer-research-api:ci .
+      - name: Start with the committed artifact mounted read-only
+        run: |
+          docker run -d --name api -p 8000:8000 -v "$PWD/models/final_v1:/models:ro" lung-cancer-research-api:ci
+          for i in $(seq 30); do curl -fsS http://localhost:8000/health > health.json && break; sleep 2; done
+          cat health.json
+      - name: Smoke checks
+        run: |
+          test "$(jq -r .artifact_sha256 health.json)" = "$(jq -r .artifact_sha256 models/final_v1/lr_reduced.json)"
+          curl -fsS -X POST http://localhost:8000/predict -H 'content-type: application/json' \
+            -d @examples/request.json | tee out.json
+          jq -e '.probability >= 0 and .probability <= 1' out.json
+          code=$(curl -s -o /dev/null -w '%{http_code}' -X POST http://localhost:8000/predict \
+            -H 'content-type: application/json' -d @examples/invalid_request.json)
+          test "$code" = 422
+          test "$(docker inspect -f '{{.Config.User}}' api)" = app
+      - name: Container logs
+        if: always()
+        run: docker logs api; docker rm -f api
+
+  security:
+    name: Dependency and secret scans
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # full history for the secret scan
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: ${{ env.UV_VERSION }}
+      - name: Known vulnerabilities in the locked dependencies (pip-audit, PyPI advisory data)
+        run: uvx pip-audit==2.10.1 -r requirements.txt --require-hashes --disable-pip --progress-spinner off
+      - name: Secrets in the full git history (gitleaks)
+        run: |
+          docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/repo" \
+            ghcr.io/gitleaks/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f \
+            git /repo --redact --no-banner

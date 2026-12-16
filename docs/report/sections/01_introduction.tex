@@ -1,0 +1,59 @@
+\section{Introduction}\label{sec:intro}
+
+\subsection{Motivation}
+Lung cancer causes more cancer deaths in the United States than any other cancer \citep{siegel2024,uspstf2021}. Cigarette
+smoking is its dominant cause \citep{usdhhs2014,uspstf2021}, and risk rises steeply with age. These two factors define who is
+offered low-dose CT screening: adults aged 50--80 with at least 20 pack-years who smoke or quit within 15 years
+\citep{uspstf2021}. Risk models such as PLCO\textsubscript{m2012} add further predictors and are built from
+prospective cohorts in which diagnoses are observed \emph{after} the predictors were measured \citep{tammemagi2013}.
+
+National health surveys record many of the same characteristics for large, representative samples. The project
+started from the idea of ``lung-cancer early detection'' with such survey data. A closer look at the data showed that
+this goal cannot be reached with them, and the question was narrowed accordingly.
+
+\subsection{What survey data can and cannot answer}
+\Cref{tab:framings} separates three tasks that are easily confused. Only the third matches the data.
+
+\begin{table}[H]
+\centering\small
+\caption{Three framings and what each would require. Only cross-sectional identification is supported by NHIS.}\label{tab:framings}
+\begin{tabularx}{\linewidth}{>{\sffamily\bfseries\small}p{2.6cm} L L L}
+\toprule
+ & Early detection & Prospective risk prediction & \textbf{Cross-sectional identification} \\
+\midrule
+Question & Does this person have an undiagnosed cancer now? & Will this person be diagnosed in the next $k$ years? & Does this person report a past lung-cancer diagnosis? \\
+Outcome & Confirmed current disease & Incident diagnoses during follow-up & Self-reported lifetime history \\
+Feature timing & Before diagnosis & At baseline, before any diagnosis & At interview, usually \emph{after} diagnosis \\
+Data & Screening cohort or trial & Longitudinal cohort & One cross-sectional survey \\
+NHIS suitable? & No & No & \textbf{Yes} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Each NHIS adult is interviewed once and never followed up, so incidence cannot be modelled. The cases have already
+been diagnosed, so ``early'' detection cannot be assessed. Half of the cases with an exact interval were
+interviewed \R{dxMedian} or more years after their diagnosis. What can be modelled is the profile of adults
+\emph{living after} a lung-cancer diagnosis compared with all other adults.
+
+\subsection{Research question and objectives}
+\keybox{\textbf{Research question.} In NHIS 2019--2023, how well do demographic, socio-economic, smoking and
+chronic-condition answers identify adults who report a lifetime lung-cancer diagnosis, and how much of that
+identification depends on answers that may be consequences of the diagnosis?}
+
+The objectives were to:
+\begin{enumerate}[leftmargin=*]
+  \item build a one-row-per-participant cohort with a clearly defined outcome and an untouched held-out split;
+  \item describe the main associations with the outcome, separating association from causation;
+  \item develop a simple, well-calibrated classifier and evaluate it with metrics suited to a rare outcome (0.4\%);
+  \item test whether class weighting, resampling or more flexible models improve on it;
+  \item quantify the contribution of features that may follow a diagnosis, and check performance across subgroups;
+  \item serve the approved model through a reproducible, tested application with governed model versions.
+\end{enumerate}
+
+\subsection{Scope}
+The study is cross-sectional and descriptive-predictive. It does not estimate causal effects, screening
+eligibility, prognosis or individual risk. The repository name (``Lung-cancer early detection'') records the
+project's starting point, not its result. Every result in this report (counts, metrics, intervals) is read from the
+saved pipeline outputs by the report's build script (\texttt{docs/report/build.py}); design constants such as fold
+counts come from the pipeline configuration. \Cref{app:corrections} lists the corrections made during the final audit
+of this report.

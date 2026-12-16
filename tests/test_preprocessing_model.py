@@ -1,27 +1,29 @@
 """The shared pipeline: preprocessing behaviour, train/inference parity, serialisation."""
+
 import numpy as np
 import pytest
+from conftest import example_record, records_of, write_artifact
 
 from lung_cancer_pipeline import artifacts, model, predict
-from conftest import example_record, records_of, write_artifact
 
 
 def test_derive_smoking_ever():
     import pandas as pd
+
     out = model.derive(pd.DataFrame({"smoking_status": ["Current", "Former", "Never", "Unknown"]}))
     assert out["smoking_ever"].tolist() == ["Ever", "Ever", "Never", "Unknown"]
 
 
 def test_age_imputed_with_fit_rows_median_only(synthetic):
-    a, b = synthetic.iloc[:2000], synthetic.iloc[2000:].assign(age=99.0)   # b would move the median if used
+    a, b = synthetic.iloc[:2000], synthetic.iloc[2000:].assign(age=99.0)  # b would move the median if used
     pipe = model.build("logreg", "reduced").fit(a, a["lung_cancer"])
     med = pipe.named_steps["prep"].named_transformers_["age"].statistics_[0]
     assert med == np.nanmedian(a["age"])
-    pipe.predict_proba(b)                                                # transforming b must not refit
+    pipe.predict_proba(b)  # transforming b must not refit
     assert pipe.named_steps["prep"].named_transformers_["age"].statistics_[0] == med
     scale_a = pipe.named_steps["scale"].mean_.copy()
     both = model.build("logreg", "reduced").fit(synthetic.assign(age=synthetic["age"]), synthetic["lung_cancer"])
-    assert not np.allclose(scale_a, both.named_steps["scale"].mean_)    # statistics depend only on the fit rows
+    assert not np.allclose(scale_a, both.named_steps["scale"].mean_)  # statistics depend only on the fit rows
 
 
 def test_missing_age_equals_training_median(fitted, artifact_dir):
@@ -36,7 +38,7 @@ def test_unknown_category_is_its_own_column_and_unseen_values_are_ignored(fitted
     assert "education_Unknown" in cols and "diabetes_Unknown" in cols
     row = synthetic.iloc[[0]].copy()
     row["education"] = "Doctorate (not in schema)"
-    Z = fitted[:-2].transform(row)              # encoder: unseen value -> all education columns 0, no crash
+    Z = fitted[:-2].transform(row)  # encoder: unseen value -> all education columns 0, no crash
     edu = [i for i, c in enumerate(cols) if c.startswith("education_")]
     assert (Z[0, edu] == 0).all()
 
@@ -49,7 +51,7 @@ def test_unseen_value_rejected_at_inference(artifact_dir):
 
 def test_feature_order_is_stable(synthetic):
     a = model.build("logreg", "reduced").fit(synthetic.iloc[:300], synthetic["lung_cancer"].iloc[:300])
-    sub = synthetic[synthetic["sex"] != "Unknown"].iloc[:1500]      # a category absent from the fit rows
+    sub = synthetic[synthetic["sex"] != "Unknown"].iloc[:1500]  # a category absent from the fit rows
     b = model.build("logreg", "reduced").fit(sub, sub["lung_cancer"])
     assert model.feature_names(a) == model.feature_names(b)
     assert "sex_Unknown" in model.feature_names(b)
@@ -68,7 +70,7 @@ def test_trains_and_predicts_valid_probabilities(fitted, synthetic):
     P = fitted.predict_proba(synthetic)
     assert P.shape == (len(synthetic), 2)
     assert np.isfinite(P).all() and (P >= 0).all() and (P <= 1).all() and np.allclose(P.sum(1), 1)
-    assert np.array_equal(P, fitted.predict_proba(synthetic))            # repeated inference is identical
+    assert np.array_equal(P, fitted.predict_proba(synthetic))  # repeated inference is identical
 
 
 def test_xgboost_sensitivity_pipeline(synthetic):
@@ -89,6 +91,18 @@ def test_tampered_artifact_is_refused(fitted, tmp_path):
     f = tmp_path / "lr_reduced.skops"
     f.write_bytes(f.read_bytes() + b"x")
     with pytest.raises(ValueError, match="SHA-256"):
+        artifacts.load(tmp_path, "lr_reduced")
+
+
+def test_artifact_from_another_sklearn_version_is_refused(fitted, tmp_path):
+    import json
+
+    write_artifact(fitted, tmp_path)
+    f = tmp_path / "lr_reduced.json"
+    man = json.loads(f.read_text())
+    man["versions"]["scikit-learn"] = "0.0.1"
+    f.write_text(json.dumps(man))
+    with pytest.raises(ValueError, match="version mismatch"):
         artifacts.load(tmp_path, "lr_reduced")
 
 

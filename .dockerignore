@@ -1,7 +1,19 @@
 *
 !requirements-api.txt
-!pyproject.toml
 !src/
 !api/
+!web/
+# aggregate evaluation evidence shown on the website (no participant-level rows: oof_* and test_predictions stay out)
+!results/final_v1/cv/summary.csv
+!results/final_v1/cv/operating_summary.csv
+!results/final_v1/test/test_metrics.csv
+!results/final_v1/test/test_operating_points.csv
+!results/final_v1/test/test_run.json
+!results/final_v1/final/coefficients_lr_reduced.csv
+!results/final_v1/figures/
+!results/rare_event_v1/
+!results/registry/
+!docs/*.md
+!data/clean/data_dictionary.csv
 **/__pycache__
 **/*.egg-info

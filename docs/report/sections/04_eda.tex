@@ -1,69 +1,70 @@
-\section{Exploratory analysis}\label{sec:eda}
+\section{Exploratory analysis and statistical findings}\label{sec:eda}
 
-Two sources feed this section. The \emph{midterm EDA} (\texttt{results/eda\_results.txt}, figures
-\texttt{results/figures/fig*.png}) described all 149,928 interviews with a known target, before the population
-correction, test rows included. That descriptive inspection of the test rows is disclosed in \cref{sec:safeguards}.
-The \emph{new descriptive figures} below use the corrected \textbf{training} rows only.
+Descriptive statistics in this section use the corrected \textbf{training} rows (\R{nTrain} adults, \R{cTrain}
+cases) unless a caption says otherwise. The midterm EDA used all \R{nClean} interviews before the population
+correction, test rows included; its figures are reused only where they are labelled as such.
 
-\subsection{Target imbalance and diagnosis timing}
+\subsection{A rare outcome held mostly by survivors}
 \begin{figure}[H]
-\centering\includegraphics[width=0.95\linewidth]{desc_target_and_timing}
-\caption{Left: reported lung-cancer history by survey year in the corrected training rows. Prevalence rises over
-time, which the regional features could have absorbed as year effects (audit M8). Right: years from diagnosis to
-interview for training cases with an exact interval. Many cases are years past diagnosis; the dashed line marks the
-recent-diagnosis sensitivity cut-off ($\leq$ 2 years).}\label{fig:target}
+\centering\includegraphics[width=0.92\linewidth]{desc_target_and_timing}
+\caption{Training rows. Left: share of adults reporting a lung-cancer history by survey year. Right: years from
+diagnosis to interview for training cases with an exact interval; the dashed line marks the 2-year cut-off of the
+recent-diagnosis sensitivity analysis.}\label{fig:target}
 \end{figure}
+About 1 adult in 240 reports a lung-cancer history (\R{prevTrainPct}\%). Cases are older than other adults (median
+age \R{medAgeCases} versus \R{medAgeNoncases}), and most were interviewed years after their diagnosis: they are
+\emph{prevalent survivors}. Adults who died of lung cancer before the survey cannot appear, so long-term survivors,
+often of early, operable disease, are over-represented.
 
-\subsection{Missing answers}
-\begin{figure}[H]
-\centering\includegraphics[width=0.72\linewidth]{desc_missingness}
-\caption{Share of `Unknown' (refused, not ascertained, don't know) answers per model input field in the training rows.
-Missing categorical answers are an explicit `Unknown' category in training and inference alike; missing age (only
-field with a numeric value) is imputed with the training median inside the pipeline. Income has no missing values
-because NCHS imputes the income-to-poverty ratio.}\label{fig:missing}
-\end{figure}
-Missingness is low (at most about 3\%, for smoking status, e-cigarette use and BMI). It is treated explicitly:
-`Unknown' smoking status is never merged with `Never'. In the earlier pipeline, unknown answers to the five
-chronic-condition questions were coded as `No' (audit M7). The final pipeline gives them their own category.
+\subsection{Associations with the outcome}
+\Cref{tab:or} gives crude odds ratios and, where a strong confounder is obvious, Mantel--Haenszel odds ratios
+stratified by that confounder.
 
-\subsection{Key relationships (midterm EDA, all 149,928 interviews)}
-\begin{itemize}
-  \item \textbf{Smoking.} Ever-smokers have 7.7 times the odds of a lung-cancer history (95\% CI 6.2--9.4). Within
-  the same age group the Mantel--Haenszel odds ratio is still 5.8.
-  \item \textbf{Age.} Median age is 72 for cases versus 54 for other adults. The survey-weighted rate rises from below
-  0.1\% at 18--44 to over 2\% at 75+ among ever-smokers.
-  \item \textbf{Chronic conditions.} COPD has the strongest association (odds ratio 15.1, falling to 9.3 after
-  adjustment for smoking). Heart disease (4.6), hypertension (3.3), diabetes (2.3) and asthma (1.4) are weaker.
-  E-cigarette use is not significantly associated (1.1, 95\% CI 0.9--1.4).
-  \item \textbf{Socio-demographics.} Race/ethnicity, education, income, BMI and self-rated health are associated
-  (Holm-corrected $p < 10^{-12}$), all with small effect sizes. Sex is not.
+\begin{table}[H]
+\centering\small
+\caption{Associations with a reported lung-cancer history (training rows; adults with a known answer). Odds ratios
+with 95\% confidence intervals. Smoking is stratified by age band (18--49, 50--64, 65--74, 75--85); conditions by
+ever-smoking. Unweighted and cross-sectional: associations, not effects.}\label{tab:or}
+\begin{tabular}{lrccl}
+\toprule
+Factor & Cases (yes/no) & Crude OR (95\% CI) & Adjusted OR (95\% CI) & Adjusted for \\
+\midrule
+\tablebody{generated/tab-or-train.tex}
+\bottomrule
+\end{tabular}
+\par\smallskip\src{results/experimental\_v3/training\_cohort\_odds\_ratios.csv}
+\end{table}
+
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Smoking} is the strongest modifiable correlate: ever-smokers have \R{or-ever-smoked-crude-or} times
+  the odds of a lung-cancer history, and \R{or-ever-smoked-mh-or} times within the same age band.
+  \item \textbf{Age} is the strongest correlate overall: the rate rises from almost zero below 50 to over 1\% after 75
+  (\cref{fig:eda-main}).
+  \item \textbf{COPD} has the largest odds ratio (\R{or-copd-crude-or}, still \R{or-copd-mh-or} within smoking
+  strata). COPD is a known risk factor, but it is also found during the diagnostic work-up of lung cancer, and NHIS
+  does not date it. Its odds ratio therefore mixes risk and consequence (\cref{sec:reverse}).
+  \item \textbf{Other conditions} (heart disease, hypertension, diabetes, asthma) are weaker and partly reflect
+  age and smoking. \textbf{E-cigarette use} shows no association (\R{or-ever-e-cigarette-crude-or},
+  \R{or-ever-e-cigarette-crude-lo}--\R{or-ever-e-cigarette-crude-hi}).
 \end{itemize}
+These values are close to those in the midterm report, computed on the uncorrected population (for example 7.7 for ever-smoking; that figure is quoted from the midterm and was not recomputed),
+so the population correction did not change the descriptive picture.
 
-\begin{figure}[H]
+\begin{figure}[tbp]
 \centering
-\begin{subfigure}{0.49\linewidth}\includegraphics[width=\linewidth]{fig06_smoking_vs_lung_cancer}\caption{Smoking status}\end{subfigure}
-\begin{subfigure}{0.49\linewidth}\includegraphics[width=\linewidth]{fig07_age_vs_lung_cancer}\caption{Age}\end{subfigure}
-\caption{Midterm EDA (all 149,928 interviews, before the population correction): the two dominant associations.
-Age and smoking alone carry most of the identifiable signal (\cref{sec:why}).}\label{fig:eda-main}
+\begin{subfigure}{0.5\linewidth}\centering\includegraphics[width=\linewidth]{fig06_smoking_vs_lung_cancer}\caption{Smoking status}\end{subfigure}\par\medskip
+\begin{subfigure}{\linewidth}\centering\includegraphics[width=\linewidth]{fig07_age_vs_lung_cancer}\caption{Age}\end{subfigure}
+\caption{Midterm EDA (all \R{nClean} interviews, before the population correction): the two dominant associations.}\label{fig:eda-main}
 \end{figure}
 
-\begin{figure}[H]
-\centering\includegraphics[width=0.7\linewidth]{fig09_odds_ratios_conditions}
-\caption{Midterm EDA: crude odds ratios of chronic conditions (95\% CI). COPD's large odds ratio is the reason it is
-both the most informative and the most reverse-causation-prone feature.}\label{fig:eda-cond}
-\end{figure}
+\subsection{Association is not causation}
+Every association here is cross-sectional and measured after most diagnoses. Age and smoking are established causes
+of lung cancer \citep{usdhhs2014}; the survey adds no causal evidence about them. Associations with conditions,
+income, education, race or ethnicity may reflect shared risk factors (mostly smoking), access to diagnosis and
+treatment, survival, or reporting differences. They are used to understand what a classifier can pick up, not to
+claim causes.
 
-\subsection{Regional context and why it was excluded from modelling}
-The midterm joined three region $\times$ year aggregates: EPA PM2.5, BRFSS adult smoking rate and USCS lung-cancer
-incidence. They provide only 20 distinct values (4 Census regions $\times$ 5 years). The NHIS regional rate tracks
-registry incidence ($\rho = 0.79$), driven by differences between regions. PM2.5 and regional smoking prevalence show no
-detectable link (\cref{fig:regional}). In modelling they added nothing: with versus without them, logistic-regression
-AP was 0.0476 versus 0.0474 (audit C2). They would also tie inference to a 2019--2023 region-year lookup table. They
-are therefore \textbf{excluded from all final models}. Their descriptive analysis remains in the midterm report and
-\texttt{results/tables/regional\_*.csv}.
-
-\begin{figure}[H]
-\centering\includegraphics[width=0.85\linewidth]{fig13_regional_factors}
-\caption{Midterm EDA: regional factors versus the NHIS rate over 20 region-years. Descriptive only; not used by the
-final models.}\label{fig:regional}
-\end{figure}
+\subsection{Regional context}
+At the region-year level the NHIS rate tracks registry incidence, while PM2.5 and regional smoking prevalence show
+no clear relationship (\cref{fig:regional} in \cref{app:figures}). With only 20 region-year values, these
+aggregates cannot separate place from time.

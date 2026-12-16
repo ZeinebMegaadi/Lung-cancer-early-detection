@@ -1,0 +1,93 @@
+\section{Rare-event classification results}\label{sec:rareevent}
+
+\keybox{\textbf{Evaluation population.} Training rows only (\R{nTrain} adults, \R{cTrain} cases), final\_v1's 25
+outer folds. The study ran after final\_v1 was frozen and tested; it read \R{rare-test-rows-used} test rows, saved no
+model and changed nothing in final\_v1. Harness check: its unweighted strategy reproduces final\_v1's CV exactly (AP
+\R{rare-lr-unweighted-ap-mean} $\pm$ \R{rare-lr-unweighted-ap-sd}). \src{results/rare\_event\_v1/}}
+
+\subsection{Why accuracy is misleading}
+A rule that says ``no'' to everyone is \R{accMajorityPct}\% accurate on the training rows and finds no case. The
+approved model at a threshold of 0.5 does the same, because none of its honest probabilities reaches 50\%. Balanced
+class weighting lowers accuracy at 0.5 to \R{rare-lr-balanced-fixed-05-accuracy-mean} while ``finding''
+\R{rare-lr-balanced-fixed-05-recall-mean} of cases, only because 0.5 then means something else. Accuracy rewards
+doing nothing and punishes re-scaling, so the comparison uses AP (against its no-skill value \R{prevTrain}),
+probability quality (log-loss, calibration slope, O/E) and decisions at a threshold chosen on training folds.
+
+\subsection{Strategy comparison}
+\begin{table}[hbp]
+\centering\footnotesize
+\setlength{\tabcolsep}{3.6pt}
+\caption{Rare-event strategies: mean over 25 validation folds (training rows). Decisions use the inner-fold
+threshold for recall $\geq$ 0.60. The constant (majority) score has no meaningful threshold.}\label{tab:rare}
+\begin{adjustbox}{max width=\linewidth}\begin{tabular}{lrrrrrrrr}
+\toprule
+Strategy & AP $\pm$ SD & ROC-AUC & Log-loss & Slope & O/E & Recall & Precision & Flagged \% \\
+\midrule
+\tablebody{generated/tab-rare-strategies.tex}
+\bottomrule
+\end{tabular}\end{adjustbox}
+\end{table}
+
+\begin{table}[hbp]
+\centering\footnotesize
+\setlength{\tabcolsep}{4pt}
+\caption{Paired differences from unweighted logistic regression (strategy $-$ LR) with Nadeau--Bengio corrected 95\%
+intervals. ``Folds'' (of 25) and ``reps'' (repetition means, of 5) count where the strategy is better; they describe
+consistency, not significance. For log-loss, lower is better.}\label{tab:rare-paired}
+\begin{adjustbox}{max width=\linewidth}\begin{tabular}{lrrrrrr}
+\toprule
+Strategy & $\Delta$AP & 95\% interval & Folds & Reps & $\Delta$log-loss & 95\% interval \\
+\midrule
+\tablebody{generated/tab-rare-paired.tex}
+\bottomrule
+\end{tabular}\end{adjustbox}
+\end{table}
+
+\begin{figure}[H]
+\centering\includegraphics[width=\linewidth]{strategies_ap_calibration}
+\caption{AP (left) and calibration slope (right, log scale) by strategy, mean $\pm$ SD over 25 training folds. The
+dotted lines mark the no-skill AP and the ideal slope.}\label{fig:rare}
+\end{figure}
+
+\subsection{What the comparison shows}
+\paragraph{No strategy improved ranking} Every alternative had a lower mean AP than unweighted logistic regression
+(differences \R{rare-ap-diff-min} to \R{rare-ap-diff-max}); none was better in more than \R{rare-max-folds} of the 25
+folds, none had a better repetition mean, and every corrected interval includes zero. For the logistic-regression
+variants the upper limits (\R{rare-lr-hi-min} to \R{rare-lr-hi-max}) exclude any practically meaningful gain. For the
+forests and XGBoost they reach \R{rare-tree-hi-max}, so a modest gain cannot be excluded statistically; the supported
+conclusion is \emph{no evidence of improvement}, not proven equivalence.
+
+\paragraph{Weighting and resampling change the probability scale, not the ranking} A case weight $w$ in logistic
+regression acts mostly like an added constant $\log w$ on the log-odds: the coefficients barely move, so the ranking
+and AP barely move, but every probability is inflated \citep{vandengoorbergh2022}. Resampling does the same through
+the training prevalence the model sees. The mean predicted probability rose about \R{rare-lr-w5-inflation}-fold with
+case weight 5, \R{rare-lr-w20-inflation}-fold with weight 20, \R{rare-lr-rus-1to10-inflation}-fold with 10:1
+undersampling and \R{rare-lr-balanced-inflation}-fold with balanced weights or 1:1 oversampling (O/E
+\R{rare-lr-balanced-oe-ratio-mean}). Log-loss worsened accordingly (\cref{tab:rare-paired}). At the same
+training-chosen recall the decisions hardly changed: the weighted and resampled logistic models flagged
+\R{rare-lr-w5-recall-060-flagged-pct-mean}--\R{rare-lr-balanced-recall-060-flagged-pct-mean}\% of adults with
+precision \R{rare-lr-balanced-recall-060-precision-mean}--\R{rare-lr-w5-recall-060-precision-mean}, against
+\R{rare-lr-unweighted-recall-060-flagged-pct-mean}\% and \R{rare-lr-unweighted-recall-060-precision-mean} unweighted. \Cref{fig:rare-cal} shows the shift.
+
+\paragraph{Recalibration repairs but does not add} Sigmoid recalibration of balanced LR restores O/E
+\R{rare-lr-balanced-sigmoid-oe-ratio-mean} and slope \R{rare-lr-balanced-sigmoid-cal-slope-mean}, giving a slightly
+worse copy of the unweighted model.
+
+\paragraph{Trees bring nothing on \R{nIn-lr-reduced} coarse inputs} XGBoost is over-confident (slope
+\R{rare-xgb-cal-slope-mean}); weighting it by the full class ratio makes this worse (slope
+\R{rare-xgb-spw-full-cal-slope-mean}). The random forest is well calibrated but ranks slightly worse.
+
+\begin{figure}[H]
+\centering\includegraphics[width=0.62\linewidth]{calibration_strategies}
+\caption{Reliability by score decile, repetition-0 out-of-fold predictions (training rows), log--log axes. Weighted
+and resampled models sit far below the diagonal: their probabilities are one to two orders of magnitude too high.}\label{fig:rare-cal}
+\end{figure}
+
+\subsection{Decision}
+The project brief ranked validity first, then AP and recall/precision, then calibration, stability and
+interpretability. On every criterion unweighted logistic regression was at least as good as the alternatives and
+the simplest, so \textbf{final\_v1 remains the approved model}. The numeric bar used to call something an
+improvement (about 0.001 AP, the SD of the repetition means) was set after the results were seen; nothing in this
+section is confirmatory. These results describe this dataset, these \R{nIn-lr-reduced} inputs and these settings.
+They do not show that weighting or resampling never helps; they show that here, where the logistic model already
+ranks as well as the data allow, re-balancing only distorts the probabilities.

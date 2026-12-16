@@ -9,6 +9,7 @@
 
 Everything that is fitted (age median, scaling, coefficients) is fitted on the rows passed to fit() only.
 """
+
 import numpy as np
 import pandas as pd
 from sklearn.compose import ColumnTransformer
@@ -35,16 +36,25 @@ def build(model, feature_set, C_value=1.0, seed=C.SEED):
     cols = C.FEATURE_SETS[feature_set]
     num, cat = [c for c in cols if c == "age"], [c for c in cols if c != "age"]
     prep = ColumnTransformer(
-        [("age", SimpleImputer(strategy="median"), num),
-         ("cat", OneHotEncoder(categories=[LEVELS[c] for c in cat], handle_unknown="ignore", sparse_output=False),
-          cat)],
-        verbose_feature_names_out=False)
+        [
+            ("age", SimpleImputer(strategy="median"), num),
+            (
+                "cat",
+                OneHotEncoder(categories=[LEVELS[c] for c in cat], handle_unknown="ignore", sparse_output=False),
+                cat,
+            ),
+        ],
+        verbose_feature_names_out=False,
+    )
     steps = [("derive", FunctionTransformer(derive)), ("prep", prep)]
     if model == "logreg":
-        steps += [("scale", StandardScaler()),
-                  ("model", LogisticRegression(C=C_value, solver="lbfgs", max_iter=5000, random_state=seed))]
+        steps += [
+            ("scale", StandardScaler()),
+            ("model", LogisticRegression(C=C_value, solver="lbfgs", max_iter=5000, random_state=seed)),
+        ]
     elif model == "xgb":
-        from xgboost import XGBClassifier      # sensitivity model only; not needed for inference
+        from xgboost import XGBClassifier  # sensitivity model only; not needed for inference
+
         steps += [("model", XGBClassifier(**C.XGB_PARAMS, n_jobs=1, random_state=seed))]
     else:
         raise ValueError(model)
@@ -68,8 +78,9 @@ def contributions(pipe, X):
     relative to the average training adult). Rows of X sum, with the intercept, to the model's logit."""
     Z = pipe[:-1].transform(X)
     lr = pipe.named_steps["model"]
-    return pd.DataFrame(Z * lr.coef_[0], columns=feature_names(pipe), index=getattr(X, "index", None)), \
-        float(lr.intercept_[0])
+    return pd.DataFrame(Z * lr.coef_[0], columns=feature_names(pipe), index=getattr(X, "index", None)), float(
+        lr.intercept_[0]
+    )
 
 
 def logit(p):

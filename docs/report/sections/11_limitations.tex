@@ -1,0 +1,55 @@
+\section{Limitations and future work}\label{sec:limitations}
+
+\subsection{Limitations}
+\begin{description}[leftmargin=0pt, style=unboxed, itemsep=2pt]
+  \item[Target.] The outcome is a self-reported lifetime history of lung cancer (\texttt{CANEV\_A} and \texttt{LUNGCAN\_A}). It is not
+  incident disease, not a confirmed diagnosis and not a future event. Respondents may misreport, and metastases to the
+  lung or other cancers may be reported as lung cancer.
+  \item[Design.] NHIS is cross-sectional. Every predictor was recorded at the same interview as the outcome, usually
+  years after the diagnosis (median \R{dxMedian} years among the \R{dxExact} cases whose time since diagnosis is known exactly). The model
+  therefore describes who \emph{reports} lung cancer, not who will develop it.
+  \item[Survivorship.] People who died of lung cancer before the interview are absent, as are adults in nursing homes,
+  hospitals, prisons and the military. The cases are survivors, and survival is related to age, stage, income and
+  access to care.
+  \item[Reverse causation.] Smoking cessation, COPD diagnoses and changes in health and weight can follow a cancer
+  diagnosis. The reduced set limits this but does not remove it (\cref{sec:reverse}).
+  \item[Missing risk factors.] There are no pack-years, years since quitting, family history, occupational, radon or
+  air-pollution exposure, or imaging. The regional variables are county-level or state-level averages, not personal
+  exposure.
+  \item[Calibration scale.] Probabilities are calibrated to the unweighted sample prevalence (\R{prevAllPct}\%), not
+  to the weighted US adult prevalence (about \R{test-lr-reduced-all-prevw-pct}\% in the test split). They are
+  miscalibrated by age band (\cref{tab:ageband}); more flexible age terms reduce this without improving log-loss,
+  and the cause is not established.
+  \item[Subgroups.] Recall is lower for high-income cases, almost no never-smoking cases are flagged, and several
+  race/ethnicity groups have too few cases for any conclusion (\cref{sec:subgroups}). The headline subgroup estimates
+  are unweighted. A post hoc PSU-cluster and weighted check leaves the income gap, the under-50 over-prediction and the never-smoker result unchanged, but the 65--74
+  under-prediction is not robust to weighting. All subgroup intervals hold the fitted models fixed, and the age-band ratios rest on as few as
+  \R{ageband-18-49-cases} cases (ages 18--49).
+  \item[Validation.] All evidence is internal: grouped cross-validation and one held-out split of the same five
+  survey years. There is no external, temporal or prospective validation. Weighted metrics use the survey weights
+  but are not full design-based estimates, and bootstrap intervals hold the fitted model fixed.
+  \item[Post hoc analyses.] The age-band (including band boundaries and band indicators), spline, interaction,
+  regional, income, subgroup-uncertainty and importance-stability analyses were decided
+  after the test evaluation. They use training rows only and changed no model, but they are exploratory.
+  \item[Not reproduced from saved outputs.] Four statements from earlier project documents could not be re-derived
+  from saved artifacts and are given only as historical context: the share of cases who quit smoking after the
+  diagnosis (about a third, from an early audit), the mean probability of the E1 balanced forest, the regional result
+  on the 37-column set, and the midterm's smoking odds ratio of 7.7. The training-cohort odds ratio reported here
+  (\R{or-ever-smoked-crude-or}) is recomputed.
+\end{description}
+
+\subsection{Future work}\label{sec:future}
+\begin{enumerate}[leftmargin=*]
+  \item \textbf{Temporal validation on NHIS 2024--2025.} These years were never used by the project. A protocol was
+  written before any model was applied to them (\texttt{docs/TEMPORAL\_VALIDATION\_PROTOCOL.md}); it fixes the
+  frozen model, threshold and metrics in advance. Four checks remain open before it can run: question wording,
+  possible re-interviews, mode and weighting changes, and the 2025 sample-design change.
+  \item \textbf{Design-based inference.} Replace the row and PSU bootstrap with variance estimates that use strata,
+  PSUs and weights, including a design-based weighted calibration check.
+  \item \textbf{The age-band miscalibration.} Investigate it on new data before any recalibration, since recalibrating
+  on the same rows would only fit the pattern.
+  \item \textbf{Better exposure data.} Cumulative smoking exposure and years since quitting would address the main
+  missing risk factors; linking to cancer registries or mortality data would allow a forward-looking target.
+\end{enumerate}
+None of these would turn the current model into a screening tool. That would require a prospective design, a
+pre-diagnosis outcome and clinical validation.

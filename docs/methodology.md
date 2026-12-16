@@ -21,7 +21,7 @@ Cross-sectional identification and risk profiling of adults **reporting** a life
 | --- | --- | ---: |
 | ≤ 2 years | exact difference, interview age < 85 | 219 |
 | > 2 years | exact difference > 2, or a lower bound > 2 at age 85+ | 321 |
-| undeterminable | age not ascertained, or 85+ with lower bound ≤ 2 | 30 |
+| undeterminable | age not ascertained (10), or 85+ with lower bound ≤ 2 (20) | 30 |
 
 The sensitivity cohort keeps the non-cases and the ≤ 2-year cases. The other cases are excluded, never relabelled.
 
@@ -95,3 +95,18 @@ The models are:
 | 2026-12 (E3) | LR outer fold 2: configuration 18 → 12 | Non-converged inner fits. Configuration 18 is kept as a sensitivity analysis. |
 | 2026-12-03 | Final pipeline C selection: inner AP → inner log-loss | AP cannot distinguish C values, and its tie-break over-shrank probabilities (age-only slope 4.8). Found on training rows only; the superseded run is kept in `results/final_v1/cv_superseded_ap_selection/`. |
 | 2026-12-03 | Recent-diagnosis definition made exact for top-coded ages | The audit's counts mixed two denominators. The new rule reproduces its 219 cases and classifies all 570. |
+
+## Exploratory follow-ups (not changes to final_v1)
+
+| Date | What | Outcome |
+| --- | --- | --- |
+| 2026-12-04 | Age as a restricted cubic spline (3/4/5 knots), training-row CV on the final_v1 folds (`scripts/experimental_v2.py`) | No improvement in log-loss; age-band ratios move only partly towards 1 (18–49: 0.52 with 5 knots). Not adopted. [results/experimental_v2/](../results/experimental_v2/README.md) |
+| 2026-12-04 | Subgroup calibration (sex, race/ethnicity, age band) on saved training OOF predictions | Exploratory; see the same folder |
+| 2026-12-06 | Rare-event strategy study: class weights, over/undersampling, RF, weighted XGBoost, sigmoid/isotonic recalibration, a regional ablation, a threshold sweep, subgroups (incl. income), permutation importance; training rows, final_v1 folds (`scripts/rare_event_study.py`) | No strategy shows an AP gain (no paired difference distinguishable from 0 after the Nadeau–Bengio correction); weighting and resampling ruin calibration. Unweighted LR kept. Regional +0.0012 AP (95% −0.0009 to +0.0033), exploratory, not adopted. The selection rule was written post hoc. [RARE_EVENT_REPORT.md](RARE_EVENT_REPORT.md) |
+| 2026-12-06 | Website platform: uploads, batch scoring, contributions, candidate training on approved snapshots, registry | Separate versioned candidates; final_v1 unchanged. [PLATFORM_GUIDE.md](PLATFORM_GUIDE.md) |
+| 2026-12-15 | Final-report audit follow-up (`scripts/experimental_v3.py`): age × smoking, region/year decomposition of the regional gain, corrected intervals | Nothing adopted. [results/experimental_v3/](../results/experimental_v3/README.md) |
+| 2026-12-15 | Research-quality follow-up (`scripts/experimental_v4.py`): age-band calibration by repetition and band boundary, age-band indicators, income decomposition, permutation-importance stability | Miscalibration persists for every boundary; indicators do not improve log-loss; not adopted. [results/experimental_v4/](../results/experimental_v4/README.md) |
+| 2026-12-15 | Results registry (`scripts/build_results_registry.py`) | Every reported value with source and hash; master experiment table. [results/registry/](../results/registry/experiment_master_table.md) |
+| 2026-12-15 | Subgroup uncertainty under the survey design (`scripts/subgroup_uncertainty.py`): recount of every subgroup number, PSU-cluster and weighted intervals, Bonferroni for income; saved OOF predictions only, nothing fitted | All numbers reproduce. The income gap and the under-50 over-prediction hold under every interval; the 65–74 under-prediction does not survive weighting. Repeated CV shown to re-use the same cases (wording corrected). [results/subgroup_uncertainty_v1/](../results/subgroup_uncertainty_v1/README.md), [STATISTICAL_LIMITATIONS_AND_SURVEY_DESIGN.md](STATISTICAL_LIMITATIONS_AND_SURVEY_DESIGN.md) |
+| 2026-12-15 | Temporal validation protocol §4 (criteria fixed in advance; needs sign-off) | Not run. [TEMPORAL_VALIDATION_PROTOCOL.md](TEMPORAL_VALIDATION_PROTOCOL.md) |
+| 2026-12-04 | Temporal validation readiness (NHIS 2024, 2025) | Data suitable in principle; protocol proposed, not run: [TEMPORAL_VALIDATION_PROTOCOL.md](TEMPORAL_VALIDATION_PROTOCOL.md) |

@@ -12,15 +12,15 @@
     0.05245235837721075,
     0.00015143175426276902
   ],
-  "image_id": "sha256:1b20ff05c071",
+  "image_id": "sha256:8fb8478f80d1",
   "image_size_mb": 148,
-  "compose_ps": "{\"Command\":\"\\\"uvicorn api.main:ap\u00e2\u20ac\u00a6\\\"\",\"CreatedAt\":\"2026-12-03 10:27:29 +0100 WAT\",\"ExitCode\":0,\"Health\":\"starting\",\"ID\":\"915485b90a76\",\"Image\":\"lung-cancer-research-api:1.0.0\",\"Labels\":\"com.docker.compose.config-hash=526fa37e6019aa27d2b6f59e2be8df470ba5984d157a6481a5df70b720d303bb,com.docker.compose.image=sha256:1b20ff05c0715ebdbe2243997b54a15fca07a45544511266e67314a83f1b2b26,com.docker.compose.",
+  "compose_ps": "{\"Command\":\"\\\"uvicorn api.main:ap\u00e2\u20ac\u00a6\\\"\",\"CreatedAt\":\"2026-12-04 01:06:02 +0100 WAT\",\"ExitCode\":0,\"Health\":\"healthy\",\"ID\":\"76d7370a9a6a\",\"Image\":\"lung-cancer-research-api:1.0.0\",\"Labels\":\"com.docker.compose.service=api,com.docker.compose.version=5.0.1,desktop.docker.io/ports/8000/tcp=:8000,com.docker.compose.depends_on=,com.docker.compose.image=sha256:8fb8478f80d13c70cdcf2a2fb30cef8c6f3e48b289efbc7",
   "log_sample": [
-    "{\"ts\": \"2026-12-03T09:27:33\", \"level\": \"INFO\", \"logger\": \"lcp.api\", \"event\": \"request\", \"method\": \"POST\", \"path\": \"/predict\", \"status\": 422, \"ms\": 0.3}",
-    "{\"ts\": \"2026-12-03T09:27:33\", \"level\": \"INFO\", \"logger\": \"lcp.api\", \"event\": \"rejected input\", \"errors\": [{\"field\": \"copd\", \"problem\": \"Extra inputs are not permitted\"}]}",
-    "{\"ts\": \"2026-12-03T09:27:33\", \"level\": \"INFO\", \"logger\": \"lcp.api\", \"event\": \"request\", \"method\": \"POST\", \"path\": \"/predict\", \"status\": 422, \"ms\": 0.3}",
-    "{\"ts\": \"2026-12-03T09:27:33\", \"level\": \"INFO\", \"logger\": \"lcp.api\", \"event\": \"rejected input\", \"errors\": [{\"field\": \"1\", \"problem\": \"JSON decode error\"}]}",
-    "{\"ts\": \"2026-12-03T09:27:33\", \"level\": \"INFO\", \"logger\": \"lcp.api\", \"event\": \"request\", \"method\": \"POST\", \"path\": \"/predict\", \"status\": 422, \"ms\": 0.3}"
+    "{\"ts\": \"2026-12-04T00:06:54\", \"level\": \"INFO\", \"logger\": \"lcp.api\", \"event\": \"request\", \"method\": \"POST\", \"path\": \"/predict\", \"status\": 422, \"ms\": 0.5}",
+    "{\"ts\": \"2026-12-04T00:06:54\", \"level\": \"INFO\", \"logger\": \"lcp.api\", \"event\": \"rejected input\", \"errors\": [{\"field\": \"copd\", \"problem\": \"Extra inputs are not permitted\"}]}",
+    "{\"ts\": \"2026-12-04T00:06:54\", \"level\": \"INFO\", \"logger\": \"lcp.api\", \"event\": \"request\", \"method\": \"POST\", \"path\": \"/predict\", \"status\": 422, \"ms\": 0.5}",
+    "{\"ts\": \"2026-12-04T00:06:54\", \"level\": \"INFO\", \"logger\": \"lcp.api\", \"event\": \"rejected input\", \"errors\": [{\"field\": \"1\", \"problem\": \"JSON decode error\"}]}",
+    "{\"ts\": \"2026-12-04T00:06:54\", \"level\": \"INFO\", \"logger\": \"lcp.api\", \"event\": \"request\", \"method\": \"POST\", \"path\": \"/predict\", \"status\": 422, \"ms\": 0.4}"
   ],
   "detail": {
     "health_200": true,
@@ -35,5 +35,5 @@
     "rejects_extra_field_422": true,
     "rejects_malformed_json_422": true
   },
-  "checked_utc": "2026-12-03T09:27:33Z"
+  "checked_utc": "2026-12-04T00:06:55Z"
 }

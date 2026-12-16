@@ -1,122 +1,165 @@
 \documentclass[11pt,a4paper]{article}
+% ---------------------------------------------------------------- typography and layout
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
-\usepackage{lmodern,microtype}
-\usepackage[a4paper,margin=2.3cm]{geometry}
-\usepackage{amsmath,amssymb}
+\usepackage{XCharter}
+\usepackage[xcharter,vvarbb]{newtxmath}
+\usepackage[scale=0.9]{roboto}
+\usepackage[scaled=0.92,varqu]{inconsolata}
+\usepackage{microtype}
+\usepackage[a4paper,top=2.6cm,bottom=2.6cm,left=2.5cm,right=2.5cm,headheight=14pt]{geometry}
 \usepackage{graphicx,booktabs,tabularx,array,longtable,multirow}
 \usepackage[table]{xcolor}
 \usepackage{caption,subcaption}
 \usepackage{enumitem}
 \usepackage{float}
 \usepackage{fancyhdr}
-\usepackage{titlesec}
+\usepackage[explicit]{titlesec}
+\usepackage[most]{tcolorbox}
 \usepackage{tikz}
-\usetikzlibrary{positioning,arrows.meta,shapes.geometric,fit,calc}
+\usetikzlibrary{positioning,arrows.meta,shapes.geometric,fit,calc,backgrounds}
 \usepackage{adjustbox}
-\usepackage[hidelinks]{hyperref}
+\usepackage{needspace}
+\usepackage[colorlinks=true,linkcolor=ink,citecolor=ink,urlcolor=accent,bookmarksnumbered=true,
+            pdftitle={Identifying Adults Who Report a Lung-Cancer History},
+            pdfauthor={CS434 Data Science project team}]{hyperref}
 \usepackage[nameinlink,capitalise]{cleveref}
-\usepackage{natbib}
+\usepackage[round,sort]{natbib}
+
+\definecolor{ink}{HTML}{1F3A5F}
+\definecolor{accent}{HTML}{2A6FB0}
+\definecolor{soft}{HTML}{EEF3F9}
+\definecolor{rulegray}{HTML}{9AA7B5}
 
 \graphicspath{{figures/}}
-\captionsetup{font=small,labelfont=bf,margin=0.5em}
-\setlist{itemsep=2pt,topsep=4pt}
-\setlength{\parskip}{3pt}
-\renewcommand{\arraystretch}{1.12}
-\definecolor{ink}{HTML}{1F3A5F}
-\definecolor{accent}{HTML}{257DE0}
-\definecolor{soft}{HTML}{EEF3FA}
-\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{0.8em}{}
-\titleformat{\subsection}{\large\bfseries\color{ink}}{\thesubsection}{0.7em}{}
+\captionsetup{font=small,labelfont={sf,bf,color=ink},labelsep=period,margin=0.3em,skip=5pt}
+\captionsetup[table]{position=top}
+\setlist{itemsep=2pt,topsep=4pt,parsep=0pt}
+\setlength{\parskip}{3.5pt plus 1pt}
+\setlength{\parindent}{0pt}
+\renewcommand{\arraystretch}{1.15}
+\setlength{\tabcolsep}{5pt}
+
+\titleformat{\section}{\needspace{8\baselineskip}\sffamily\Large\bfseries\color{ink}}{\thesection}{0.7em}{#1}
+\titleformat{\subsection}{\needspace{5\baselineskip}\sffamily\large\bfseries\color{ink}}{\thesubsection}{0.6em}{#1}
+\titleformat{\subsubsection}{\sffamily\normalsize\bfseries\color{ink}}{\thesubsubsection}{0.6em}{#1}
+\titleformat{\paragraph}[runin]{\sffamily\normalsize\bfseries\color{ink}}{}{0pt}{#1.}
+\titlespacing*{\section}{0pt}{16pt plus 4pt}{7pt}
+\titlespacing*{\subsection}{0pt}{11pt plus 3pt}{5pt}
+\titlespacing*{\paragraph}{0pt}{6pt}{0.6em}
+
 \pagestyle{fancy}
 \fancyhf{}
-\fancyhead[L]{\small Adults reporting a lung-cancer history -- research report}
-\fancyhead[R]{\small CS434 Data Science}
-\fancyfoot[C]{\thepage}
+\fancyhead[L]{\sffamily\footnotesize\color{ink!80} Adults reporting a lung-cancer history \textperiodcentered{} NHIS 2019--2023}
+\fancyhead[R]{\sffamily\footnotesize\color{ink!80}\nouppercase{\leftmark}}
+\fancyfoot[C]{\sffamily\footnotesize\thepage}
 \renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{{\color{rulegray}\hrule width\headwidth height\headrulewidth}}
+\renewcommand{\sectionmark}[1]{\markboth{\thesection\quad #1}{}}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\sffamily\footnotesize\thepage}\renewcommand{\headrulewidth}{0pt}}
 
-% every result number comes from generated/numbers.tex (built from the saved outputs by build.py)
+% every result number comes from generated/numbers.tex (written by build.py from the saved outputs)
 \input{generated/numbers.tex}
 \newcommand{\R}[1]{\ifcsname r@#1\endcsname\csname r@#1\endcsname\else\textbf{[MISSING]}\typeout{MISSING-R{#1}}\fi}
-\newcommand{\keybox}[1]{\par\smallskip\noindent\colorbox{soft}{\parbox{\dimexpr\linewidth-2\fboxsep}{\small #1}}\par\smallskip}
+\newtcolorbox{keyboxenv}{enhanced,breakable,colback=soft,colframe=soft,borderline west={2.2pt}{0pt}{accent},
+  arc=0pt,outer arc=0pt,left=8pt,right=8pt,top=5pt,bottom=5pt,fontupper=\small,before skip=6pt,after skip=8pt}
+\newcommand{\keybox}[1]{\begin{keyboxenv}#1\end{keyboxenv}}
+\newcommand{\src}[1]{{\footnotesize\sffamily\color{ink!75}Source: \texttt{#1}}}
 % \input is robust (non-expandable) since LaTeX 2020; table bodies need the primitive before \bottomrule
 \makeatletter\newcommand{\tablebody}[1]{\@@input #1 }\makeatother
-% let long paths and identifiers break after underscores
 \renewcommand{\_}{\textunderscore\allowbreak}
 \emergencystretch=2em
+\renewcommand{\topfraction}{0.85}\renewcommand{\bottomfraction}{0.6}\renewcommand{\textfraction}{0.1}
+\renewcommand{\floatpagefraction}{0.8}
+\usepackage[section]{placeins}
 \newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\newcolumntype{C}{>{\centering\arraybackslash}X}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\crefname{appendix}{Appendix}{Appendices}
 
 \begin{document}
 
 \begin{titlepage}
-  \centering
-  \vspace*{2.2cm}
-  {\large CS434 Data Science \quad\textbullet\quad MedTech -- Mediterranean Institute of Technology (SMU)\par}
-  \vspace{2.2cm}
-  {\color{ink}\rule{\linewidth}{0.8pt}\par\vspace{0.5cm}
-  {\Huge\bfseries Identifying Adults Who Report\\[4pt] a Lung-Cancer History\par}
-  \vspace{0.4cm}
-  {\Large Cross-sectional risk profiling with NHIS 2019--2023:\\ methodology, results and a Dockerized research pipeline\par}
-  \vspace{0.5cm}\rule{\linewidth}{0.8pt}\par}
-  \vspace{1.6cm}
-  {\large Maether Guennichi \quad Israa Daasi \quad Mayssa Gloulou \quad Zeineb Megaadi\\[3pt]
+  \centering\sffamily
+  \vspace*{1.6cm}
+  {\normalsize\color{ink!80} CS434 Data Science \quad\textbullet\quad MedTech -- Mediterranean Institute of Technology (SMU)\par}
+  \vspace{2.4cm}
+  {\color{ink}\rule{\linewidth}{0.7pt}\par\vspace{0.6cm}
+  {\fontsize{25}{30}\selectfont\bfseries Identifying Adults Who Report\\[2pt] a Lung-Cancer History\par}
+  \vspace{0.45cm}
+  {\Large A cross-sectional rare-event classification study\\ with the National Health Interview Survey, 2019--2023\par}
+  \vspace{0.55cm}\rule{\linewidth}{0.7pt}\par}
+  \vspace{1.5cm}
+  {\large Maether Guennichi \quad Israa Daasi \quad Mayssa Gloulou \quad Zeineb Megaadi\\[4pt]
    Hiba Allah Msallem \quad Nouha Aouinti \quad Aicha Lassoued\par}
-  \vspace{0.8cm}
-  {\large Instructor: Dr.\ Dorra Louati\par}
+  \vspace{0.7cm}
+  {\normalsize Instructor: Dr.\ Dorra Louati\par}
   \vfill
-  \begin{minipage}{0.86\linewidth}\small
-  \textbf{Scope statement.} The model in this report identifies adults who \emph{report having ever been told} they had
-  lung cancer, in a cross-sectional survey. It is not an early-detection, diagnostic or clinically validated model and
-  does not predict future cancer. All numbers are generated from the saved pipeline outputs (run \texttt{final\_v1}).
+  \begin{minipage}{0.84\linewidth}\rmfamily\small
+  \keybox{\textbf{Scope.} The model described here identifies adults who \emph{report having ever been told} that they
+  had lung cancer, in a cross-sectional household survey. It does not detect cancer, does not predict future cancer,
+  is not a screening or diagnostic tool and has no clinical validation. Every result is generated from the saved
+  outputs of the approved run \texttt{final\_v1} and of training-only follow-up studies.}
   \end{minipage}
-  \vspace{1.2cm}
+  \vspace{1cm}
 
-  {\large December 2026\par}
+  {\normalsize Final report \quad\textbullet\quad December 2026\par}
 \end{titlepage}
 
+\pagenumbering{roman}
 \begin{abstract}
-\noindent We studied how well survey answers from the US National Health Interview Survey (NHIS, 2019--2023) separate
-adults who report a lifetime lung-cancer diagnosis from those who do not. After correcting the population (one row per
-participant), the cohort holds \R{nAll} adults with \R{cAll} cases (\R{nTrain}/\R{cTrain} for development,
-\R{nTest}/\R{cTest} held out). Earlier experiments (E1--E3) compared 16 model variants, nested tuning and threshold
-rules; an audit then showed that the weak signal comes from the target and the features, not from the algorithms.
-The final, pre-specified design uses an unweighted L2 logistic regression on a \emph{reduced, less
-reverse-causation-prone} feature set, evaluated by repeated nested grouped cross-validation (5 folds $\times$ 5
-repetitions), with XGBoost and a fuller feature set as sensitivity analyses. In cross-validation the primary model
-reached an average precision (AP) of \R{all-logreg-reduced-ap-mean} $\pm$ \R{all-logreg-reduced-ap-sd}
-(\R{all-logreg-reduced-lift}$\times$ the prevalence of \R{prevTrain}) and a ROC-AUC of
-\R{all-logreg-reduced-roc-auc-mean}, and good overall calibration on the sample scale (slope \R{all-logreg-reduced-cal-slope-mean}); a post hoc check shows it is less well calibrated within age bands. Adding
-features that may follow a diagnosis (COPD, self-rated health, BMI, current vs former smoking) roughly doubled AP to
-\R{all-logreg-full-ap-mean}, which we read as an upper bound inflated by reverse causation. XGBoost did not improve on
-logistic regression. On the held-out test set, evaluated once, the frozen primary model reached AP
-\R{test-lr-reduced-all-ap} (95\% interval \R{test-lr-reduced-all-ap-row-lo}--\R{test-lr-reduced-all-ap-row-hi}) and
-ROC-AUC \R{test-lr-reduced-all-roc-auc}. The model is served by a tested FastAPI service in a Docker container.
-Performance is modest and the target cannot support early-detection claims; the contribution is a defensible,
-reproducible description of what these data can and cannot do.
+\noindent\textbf{Question.} How well do survey answers about demographics, socio-economic position, smoking and chronic
+conditions identify adults who report a lifetime lung-cancer diagnosis, and how much of that identification rests on
+answers that may be consequences of the diagnosis?
+\textbf{Data.} US National Health Interview Survey (NHIS) adult files, 2019--2023, with regional PM2.5 (EPA), adult
+smoking prevalence (BRFSS) and lung-cancer incidence (US Cancer Statistics) used descriptively. After removing
+2020 re-interviews of 2019 participants, the cohort holds \R{nAll} adults and \R{cAll} cases (\R{prevAllPct}\%);
+\R{nTrain} adults (\R{cTrain} cases) were used for all development and \R{nTest} (\R{cTest} cases) were held out.
+\textbf{Outcome.} Self-reported lifetime history of lung cancer (\texttt{CANEV\_A} = 1 and \texttt{LUNGCAN\_A} = 1).
+\textbf{Methods.} Unweighted L2 logistic regression on \R{nIn-lr-reduced} answers chosen to be less prone to reverse
+causation, assessed by repeated nested participant-grouped cross-validation (5 folds $\times$ 5 repetitions) with
+average precision (AP) as the primary metric, calibration, and decisions at a threshold chosen on training data.
+Thirteen class-weighting, resampling, tree-ensemble and recalibration alternatives were compared on the same folds.
+\textbf{Results.} In cross-validation the primary model reached AP \R{all-logreg-reduced-ap-mean} $\pm$
+\R{all-logreg-reduced-ap-sd} (no-skill value \R{prevTrain}), ROC-AUC \R{all-logreg-reduced-roc-auc-mean} and
+calibration slope \R{all-logreg-reduced-cal-slope-mean}. On the held-out test set, evaluated once, AP was
+\R{test-lr-reduced-all-ap} (95\% interval \R{test-lr-reduced-all-ap-row-lo}--\R{test-lr-reduced-all-ap-row-hi}),
+ROC-AUC \R{test-lr-reduced-all-roc-auc} and slope \R{test-lr-reduced-all-cal-slope}; at the frozen threshold the model
+flagged \R{testop-lr-reduced-all-recall-060-flagged-pct}\% of adults, found \R{testop-lr-reduced-all-recall-060-recall}
+of cases and had precision \R{testop-lr-reduced-all-recall-060-precision}, against
+\R{testop-uspstf-proxy-all-rule-flagged-pct}\%, \R{testop-uspstf-proxy-all-rule-recall} and
+\R{testop-uspstf-proxy-all-rule-precision} for an age/ever-smoking rule. No imbalance strategy improved AP
+distinguishably, and full re-balancing inflated predicted probabilities about \R{rare-lr-balanced-inflation}-fold.
+Adding answers that may follow a diagnosis (COPD, self-rated health, BMI, current versus former smoking) doubled AP
+to \R{all-logreg-full-ap-mean}, which we treat as an upper bound inflated by reverse causation.
+\textbf{Limitations.} A cross-sectional, self-reported outcome held mostly by survivors; features measured after most
+diagnoses; calibration that holds overall but not within age bands; internal validation only.
+\textbf{Conclusion.} Survey answers rank adults reporting a lung-cancer history \R{all-logreg-reduced-lift} times
+above the no-skill AP in cross-validation (\R{test-lr-reduced-all-lift} times on test), almost entirely through age and
+smoking. The result describes survivors in a survey; it is not evidence of
+an early-detection capability.
 \end{abstract}
 
 \clearpage
-\tableofcontents
+{\hypersetup{linkcolor=black}\setlength{\parskip}{0pt}\tableofcontents}
 \clearpage
-\listoffigures
-\listoftables
-\clearpage
+\pagenumbering{arabic}
 
-\input{sections/01_executive_summary}
-\input{sections/02_scope}
-\input{sections/03_data}
+\input{sections/01_introduction}
+\input{sections/02_data}
+\input{sections/03_preparation}
 \input{sections/04_eda}
-\input{sections/05_safeguards}
-\input{sections/06_previous_experiments}
-\input{sections/07_why_modest}
-\input{sections/08_methodology}
-\input{sections/09_results}
-\input{sections/10_metrics}
-\input{sections/11_model_card}
-\input{sections/12_pipeline}
-\input{sections/13_conclusion}
+\input{sections/05_methodology}
+\input{sections/06_rare_event}
+\input{sections/07_final_model}
+\input{sections/08_features_fairness}
+\input{sections/09_platform}
+\input{sections/10_discussion}
+\input{sections/11_limitations}
+\input{sections/12_conclusion}
 
 \clearpage
+\phantomsection\addcontentsline{toc}{section}{References}
 \bibliographystyle{plainnat}
 \bibliography{references}
 

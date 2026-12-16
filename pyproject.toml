@@ -6,7 +6,42 @@ build-backend = "setuptools.build_meta"
 name = "lung-cancer-pipeline"
 version = "1.0.0"
 description = "Research pipeline: cross-sectional identification of adults reporting a lung-cancer history (NHIS 2019-2023)"
-requires-python = ">=3.11"
+# The final_v1 artifacts were trained and verified on Python 3.13; the lock (uv.lock) resolves for 3.13 only.
+requires-python = ">=3.13,<3.14"
+# Inference runtime (API, `predict`, Streamlit). Exact pins: a skops artifact must be loaded with the scikit-learn
+# version it was saved with (models/final_v1/*.json "versions"); artifacts.load() refuses a mismatch.
+dependencies = [
+    "numpy==2.5.4",
+    "pandas==3.1.0",
+    "scikit-learn==1.9.1",
+    "scipy==1.18.1",
+    "skops==0.16.0",
+    "fastapi==0.165.0",
+    "pydantic==2.14.4",
+    "uvicorn==0.54.0",
+    "python-multipart==0.0.34",  # file uploads (FastAPI forms)
+    "pypdf==7.3.0",  # PDF text extraction (document upload)
+    "openpyxl==3.1.5",  # XLSX reading (dataset upload)
+    "statsmodels==0.15.0",  # calibration metrics for candidate training in the API
+]
+
+[project.optional-dependencies]
+# cv / train / figures / historical E1-E3 / midterm EDA (versions of the last full run)
+research = [
+    "matplotlib==3.11.2",
+    "seaborn==0.13.2",
+    "xgboost==3.4.1",
+    "imbalanced-learn==0.14.2",
+    "psutil==7.2.2",
+]
+app = ["streamlit==1.67.0"]
+notebook = ["jupyter==1.1.1", "ipykernel==7.4.0", "nbconvert==7.17.2"]
+
+[dependency-groups]
+dev = ["pytest==9.2.0", "httpx==0.28.1", "ruff==0.17.6"]
+
+[tool.uv]
+default-groups = ["dev"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
@@ -20,3 +55,29 @@ markers = [
     "docker: needs the running container (set LCP_API_URL)",
 ]
 filterwarnings = ["ignore::DeprecationWarning:skops"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py313"
+# Historical and midterm code is kept byte-for-byte as it produced the recorded results; lint the maintained code.
+extend-exclude = ["legacy", "notebooks", "report", "docs/report", "scripts/modelling.py", "scripts/eda_analysis.py",
+                  "scripts/supplementary_analysis.py", "scripts/feature_extraction_pca.py", "scripts/build_clean_dataset.py",
+                  "scripts/build_regional_data.py", "scripts/build_report.py", "scripts/demo_model.py", "scripts/common.py",
+                  "run_all.py"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "S"]
+ignore = [
+    "E731",   # small named lambdas are used deliberately in metric code
+    "S101",   # assert is used for data-integrity invariants in research code and in tests
+    "S311",   # numpy RNG for simulation, not cryptography
+    "B023",   # bootstrap lambdas bind loop variables intentionally and are called immediately
+    "E501",   # the formatter wraps code at 120; the remaining long lines are strings and docstrings
+]
+
+[tool.ruff.lint.flake8-bugbear]
+extend-immutable-calls = ["fastapi.File", "fastapi.Form", "fastapi.Header", "fastapi.Depends"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S603", "S607", "S310"]
+"scripts/*" = ["S603", "S607", "S310"]

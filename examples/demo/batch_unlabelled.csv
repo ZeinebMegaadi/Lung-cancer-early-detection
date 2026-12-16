@@ -1,0 +1,301 @@
+person_id,age,sex,race_ethnicity,education,income_group,smoking_status,ever_ecigarette,asthma,hypertension,heart_disease,diabetes
+SYNTH_11_0,38.0,Female,White,Bachelor,Below poverty,Current,Unknown,No,No,No,Unknown
+SYNTH_11_1,63.0,Female,White,Less than high school,Middle,Unknown,No,Yes,No,Unknown,Yes
+SYNTH_11_2,63.0,Unknown,White,Less than high school,Middle,Unknown,No,No,Yes,Yes,No
+SYNTH_11_3,43.0,Other,Black,Graduate,Low,Never,Yes,No,No,No,Unknown
+SYNTH_11_4,74.0,Male,Black,Unknown,Middle,Never,No,Unknown,Unknown,Unknown,Yes
+SYNTH_11_5,24.0,Male,Asian,High school / GED,Middle,Never,No,Unknown,No,Yes,Unknown
+SYNTH_11_6,44.0,Unknown,AIAN,Less than high school,Below poverty,Unknown,Yes,Yes,Yes,No,No
+SYNTH_11_7,50.0,Female,Black,Less than high school,,Never,No,No,Unknown,No,Unknown
+SYNTH_11_8,27.0,Male,Asian,Graduate,High,Current,Unknown,Yes,Unknown,Unknown,Yes
+SYNTH_11_9,15.0,Female,AIAN,Some college,Below poverty,Never,No,No,Unknown,No,Yes
+SYNTH_11_10,21.0,Male,AIAN,High school / GED,Below poverty,Never,Yes,Unknown,Unknown,Yes,Unknown
+SYNTH_11_11,72.0,Unknown,AIAN,Graduate,Middle,Never,Yes,No,No,Unknown,Yes
+SYNTH_11_12,79.0,Male,White,Bachelor,Below poverty,Unknown,Unknown,No,Yes,Yes,Yes
+SYNTH_11_13,25.0,Female,Hispanic,Some college,Low,Never,Unknown,Yes,Yes,Unknown,No
+SYNTH_11_14,47.0,Male,AIAN and other,Less than high school,High,Unknown,Yes,No,Yes,Unknown,Yes
+SYNTH_11_15,31.0,Female,AIAN,Some college,High,Never,No,Unknown,Unknown,No,No
+SYNTH_11_16,75.0,Unknown,Black,Graduate,High,Never,Unknown,Yes,No,Unknown,Yes
+SYNTH_11_17,65.0,Unknown,Black,Bachelor,Low,Never,Unknown,Unknown,Unknown,Yes,No
+SYNTH_11_18,39.0,Unknown,Other or multiple,Some college,Low,Former,No,Unknown,No,No,Unknown
+SYNTH_11_19,83.0,Male,AIAN and other,Less than high school,High,Former,No,Unknown,Yes,No,No
+SYNTH_11_20,31.0,Unknown,Black,Bachelor,High,Current,Unknown,Yes,Yes,Yes,Unknown
+SYNTH_11_21,23.0,Male,Black,Less than high school,High,Current,No,Unknown,Unknown,No,Yes
+SYNTH_11_22,45.0,Female,White,Unknown,Middle,Current,No,Unknown,Unknown,No,Yes
+SYNTH_11_23,24.0,Male,AIAN and other,Bachelor,High,Former,Yes,Yes,No,Yes,No
+SYNTH_11_24,57.0,Male,AIAN,Graduate,Low,Former,Yes,Yes,Yes,Unknown,Yes
+SYNTH_11_25,65.0,Male,Black,Bachelor,High,Never,No,Yes,Unknown,No,Unknown
+SYNTH_11_26,77.0,Unknown,AIAN,Some college,Low,Former,Unknown,Unknown,Unknown,No,No
+SYNTH_11_27,59.0,Female,Asian,Unknown,Below poverty,Never,Yes,No,Unknown,Unknown,Yes
+SYNTH_11_28,20.0,Unknown,Asian,Less than high school,Middle,Former,Yes,No,Unknown,Unknown,Yes
+SYNTH_11_29,73.0,Female,AIAN,Some college,Below poverty,Former,Yes,Unknown,Yes,Unknown,Yes
+SYNTH_11_30,52.0,Male,AIAN and other,Graduate,Below poverty,Current,Unknown,Unknown,Unknown,Unknown,No
+SYNTH_11_31,31.0,Unknown,Asian,Graduate,Below poverty,Never,Unknown,Yes,No,No,Unknown
+SYNTH_11_32,61.0,Female,Black,High school / GED,Low,Current,Yes,Yes,Unknown,Yes,Unknown
+SYNTH_11_33,51.0,Unknown,Hispanic,Less than high school,Low,Former,No,Yes,No,Yes,Unknown
+SYNTH_11_34,43.0,Male,Black,Unknown,Below poverty,Former,Yes,No,Unknown,Yes,Unknown
+SYNTH_11_35,72.0,Male,Other or multiple,Less than high school,Below poverty,Unknown,Unknown,No,Yes,No,Unknown
+SYNTH_11_36,60.0,Unknown,Hispanic,Graduate,Below poverty,Former,Unknown,Yes,Yes,No,No
+SYNTH_11_37,44.0,Unknown,White,Bachelor,Below poverty,Current,Yes,Yes,Yes,Unknown,Unknown
+SYNTH_11_38,73.0,Unknown,AIAN,Less than high school,High,Never,Yes,Yes,Yes,Unknown,Unknown
+SYNTH_11_39,45.0,Male,Black,High school / GED,Below poverty,Never,Yes,No,No,No,Unknown
+SYNTH_11_40,80.0,Unknown,White,High school / GED,Low,Current,No,No,Unknown,Yes,Yes
+SYNTH_11_41,20.0,Unknown,Asian,Less than high school,High,Never,No,Yes,Yes,Unknown,No
+SYNTH_11_42,47.0,Female,AIAN and other,Bachelor,Low,Unknown,Yes,Unknown,No,Unknown,Unknown
+SYNTH_11_43,72.0,Female,White,Less than high school,Low,Never,Unknown,Unknown,Unknown,Yes,Unknown
+SYNTH_11_44,55.0,Female,Asian,Some college,Middle,Current,No,Unknown,No,Unknown,No
+SYNTH_11_45,48.0,Male,Hispanic,Some college,Middle,Former,No,Yes,No,Yes,No
+SYNTH_11_46,52.0,Unknown,AIAN,Less than high school,Below poverty,Unknown,Unknown,Yes,No,No,No
+SYNTH_11_47,43.0,Male,AIAN and other,Some college,Low,Former,Yes,Unknown,No,No,Unknown
+SYNTH_11_48,76.0,Unknown,AIAN and other,Bachelor,Low,Unknown,No,Yes,No,Unknown,Yes
+SYNTH_11_49,62.0,Male,AIAN and other,Bachelor,Middle,Current,Yes,No,No,Unknown,Yes
+SYNTH_11_50,83.0,Unknown,Black,Bachelor,Low,Never,No,Yes,Yes,No,No
+SYNTH_11_51,76.0,Male,AIAN,Unknown,High,Never,Unknown,Yes,Yes,Yes,Yes
+SYNTH_11_52,84.0,Unknown,AIAN,High school / GED,Low,Former,Unknown,Yes,Unknown,No,Unknown
+SYNTH_11_53,76.0,Female,Other or multiple,Some college,Low,Former,Yes,Yes,Yes,Unknown,Yes
+SYNTH_11_54,48.0,Male,AIAN,Graduate,Low,Unknown,Unknown,Unknown,Unknown,No,No
+SYNTH_11_55,41.0,Unknown,AIAN and other,High school / GED,Middle,Current,Unknown,Yes,Unknown,Yes,Yes
+SYNTH_11_56,35.0,Unknown,White,High school / GED,Low,Unknown,Yes,No,Yes,Yes,No
+SYNTH_11_57,59.0,Unknown,Black,Bachelor,Below poverty,Current,No,No,No,Yes,Unknown
+SYNTH_11_58,44.0,Unknown,Black,Graduate,Low,Never,No,Yes,Unknown,Yes,Yes
+SYNTH_11_59,44.0,Female,AIAN,Less than high school,Low,Current,Yes,Unknown,No,Unknown,Unknown
+SYNTH_11_60,66.0,Unknown,Other or multiple,Some college,Low,Current,No,No,No,Unknown,Unknown
+SYNTH_11_61,75.0,Male,Black,Some college,Below poverty,Unknown,Yes,Unknown,Unknown,Yes,Unknown
+SYNTH_11_62,72.0,Unknown,Asian,High school / GED,High,Former,Yes,No,Unknown,Unknown,No
+SYNTH_11_63,71.0,Female,AIAN and other,High school / GED,Low,Never,Yes,Unknown,No,Unknown,No
+SYNTH_11_64,72.0,Female,Hispanic,Unknown,Middle,Former,Unknown,Unknown,Unknown,Unknown,Unknown
+SYNTH_11_65,62.0,Female,Black,Some college,Low,Never,Yes,No,No,Yes,Yes
+SYNTH_11_66,25.0,Unknown,Hispanic,Bachelor,Middle,Former,Yes,Unknown,Unknown,No,Yes
+SYNTH_11_67,73.0,Unknown,Hispanic,Less than high school,Middle,Current,Yes,Yes,Yes,Unknown,No
+SYNTH_11_68,72.0,Female,AIAN,Graduate,Low,Current,Yes,Yes,Unknown,Yes,No
+SYNTH_11_69,52.0,Male,Other or multiple,Bachelor,Low,Current,Yes,Yes,No,Unknown,Unknown
+SYNTH_11_70,39.0,Female,Hispanic,Some college,Middle,Never,Unknown,Unknown,Yes,Unknown,No
+SYNTH_11_71,56.0,Female,AIAN,Bachelor,Low,Unknown,Yes,Yes,No,Unknown,No
+SYNTH_11_72,72.0,Unknown,AIAN,Graduate,Low,Former,Yes,Yes,Unknown,Unknown,Yes
+SYNTH_11_73,29.0,Unknown,AIAN and other,Graduate,High,Unknown,No,No,Yes,Yes,Yes
+SYNTH_11_74,36.0,Female,AIAN,Unknown,Below poverty,Never,Unknown,Yes,Unknown,No,Unknown
+SYNTH_11_75,66.0,Female,Asian,Unknown,Below poverty,Current,Yes,Unknown,Yes,Yes,No
+SYNTH_11_76,63.0,Male,White,Graduate,Low,Current,Unknown,Unknown,No,No,Unknown
+SYNTH_11_77,37.0,Unknown,AIAN and other,Some college,Below poverty,Unknown,Yes,Yes,Yes,Unknown,Unknown
+SYNTH_11_78,71.0,Unknown,Hispanic,Graduate,Middle,Unknown,Yes,Yes,Yes,Unknown,Yes
+SYNTH_11_79,56.0,Female,Asian,Bachelor,Below poverty,Current,No,Unknown,Yes,Yes,Unknown
+SYNTH_11_80,40.0,Male,Other or multiple,High school / GED,Below poverty,Never,No,No,No,Unknown,Yes
+SYNTH_11_81,18.0,Female,Asian,Some college,High,Never,Yes,No,Yes,Yes,No
+SYNTH_11_82,76.0,Female,Black,Less than high school,Middle,Current,Unknown,Yes,Unknown,Unknown,Yes
+SYNTH_11_83,45.0,Female,White,High school / GED,Middle,Current,Unknown,Yes,No,Unknown,Unknown
+SYNTH_11_84,52.0,Male,Hispanic,Less than high school,Below poverty,Former,Unknown,No,Yes,Unknown,No
+SYNTH_11_85,59.0,Male,Asian,Unknown,Middle,Former,No,Yes,Yes,No,No
+SYNTH_11_86,79.0,Unknown,AIAN and other,Unknown,Below poverty,Never,Unknown,Yes,No,No,Unknown
+SYNTH_11_87,60.0,Male,AIAN and other,Graduate,High,Former,No,Unknown,Yes,Unknown,Unknown
+SYNTH_11_88,64.0,Male,Hispanic,High school / GED,Below poverty,Former,Yes,No,No,Unknown,Yes
+SYNTH_11_89,56.0,Unknown,AIAN,Unknown,Below poverty,Never,No,Unknown,No,Unknown,No
+SYNTH_11_90,58.0,Male,AIAN,High school / GED,High,Never,No,No,No,No,No
+SYNTH_11_91,35.0,Unknown,AIAN and other,Graduate,High,Never,Yes,No,Yes,Yes,Yes
+SYNTH_11_92,54.0,Unknown,Asian,Graduate,Below poverty,Current,Unknown,Unknown,Unknown,Yes,Unknown
+SYNTH_11_93,62.0,Male,Asian,Unknown,Below poverty,Unknown,No,No,No,No,Yes
+SYNTH_11_94,41.0,Unknown,Black,Graduate,High,Current,No,Yes,Unknown,Yes,Yes
+SYNTH_11_95,62.0,Female,Other or multiple,Less than high school,Middle,Current,No,Unknown,Unknown,Unknown,Yes
+SYNTH_11_96,63.0,Female,Asian,Less than high school,Middle,Former,Unknown,Yes,Unknown,Unknown,Yes
+SYNTH_11_97,58.0,Female,White,Less than high school,Middle,Unknown,Yes,Yes,No,Unknown,No
+SYNTH_11_98,70.0,Female,Asian,Unknown,Middle,Unknown,Unknown,Yes,Unknown,Yes,Unknown
+SYNTH_11_99,43.0,Unknown,Other or multiple,High school / GED,High,Former,Yes,No,No,Unknown,Yes
+SYNTH_11_100,43.0,Female,AIAN and other,Unknown,Below poverty,Never,Unknown,Yes,No,Yes,Yes
+SYNTH_11_101,28.0,Male,Black,Some college,Below poverty,Former,No,Unknown,Unknown,Unknown,Unknown
+SYNTH_11_102,65.0,Unknown,Other or multiple,Unknown,Below poverty,Unknown,Yes,No,Unknown,Unknown,Yes
+SYNTH_11_103,55.0,Unknown,White,Graduate,Low,Never,Unknown,Unknown,Unknown,No,Unknown
+SYNTH_11_104,52.0,Unknown,AIAN and other,Less than high school,Below poverty,Former,Unknown,Yes,Yes,Unknown,No
+SYNTH_11_105,21.0,Female,AIAN,Some college,Below poverty,Current,No,Yes,Unknown,Unknown,No
+SYNTH_11_106,58.0,Male,White,Graduate,Low,Former,No,Unknown,No,Yes,Yes
+SYNTH_11_107,80.0,Female,Asian,Bachelor,Low,Unknown,Yes,Yes,Unknown,Unknown,No
+SYNTH_11_108,21.0,Female,Black,Less than high school,High,Former,No,Yes,Yes,Unknown,Yes
+SYNTH_11_109,,Unknown,Black,Graduate,High,Unknown,No,Unknown,Yes,Yes,No
+SYNTH_11_110,49.0,Female,Hispanic,Graduate,Low,Never,Yes,Unknown,Yes,Yes,No
+SYNTH_11_111,37.0,Male,AIAN and other,Less than high school,High,Unknown,Yes,No,Yes,No,No
+SYNTH_11_112,28.0,Female,AIAN and other,High school / GED,High,Former,Unknown,Yes,Yes,No,Yes
+SYNTH_11_113,48.0,Female,White,Graduate,Middle,Former,Yes,Unknown,Yes,Yes,No
+SYNTH_11_114,85.0,Unknown,AIAN and other,Less than high school,Middle,Former,No,No,Unknown,Unknown,No
+SYNTH_11_115,25.0,Female,AIAN,Less than high school,High,Current,No,Unknown,Yes,No,No
+SYNTH_11_116,30.0,Female,Hispanic,Some college,Below poverty,Former,Yes,No,Unknown,Unknown,Unknown
+SYNTH_11_117,78.0,Female,Black,High school / GED,High,Never,Yes,Unknown,Unknown,No,Unknown
+SYNTH_11_118,79.0,Unknown,Hispanic,Some college,Below poverty,Unknown,No,No,Unknown,No,Yes
+SYNTH_11_119,84.0,Female,Asian,Graduate,Low,Current,Yes,Unknown,No,Unknown,No
+SYNTH_11_120,24.0,Male,White,High school / GED,High,Unknown,Unknown,Yes,Unknown,No,Unknown
+SYNTH_11_121,73.0,Female,Asian,Graduate,High,Never,Yes,Unknown,Unknown,Unknown,Yes
+SYNTH_11_122,59.0,Female,White,Bachelor,Below poverty,Unknown,Yes,No,Unknown,Yes,Unknown
+SYNTH_11_123,57.0,Unknown,White,Some college,Low,Current,Unknown,Yes,No,Yes,No
+SYNTH_11_124,75.0,Female,AIAN and other,Less than high school,High,Unknown,Yes,No,Yes,Unknown,No
+SYNTH_11_125,81.0,Male,Asian,High school / GED,Below poverty,Current,No,Yes,No,Unknown,No
+SYNTH_11_126,74.0,Male,Black,Some college,Low,Never,No,Unknown,No,Unknown,Unknown
+SYNTH_11_127,40.0,Female,Other or multiple,Graduate,Middle,Former,No,No,Unknown,Unknown,Yes
+SYNTH_11_128,62.0,Male,Black,Less than high school,Below poverty,Former,Yes,Yes,Yes,Unknown,Unknown
+SYNTH_11_129,49.0,Unknown,Hispanic,High school / GED,Middle,Former,No,Yes,No,Yes,Yes
+SYNTH_11_130,50.0,Unknown,Other or multiple,Graduate,Low,Former,Unknown,No,Yes,Yes,Unknown
+SYNTH_11_131,29.0,Female,White,Less than high school,Middle,Current,No,Unknown,Yes,No,Yes
+SYNTH_11_132,49.0,Unknown,Other or multiple,Bachelor,High,Never,Yes,Yes,No,Unknown,Yes
+SYNTH_11_133,46.0,Female,White,High school / GED,Middle,Former,Yes,Yes,Unknown,No,No
+SYNTH_11_134,19.0,Female,AIAN and other,Some college,High,Unknown,Unknown,Unknown,Unknown,Unknown,No
+SYNTH_11_135,81.0,Male,Asian,Less than high school,Below poverty,Former,Yes,Unknown,Yes,Yes,Yes
+SYNTH_11_136,47.0,Unknown,White,High school / GED,High,Never,Yes,No,Unknown,No,Yes
+SYNTH_11_137,63.0,Unknown,Other or multiple,Graduate,Middle,Never,No,Yes,Yes,Yes,Unknown
+SYNTH_11_138,25.0,Unknown,Black,Unknown,High,Unknown,Unknown,No,Unknown,No,Unknown
+SYNTH_11_139,55.0,Female,White,Less than high school,High,Former,No,Unknown,Unknown,No,No
+SYNTH_11_140,61.0,Male,AIAN and other,Unknown,Middle,Former,Yes,Yes,Yes,Yes,No
+SYNTH_11_141,54.0,Unknown,Other or multiple,Unknown,Middle,Unknown,Yes,Unknown,Unknown,No,No
+SYNTH_11_142,52.0,Male,Hispanic,Bachelor,Middle,Never,No,Yes,No,No,Yes
+SYNTH_11_143,61.0,Female,Asian,High school / GED,High,Unknown,No,No,Unknown,Yes,Yes
+SYNTH_11_144,75.0,Unknown,Other or multiple,Bachelor,Below poverty,Never,Yes,No,Yes,Unknown,No
+SYNTH_11_145,59.0,Female,White,High school / GED,Middle,Former,Yes,Unknown,No,No,No
+SYNTH_11_146,18.0,Unknown,AIAN and other,Some college,High,Former,No,Yes,No,Unknown,Yes
+SYNTH_11_147,48.0,Female,Black,Bachelor,High,Unknown,Unknown,No,No,Unknown,No
+SYNTH_11_148,46.0,Male,White,Less than high school,Low,Current,Yes,Yes,No,No,No
+SYNTH_11_149,52.0,Female,Hispanic,High school / GED,Below poverty,Unknown,Yes,No,No,No,Unknown
+SYNTH_11_150,65.0,Unknown,Other or multiple,Unknown,Low,Unknown,Yes,Yes,Unknown,Yes,No
+SYNTH_11_151,24.0,Unknown,AIAN,Some college,High,Never,No,No,No,Yes,No
+SYNTH_11_152,73.0,Male,Other or multiple,Bachelor,Low,Current,Yes,Yes,No,Yes,No
+SYNTH_11_153,48.0,Male,Asian,Less than high school,Low,Former,Yes,No,Unknown,Yes,Unknown
+SYNTH_11_154,53.0,Female,White,Graduate,Below poverty,Unknown,Unknown,Unknown,No,Yes,Yes
+SYNTH_11_155,63.0,Unknown,Black,Some college,High,Current,Unknown,Yes,Unknown,No,Yes
+SYNTH_11_156,51.0,Unknown,Black,Bachelor,Low,Current,No,Unknown,Yes,Yes,Yes
+SYNTH_11_157,33.0,Female,Hispanic,Less than high school,Low,Former,No,No,No,Yes,No
+SYNTH_11_158,46.0,Female,White,High school / GED,Below poverty,Current,Yes,Unknown,No,No,No
+SYNTH_11_159,36.0,Female,Other or multiple,High school / GED,Middle,Unknown,Unknown,No,No,Yes,No
+SYNTH_11_160,26.0,Male,White,Less than high school,Low,Never,No,Unknown,Yes,Yes,Yes
+SYNTH_11_161,72.0,Female,AIAN and other,Unknown,High,Former,Yes,Unknown,No,No,No
+SYNTH_11_162,56.0,Male,AIAN and other,Bachelor,High,Unknown,Yes,Unknown,No,Unknown,No
+SYNTH_11_163,27.0,Unknown,Asian,High school / GED,Middle,Current,Yes,Yes,Unknown,Unknown,Yes
+SYNTH_11_164,37.0,Male,AIAN,High school / GED,Below poverty,Current,Unknown,Unknown,No,Unknown,Unknown
+SYNTH_11_165,31.0,Unknown,Black,High school / GED,Middle,Current,Yes,Unknown,Unknown,Yes,Unknown
+SYNTH_11_166,52.0,Male,Asian,High school / GED,High,Former,No,Yes,No,Unknown,Yes
+SYNTH_11_167,73.0,Male,AIAN and other,Graduate,High,Never,No,No,Yes,No,No
+SYNTH_11_168,61.0,Unknown,Asian,Bachelor,Low,Former,Unknown,Yes,No,Yes,Yes
+SYNTH_11_169,26.0,Male,Other or multiple,Unknown,Below poverty,Unknown,Yes,Unknown,Yes,Unknown,No
+SYNTH_11_170,67.0,Unknown,AIAN and other,Graduate,Below poverty,Never,Unknown,No,Unknown,Unknown,No
+SYNTH_11_171,38.0,Female,White,High school / GED,Below poverty,Former,No,Yes,Unknown,No,No
+SYNTH_11_172,67.0,Unknown,Other or multiple,High school / GED,Middle,Never,Unknown,Yes,Unknown,No,No
+SYNTH_11_173,79.0,Unknown,Hispanic,Some college,Middle,Never,Unknown,Unknown,Unknown,Unknown,No
+SYNTH_11_174,52.0,Unknown,Hispanic,Graduate,Low,Current,Unknown,No,Yes,Yes,Yes
+SYNTH_11_175,46.0,Female,Black,Graduate,High,Never,Unknown,Yes,No,Yes,No
+SYNTH_11_176,85.0,Female,AIAN and other,Some college,Below poverty,Unknown,No,Unknown,Yes,No,Yes
+SYNTH_11_177,73.0,Female,Asian,Graduate,Middle,Former,Yes,Unknown,Unknown,No,Unknown
+SYNTH_11_178,69.0,Male,AIAN and other,Bachelor,High,Current,No,No,Yes,Yes,Yes
+SYNTH_11_179,69.0,Male,White,Bachelor,Low,Current,Yes,No,Unknown,Yes,Unknown
+SYNTH_11_180,57.0,Unknown,AIAN and other,Graduate,Middle,Unknown,Yes,No,Yes,Unknown,Yes
+SYNTH_11_181,19.0,Female,White,High school / GED,Below poverty,Former,Yes,Unknown,Unknown,Yes,Unknown
+SYNTH_11_182,58.0,Female,Hispanic,Bachelor,Low,Former,Unknown,Yes,Unknown,Unknown,No
+SYNTH_11_183,32.0,Unknown,Hispanic,High school / GED,Low,Unknown,Unknown,Yes,Yes,Yes,Yes
+SYNTH_11_184,,Female,AIAN and other,Less than high school,Middle,Current,Unknown,No,Unknown,Unknown,No
+SYNTH_11_185,80.0,Unknown,Black,Graduate,Low,Former,No,Unknown,No,No,Unknown
+SYNTH_11_186,77.0,Female,AIAN and other,Less than high school,High,Never,Yes,Yes,Yes,Yes,No
+SYNTH_11_187,39.0,Male,AIAN and other,Graduate,Low,Unknown,No,Unknown,Yes,Yes,Unknown
+SYNTH_11_188,76.0,Female,AIAN,High school / GED,Below poverty,Never,Yes,Yes,Unknown,Unknown,No
+SYNTH_11_189,45.0,Male,AIAN,Unknown,Middle,Never,Yes,No,Yes,Yes,No
+SYNTH_11_190,55.0,Unknown,Other or multiple,Less than high school,Below poverty,Unknown,Yes,Unknown,No,No,Unknown
+SYNTH_11_191,81.0,Unknown,White,Graduate,Low,Former,Unknown,No,Yes,Unknown,Yes
+SYNTH_11_192,54.0,Unknown,AIAN,Unknown,High,Never,Unknown,Yes,Unknown,No,Yes
+SYNTH_11_193,25.0,Unknown,White,Some college,High,Never,Unknown,Unknown,Unknown,No,No
+SYNTH_11_194,68.0,Male,AIAN,Unknown,High,Former,No,Yes,Unknown,Unknown,Yes
+SYNTH_11_195,84.0,Unknown,Asian,Less than high school,Low,Former,Yes,Unknown,Yes,No,Yes
+SYNTH_11_196,35.0,Male,Other or multiple,Unknown,Middle,Former,Yes,Yes,Yes,Yes,No
+SYNTH_11_197,61.0,Female,Other or multiple,Unknown,Below poverty,Former,No,Unknown,Unknown,Unknown,Unknown
+SYNTH_11_198,54.0,Male,White,High school / GED,High,Current,Yes,Unknown,Unknown,Unknown,Yes
+SYNTH_11_199,60.0,Male,Other or multiple,Graduate,Low,Former,Yes,Yes,Yes,No,No
+SYNTH_11_200,72.0,Female,Hispanic,Graduate,Below poverty,Former,No,Unknown,No,Unknown,No
+SYNTH_11_201,18.0,Female,Black,Bachelor,High,Unknown,Yes,Unknown,No,Yes,No
+SYNTH_11_202,78.0,Male,Asian,Less than high school,Low,Current,No,No,Yes,Yes,Unknown
+SYNTH_11_203,60.0,Male,Other or multiple,Graduate,Below poverty,Current,No,No,No,Yes,Unknown
+SYNTH_11_204,39.0,Male,Black,Less than high school,Middle,Former,Unknown,Unknown,Yes,No,No
+SYNTH_11_205,73.0,Unknown,Other or multiple,Some college,Low,Current,Yes,No,Yes,Unknown,Yes
+SYNTH_11_206,60.0,Unknown,Black,High school / GED,Middle,Current,Unknown,Unknown,Unknown,Yes,Yes
+SYNTH_11_207,44.0,Unknown,Black,Some college,High,Former,Yes,Yes,Unknown,No,No
+SYNTH_11_208,75.0,Female,Other or multiple,Unknown,Low,Former,No,Yes,Yes,Unknown,No
+SYNTH_11_209,22.0,Unknown,AIAN and other,Bachelor,Low,Unknown,No,Yes,Yes,Unknown,No
+SYNTH_11_210,47.0,Male,AIAN,Some college,Below poverty,Former,No,Unknown,Unknown,Yes,Unknown
+SYNTH_11_211,26.0,Female,Black,Some college,High,Current,No,Unknown,Unknown,No,No
+SYNTH_11_212,70.0,Female,White,Graduate,Low,Never,Yes,Unknown,Yes,No,Unknown
+SYNTH_11_213,23.0,Male,Hispanic,Graduate,Below poverty,Current,Yes,No,Yes,No,Unknown
+SYNTH_11_214,28.0,Male,Black,Graduate,Low,Never,Yes,Yes,No,Unknown,No
+SYNTH_11_215,46.0,Female,AIAN,Unknown,High,Unknown,No,Yes,Unknown,Yes,Yes
+SYNTH_11_216,78.0,Male,Other or multiple,Unknown,Below poverty,Former,No,Unknown,Unknown,No,Yes
+SYNTH_11_217,73.0,Unknown,White,Unknown,Below poverty,Current,Yes,Unknown,Unknown,No,Unknown
+SYNTH_11_218,81.0,Female,White,Bachelor,High,Current,No,No,Unknown,Yes,Yes
+SYNTH_11_219,21.0,Female,AIAN,Some college,Below poverty,Former,Unknown,No,Unknown,Yes,Yes
+SYNTH_11_220,73.0,Unknown,Hispanic,Some college,Below poverty,Never,Unknown,Unknown,No,Yes,No
+SYNTH_11_221,45.0,Female,AIAN and other,Some college,Middle,Former,Yes,Yes,Unknown,Unknown,Unknown
+SYNTH_11_222,65.0,Unknown,AIAN,Some college,Below poverty,Current,Yes,Unknown,Yes,Yes,No
+SYNTH_11_223,45.0,Male,Other or multiple,Unknown,High,Unknown,No,Yes,Unknown,No,Unknown
+SYNTH_11_224,,Unknown,Asian,Bachelor,High,Unknown,Unknown,No,No,Unknown,Yes
+SYNTH_11_225,45.0,Female,Asian,Some college,High,Unknown,Yes,Unknown,Unknown,Unknown,Yes
+SYNTH_11_226,37.0,Male,AIAN and other,Graduate,Middle,Unknown,No,Unknown,No,Unknown,Yes
+SYNTH_11_227,53.0,Unknown,White,Graduate,High,Unknown,Unknown,No,Unknown,Yes,Unknown
+SYNTH_11_228,19.0,Male,Hispanic,Less than high school,Below poverty,Former,Unknown,Yes,Yes,No,No
+SYNTH_11_229,54.0,Male,Other or multiple,Less than high school,High,Never,Unknown,Unknown,No,Unknown,No
+SYNTH_11_230,56.0,Female,White,Some college,High,Unknown,Unknown,Yes,Yes,Unknown,No
+SYNTH_11_231,31.0,Female,Other or multiple,Some college,High,Former,Unknown,Yes,No,No,No
+SYNTH_11_232,27.0,Female,AIAN,Less than high school,Middle,Current,Unknown,No,Yes,No,No
+SYNTH_11_233,72.0,Male,Other or multiple,Bachelor,Middle,Unknown,Unknown,Yes,Unknown,No,Yes
+SYNTH_11_234,75.0,Male,Hispanic,Bachelor,Below poverty,Unknown,No,Unknown,No,Yes,Yes
+SYNTH_11_235,53.0,Female,AIAN,Graduate,Below poverty,Never,Unknown,No,No,Yes,No
+SYNTH_11_236,27.0,Female,White,Bachelor,Middle,Unknown,Yes,Unknown,Yes,Unknown,Yes
+SYNTH_11_237,41.0,Male,AIAN,Unknown,High,Unknown,Unknown,Yes,No,No,Yes
+SYNTH_11_238,79.0,Male,White,Some college,Middle,Never,Unknown,No,No,No,Yes
+SYNTH_11_239,83.0,Female,Black,Less than high school,Low,Current,Yes,Yes,No,Yes,Yes
+SYNTH_11_240,29.0,Female,Black,Graduate,Middle,Never,Unknown,No,No,Unknown,Yes
+SYNTH_11_241,65.0,Female,Hispanic,Bachelor,Low,Never,No,Yes,Yes,Unknown,Unknown
+SYNTH_11_242,80.0,Male,Asian,Some college,Below poverty,Current,Unknown,No,No,Unknown,Unknown
+SYNTH_11_243,29.0,Female,Black,Bachelor,Middle,Former,Unknown,Yes,No,Yes,Unknown
+SYNTH_11_244,64.0,Unknown,White,High school / GED,High,Current,No,No,Unknown,Yes,Yes
+SYNTH_11_245,83.0,Male,AIAN and other,Less than high school,Below poverty,Never,Yes,Yes,Unknown,No,No
+SYNTH_11_246,24.0,Female,Hispanic,High school / GED,Low,Never,Unknown,Unknown,No,Unknown,No
+SYNTH_11_247,57.0,Male,Black,Unknown,Below poverty,Current,Unknown,Unknown,No,No,Unknown
+SYNTH_11_248,37.0,Female,Black,Graduate,Low,Never,No,No,No,Yes,Yes
+SYNTH_11_249,41.0,Female,AIAN,Bachelor,Low,Current,No,Yes,Unknown,Yes,Yes
+SYNTH_11_250,39.0,Male,AIAN and other,High school / GED,Below poverty,Never,Yes,Yes,Yes,Yes,No
+SYNTH_11_251,34.0,Male,Asian,Unknown,Middle,Never,Unknown,Yes,Unknown,Unknown,Yes
+SYNTH_11_252,28.0,Female,White,Unknown,High,Never,No,Yes,No,No,Yes
+SYNTH_11_253,22.0,Male,Asian,High school / GED,Middle,Former,No,Unknown,Unknown,Unknown,Yes
+SYNTH_11_254,58.0,Female,AIAN,Graduate,High,Never,Unknown,No,No,Yes,Unknown
+SYNTH_11_255,34.0,Female,Other or multiple,Bachelor,High,Unknown,Unknown,No,Yes,Yes,Unknown
+SYNTH_11_256,60.0,Female,Other or multiple,Unknown,High,Never,No,Unknown,Unknown,Yes,Yes
+SYNTH_11_257,37.0,Female,Hispanic,High school / GED,High,Never,Unknown,No,Yes,No,No
+SYNTH_11_258,48.0,Unknown,Hispanic,Some college,Below poverty,Current,Yes,Yes,Unknown,Yes,No
+SYNTH_11_259,41.0,Male,Asian,Bachelor,High,Current,No,Unknown,Unknown,No,No
+SYNTH_11_260,27.0,Female,Hispanic,Bachelor,Below poverty,Current,Yes,Yes,Yes,No,Unknown
+SYNTH_11_261,85.0,Unknown,Hispanic,Bachelor,Middle,Unknown,No,No,Unknown,No,Unknown
+SYNTH_11_262,61.0,Male,Hispanic,High school / GED,High,Current,Yes,No,Unknown,Unknown,No
+SYNTH_11_263,58.0,Female,Other or multiple,Bachelor,Middle,Current,Unknown,No,No,No,Yes
+SYNTH_11_264,38.0,Female,AIAN,Unknown,Middle,Former,Unknown,Unknown,Unknown,No,Yes
+SYNTH_11_265,31.0,Female,Asian,High school / GED,Middle,Never,Unknown,Yes,No,Unknown,Unknown
+SYNTH_11_266,22.0,Unknown,Asian,High school / GED,Low,Unknown,Unknown,Yes,Yes,No,No
+SYNTH_11_267,43.0,Male,Black,Bachelor,Below poverty,Unknown,Unknown,Yes,Unknown,Yes,No
+SYNTH_11_268,71.0,Unknown,Asian,Some college,Middle,Current,Unknown,Unknown,Yes,Unknown,Unknown
+SYNTH_11_269,47.0,Unknown,Hispanic,Some college,Below poverty,Current,No,Yes,Yes,No,No
+SYNTH_11_270,23.0,Male,White,Unknown,Middle,Former,No,Unknown,Yes,Yes,Yes
+SYNTH_11_271,23.0,Unknown,AIAN,Unknown,High,Current,No,Unknown,No,Yes,Yes
+SYNTH_11_272,65.0,Male,Asian,Less than high school,Below poverty,Current,Unknown,Unknown,No,Unknown,Unknown
+SYNTH_11_273,49.0,Unknown,Black,Some college,Below poverty,Former,No,No,Yes,Yes,Unknown
+SYNTH_11_274,40.0,Unknown,Asian,Bachelor,High,Former,Yes,Unknown,Yes,No,Unknown
+SYNTH_11_275,52.0,Female,White,Some college,High,Current,Unknown,No,Yes,No,Yes
+SYNTH_11_276,19.0,Unknown,AIAN and other,Unknown,Middle,Unknown,Unknown,No,Unknown,Unknown,Yes
+SYNTH_11_277,79.0,Unknown,White,High school / GED,Low,Former,Unknown,No,No,Unknown,Yes
+SYNTH_11_278,46.0,Unknown,Asian,Unknown,High,Never,No,Yes,No,No,Unknown
+SYNTH_11_279,47.0,Unknown,Black,High school / GED,Below poverty,Never,Yes,Unknown,Unknown,Unknown,Yes
+SYNTH_11_280,24.0,Male,AIAN and other,Unknown,Low,Never,Unknown,Unknown,Yes,Yes,Unknown
+SYNTH_11_281,64.0,Female,AIAN,Unknown,Middle,Never,Unknown,Yes,No,No,No
+SYNTH_11_282,61.0,Unknown,Hispanic,High school / GED,Below poverty,Unknown,No,No,Yes,Yes,No
+SYNTH_11_283,64.0,Male,Asian,High school / GED,Low,Never,Unknown,Yes,No,Unknown,Yes
+SYNTH_11_284,40.0,Unknown,AIAN,Less than high school,Middle,Current,No,Unknown,Unknown,No,Unknown
+SYNTH_11_285,29.0,Female,Other or multiple,Unknown,Below poverty,Never,No,Unknown,No,Yes,No
+SYNTH_11_286,68.0,Male,Asian,Less than high school,Below poverty,Never,No,No,Unknown,Yes,Unknown
+SYNTH_11_287,56.0,Unknown,Other or multiple,Bachelor,Low,Never,Unknown,Unknown,Yes,Unknown,Unknown
+SYNTH_11_288,51.0,Male,Black,High school / GED,High,Current,Yes,Yes,Unknown,Unknown,Unknown
+SYNTH_11_289,48.0,Unknown,Other or multiple,Unknown,Low,Current,No,Yes,Unknown,Yes,Yes
+SYNTH_11_290,79.0,Male,Other or multiple,Bachelor,Middle,Current,No,Yes,No,Unknown,Unknown
+SYNTH_11_291,29.0,Unknown,AIAN and other,Less than high school,Low,Current,No,Unknown,Yes,Unknown,Unknown
+SYNTH_11_292,63.0,Unknown,AIAN and other,Graduate,Low,Never,Yes,Unknown,Yes,Yes,Yes
+SYNTH_11_293,19.0,Unknown,Asian,Unknown,Middle,Current,No,No,No,Yes,Unknown
+SYNTH_11_294,35.0,Male,Other or multiple,Bachelor,High,Never,No,Yes,Yes,No,Yes
+SYNTH_11_295,85.0,Female,Asian,Graduate,Below poverty,Unknown,No,Yes,Yes,No,Unknown
+SYNTH_11_296,29.0,Female,AIAN,Graduate,Below poverty,Never,Unknown,No,Yes,Yes,Yes
+SYNTH_11_297,24.0,Unknown,Black,Bachelor,Low,Never,Yes,Yes,No,Unknown,Unknown
+SYNTH_11_298,46.0,Male,AIAN,Graduate,Low,Never,Unknown,Unknown,Yes,Yes,Unknown
+SYNTH_11_299,78.0,Female,Black,Graduate,Middle,Former,No,No,Unknown,Yes,No

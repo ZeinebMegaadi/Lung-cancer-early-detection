@@ -1,4 +1,5 @@
 """Metrics, threshold rules, calibration and leakage checks of the CV engine."""
+
 import numpy as np
 import pytest
 
@@ -14,7 +15,7 @@ def test_no_skill_ap_equals_prevalence_under_imbalance():
     y = np.r_[np.ones(4), np.zeros(996)]
     r = metrics.ranking(y, np.full(1000, 0.3))
     assert r["ap"] == pytest.approx(0.004) and r["roc_auc"] == pytest.approx(0.5)
-    acc = (np.zeros(1000) == y).mean()                     # "always no" is 99.6% accurate and useless
+    acc = (np.zeros(1000) == y).mean()  # "always no" is 99.6% accurate and useless
     assert acc == pytest.approx(0.996)
 
 
@@ -32,7 +33,7 @@ def test_threshold_rules():
     p = np.array([0.9, 0.8, 0.7, 0.6, 0.5, 0.4, 0.3, 0.2, 0.1, 0.05])
     t = metrics.thresholds(y, p, workload=0.3, recall_target=0.6)
     assert t["fixed_0.5"] == 0.5
-    assert t["recall_0.60"] == 0.6                           # highest threshold reaching 2 of 3 cases
+    assert t["recall_0.60"] == 0.6  # highest threshold reaching 2 of 3 cases
     assert metrics.confusion(y, (p >= t["recall_0.60"]).astype(int))["recall"] >= 0.6
     assert t["matched_workload"] == 0.7 and (p >= 0.7).mean() >= 0.3
     # F1 at 0.8 (1 of 2 flagged, 1 of 3 cases) = 0.4; at 0.5 (3 of 5, 3 of 3) = 0.75 = best
@@ -56,7 +57,7 @@ def test_calibration_slope_and_intercept():
     y = (rng.uniform(size=len(p)) < p).astype(int)
     c = metrics.calibration(y, p)
     assert abs(c["cal_slope"] - 1) < 0.05 and abs(c["cal_intercept"]) < 0.05 and abs(c["oe_ratio"] - 1) < 0.05
-    too_extreme = 1 / (1 + np.exp(-(2 * lp + 4)))           # logits doubled -> slope about 0.5
+    too_extreme = 1 / (1 + np.exp(-(2 * lp + 4)))  # logits doubled -> slope about 0.5
     assert metrics.calibration(y, too_extreme)["cal_slope"] == pytest.approx(0.5, abs=0.05)
     assert c["scaled_brier"] > 0
 
@@ -93,4 +94,4 @@ def test_outer_task_rejects_overlapping_rows(synthetic, monkeypatch):
     monkeypatch.setattr(cv, "_train", lambda cohort: d)
     idx = np.arange(len(d))
     with pytest.raises(AssertionError):
-        cv.outer_task("all", "logreg", "age_only", 0, 0, idx[:3500], idx[3000:])   # rows 3000-3499 in both
+        cv.outer_task("all", "logreg", "age_only", 0, 0, idx[:3500], idx[3000:])  # rows 3000-3499 in both

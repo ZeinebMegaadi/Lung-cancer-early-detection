@@ -1,0 +1,140 @@
+\section{Machine-learning methodology}\label{sec:method}
+
+Everything in this section was fixed before the held-out test set was evaluated, except where marked as post hoc.
+The settings live in one file, \texttt{src/lung\_cancer\_pipeline/config.py}.
+
+\subsection{Validation design}
+The held-out rows are set aside. All development uses the training rows in \emph{repeated nested
+participant-grouped cross-validation} (\cref{fig:cv-workflow}): 5 outer folds $\times$ 5 repetitions (seeds 42--46),
+each outer fold holding about \R{all-logreg-reduced-n} adults and \R{all-logreg-reduced-cases} cases. Five folds keep
+enough cases per validation fold for a usable AP; repetitions average over the luck of the partition. Inside each
+outer-training part, 3 inner folds choose the hyperparameter and the decision threshold. The final model repeats the
+same procedure once on all training rows, and its artifact, thresholds and settings are frozen before the single
+test evaluation.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\small, box/.style={draw=ink, rounded corners=2pt, fill=soft, align=center, inner sep=4pt},
+  hold/.style={draw=accent, very thick, rounded corners=2pt, fill=white, align=center, inner sep=4pt},
+  ar/.style={-{Stealth[length=2.2mm]}, thick, ink}]
+\node[box, minimum width=12.5cm] (pop) {Eligible cohort: \R{nAll} adults, \R{cAll} cases};
+\node[box, below left=7mm and -5.2cm of pop, minimum width=8.2cm] (tr) {Training rows: \R{nTrain} adults, \R{cTrain} cases};
+\node[hold, below right=7mm and -3.6cm of pop, minimum width=3.6cm] (te) {Held-out test\\ \R{nTest} / \R{cTest}};
+\node[box, below=7mm of tr, minimum width=8.2cm, text width=7.9cm] (outer) {\textbf{Outer loop}: 5 grouped folds $\times$ 5 repetitions};
+\node[box, below=6mm of outer, text width=7.9cm] (inner) {\textbf{Inner loop} (outer-training rows only): 3 grouped folds\\
+choose $C$ by log-loss \,$\rightarrow$\, inner out-of-fold scores \,$\rightarrow$\, thresholds};
+\node[box, below=6mm of inner, text width=7.9cm] (refit) {Refit on the outer-training rows \,$\rightarrow$\, score the outer fold \textbf{once}};
+\node[box, below=6mm of refit, text width=7.9cm] (final) {\textbf{Final model}: same procedure on all training rows\\
+\,$\rightarrow$\, frozen artifact and thresholds};
+\node[hold, right=8mm of final, text width=3.4cm] (eval) {Single test evaluation};
+\draw[ar] (pop) -- (tr); \draw[ar] (pop) -- (te);
+\draw[ar] (tr) -- (outer); \draw[ar] (outer) -- (inner); \draw[ar] (inner) -- (refit); \draw[ar] (refit) -- (final);
+\draw[ar] (final) -- (eval); \draw[ar, accent] (te) |- (eval);
+\end{tikzpicture}
+\caption{Validation workflow. Everything in the left column is repeated within every outer fold; the test rows are
+used once, by frozen models and thresholds.}\label{fig:cv-workflow}
+\end{figure}
+
+The 25 outer folds share training rows, so they are not independent observations. Paired comparisons between
+models therefore use the \citet{nadeau2003} correction for repeated cross-validation: the variance of the mean
+fold difference is $(1/J + n_\text{test}/n_\text{train})\,s^2$ with $J = 25$ and $n_\text{test}/n_\text{train} =
+1/4$, with a $t$ distribution on 24 degrees of freedom. Counts of folds in which one model is better describe
+consistency, not significance.
+
+\subsection{Baselines and models}
+\begin{itemize}[leftmargin=*]
+  \item \textbf{No-skill baseline.} A constant score (the training prevalence). Its AP equals the prevalence and its
+  accuracy at 0.5 is \R{accMajorityPct}\%.
+  \item \textbf{Comparator rule.} The \emph{USPSTF-age/ever-smoking proxy} flags adults aged 50--80 who ever smoked.
+  It is not USPSTF eligibility, which also needs $\geq$ 20 pack-years and quitting within 15 years
+  \citep{uspstf2021}; NHIS does not provide these for most adults. A fixed rule has no ranking, so it is compared at
+  matched operating points, not by AP.
+  \item \textbf{Logistic regression (primary).} L2-penalised, unweighted, \texttt{lbfgs} solver
+  \citep{hosmer2013,pedregosa2011}. It was chosen for parsimony, calibration and interpretability by a pre-specified
+  rule, after earlier experiments showed that no model family performed better (\cref{app:history}). Tables show
+  it in bold as ``LR, reduced.
+  \item \textbf{Random forest} \citep{breiman2001} and \textbf{XGBoost} \citep{chen2016} (300 trees, depth 4,
+  learning rate 0.05, unweighted) test whether interactions or non-linearity add anything.
+\end{itemize}
+
+\subsection{Class-imbalance strategies}\label{sec:imbmethods}
+The training data hold \R{ratioNegPos} non-cases per case. The rare-event study (\cref{sec:rareevent}) changed one
+component of the approved pipeline at a time, on the same 25 folds:
+\begin{itemize}[leftmargin=*]
+  \item \textbf{class weights} for the logistic regression (case weight 5, 20, or ``balanced'' $\approx$ \R{ratioNegPos});
+  \item \textbf{random oversampling} of cases to 1:1 and \textbf{random undersampling} of non-cases to 10:1, applied
+  inside the training part only \citep{lemaitre2017};
+  \item \textbf{random forest} with and without balanced class weights, and \textbf{XGBoost} with
+  \texttt{scale\_pos\_weight} = 1, $\sqrt{\text{ratio}}$ or the full ratio;
+  \item \textbf{recalibration} (sigmoid or isotonic) fitted on training folds only \citep{niculescu2005}.
+\end{itemize}
+\textbf{SMOTE} \citep{chawla2002} was not used. Ten of the \R{nIn-lr-reduced} inputs are categorical. Interpolating
+one-hot columns creates fractional category memberships that describe no possible respondent, and SMOTE-NC on almost
+entirely categorical data reduces to copying neighbours' categories, which is close to random oversampling, which was
+tested directly.
+
+\subsection{Hyperparameters}
+Only the logistic-regression penalty is tuned: $C \in \{0.001, 0.01, 0.1, 1, 10, 100\}$ by the lowest inner
+\emph{log-loss}, ties to the smaller $C$. Log-loss is a proper scoring rule and rewards honest probabilities; AP was
+rejected for this step after a training-only run showed that it cannot distinguish $C$ values and its tie-break
+over-shrank the probabilities (the superseded run is kept in \texttt{results/final\_v1/cv\_superseded\_ap\_selection/}).
+In every outer fold the primary model chose $C$ = 0.1, and the final fit chose \R{final-lr-reduced-C}. Forests and XGBoost use fixed settings
+(\cref{app:config}); the rare-event alternatives reuse $C$ = 0.1 and were not re-tuned.
+
+\subsection{Threshold selection}\label{sec:thresholds}
+Thresholds are chosen on training-side out-of-fold predictions only and then frozen:
+\begin{itemize}[leftmargin=*]
+  \item \textbf{recall $\geq$ 0.60 (primary operating point):} the highest threshold whose training-side recall is at
+  least 0.60, the recall of the comparator rule on training rows; this allows a matched-recall comparison;
+  \item \textbf{matched workload:} the highest threshold that flags at least the rule's share of adults
+  (\R{proxyWorkload}\%);
+  \item \textbf{maximum F1} (ties to the higher threshold), and \textbf{0.5} as a reference only.
+\end{itemize}
+For the final model the primary threshold is \R{thrPrimary}. No threshold is ``correct'': the choice depends on the
+costs of missed cases and false alarms, which a research model cannot settle. Maximising recall alone is not a valid
+objective: flagging everyone gives recall 1 at a precision equal to the prevalence, so a recall target means something
+only together with the share flagged and the precision it costs (\cref{tab:rare-sweep}).
+
+\subsection{Evaluation metrics}\label{sec:metrics}
+With \R{prevTrainPct}\% cases, a model that always answers ``no'' is \R{accMajorityPct}\% accurate and finds no
+case. Accuracy is therefore never used to judge a model. \Cref{tab:metrics} lists what is used instead.
+
+The primary analysis is unweighted: it describes the sample the model was fitted to. Survey-weighted AP, ROC-AUC,
+precision and recall re-weight the same predictions towards the US adult population and are reported as a
+sensitivity analysis; their variance ignores strata and clustering, and no estimate in this report is a full
+design-based population estimate. Test-set uncertainty uses
+2,000 bootstrap resamples, either of rows (cases and non-cases separately) or of PSUs within strata; both hold the
+fitted model fixed. Subgroup recall uses Wilson intervals \citep{wilson1927}.
+
+\begin{table}[H]
+\centering\small
+\caption{Metrics. TP, FP, FN, TN: true/false positives and negatives at a threshold; $p$: predicted probability.}\label{tab:metrics}
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{3.0cm} >{\raggedright\arraybackslash}p{4.6cm} L}
+\toprule
+Metric & Definition & Why it is used here \\
+\midrule
+Average precision (AP) & area under the precision--recall curve (step-wise) & primary ranking metric; focuses on the rare class; no-skill value = prevalence \citep{saito2015,davis2006} \\
+ROC-AUC & P(score of a case $>$ score of a non-case) & secondary; looks high when false alarms are a small \emph{rate} of many non-cases \\
+Precision & TP / (TP + FP) & share of flagged adults who are cases (false-positive burden) \\
+Recall & TP / (TP + FN) & share of cases flagged \\
+Specificity & TN / (TN + FP) & share of non-cases not flagged \\
+F1, MCC & harmonic mean of precision and recall; correlation of flags with outcome & threshold summaries; F1 ignores TN \\
+O/E & observed cases / $\sum p$ & calibration-in-the-large (1 ideal) \\
+Calibration slope & coefficient of $\mathrm{logit}(p)$ in a logistic recalibration & 1 ideal; $<$ 1 too extreme, $>$ 1 too timid \citep{vancalster2019} \\
+Log-loss, Brier & mean negative log-likelihood; mean squared error of $p$ & proper scoring rules for probability quality \citep{steyerberg2010} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Pre-specification and post hoc decisions}
+Pre-specified before the test evaluation: the cohort and split, the feature sets and the primary model, the CV
+design, the $C$-selection and threshold rules, the metrics and the test uncertainty method. Decided or added
+\emph{after} results were seen, and reported as such:
+\begin{itemize}[leftmargin=*]
+  \item the switch from AP to log-loss for choosing $C$ (training rows only, before any final model existed);
+  \item the recall target 0.60, taken from the rule's recall on all training rows (a design constant, not a fitted value);
+  \item calibration by age band and a bootstrap interval for the test calibration slope, computed after the test
+  evaluation from saved predictions;
+  \item the rare-event study, its numeric bar for ``improvement'', and the follow-up specification checks
+  (\cref{sec:rareevent,sec:features}), all on training rows only.
+\end{itemize}

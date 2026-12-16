@@ -1,0 +1,14 @@
+SYNTHETIC DEMONSTRATION DOCUMENT - not a real person
+Age: 67 years
+Sex: F
+Race/ethnicity: White
+Education: Some college
+Smoking status: Former
+E-cigarette: No
+Asthma: No
+High blood pressure: Yes
+Heart disease: No
+Diabetes: no
+COPD: Yes
+Pack-years: 30
+Income: $52,000

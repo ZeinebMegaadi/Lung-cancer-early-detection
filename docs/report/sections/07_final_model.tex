@@ -1,0 +1,248 @@
+\section{Final model evaluation}\label{sec:results}
+
+\keybox{\textbf{Three evaluation populations, never mixed.}
+\textbf{CV}: outer validation folds of the repeated cross-validation (training rows; \texttt{results/final\_v1/cv/}).
+\textbf{Training OOF}: out-of-fold predictions on the training rows, used for thresholds, the threshold sweep and
+subgroup checks (\texttt{results/final\_v1/final/}, \texttt{results/rare\_event\_v1/}).
+\textbf{Test}: the \R{nTest} held-out adults (\R{cTest} cases), scored once on \R{testDate} by the frozen artifact
+\texttt{\R{final-lr-reduced-version}} (\texttt{results/final\_v1/test/}).}
+
+\subsection{Discrimination in cross-validation}
+\begin{table}[H]
+\centering\footnotesize
+\setlength{\tabcolsep}{4pt}
+\caption{CV discrimination (25 outer folds of $\approx$\R{all-logreg-reduced-n} adults and
+$\approx$\R{all-logreg-reduced-cases} cases; mean $\pm$ SD). Lift = AP / prevalence (\R{prevTrain}). ``w'' =
+survey-weighted (sensitivity). LR = logistic regression.}\label{tab:cv-disc}
+\begin{tabular}{lrrrrrr}
+\toprule
+Model & AP & AP range & Lift & ROC-AUC & AP (w) & ROC-AUC (w) \\
+\midrule
+\tablebody{generated/tab-cv-discrimination.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+The primary model reaches AP \R{all-logreg-reduced-ap-mean} $\pm$ \R{all-logreg-reduced-ap-sd},
+\R{all-logreg-reduced-lift} times the no-skill value, and ROC-AUC \R{all-logreg-reduced-roc-auc-mean}. With about
+\R{all-logreg-reduced-cases} cases per fold, single folds vary widely (AP \R{all-logreg-reduced-ap-min} to
+\R{all-logreg-reduced-ap-max}), but the five repetition means differ by only \R{all-logreg-reduced-ap-sd-of-rep-means}
+(SD), so the mean is stable. XGBoost on the same inputs is not better
+(\R{nb-all-xgb-reduced-logreg-reduced-ap-diff-mean} AP, corrected 95\%
+\R{nb-all-xgb-reduced-logreg-reduced-ap-nb-lo} to \R{nb-all-xgb-reduced-logreg-reduced-ap-nb-hi}). Survey-weighted
+metrics keep the same ordering.
+
+\subsection{Calibration}\label{sec:calibration}
+\begin{table}[H]
+\centering\footnotesize
+\caption{CV calibration (mean $\pm$ SD over 25 folds). Ideal: O/E 1, intercept 0, slope 1. Scaled Brier = 1 $-$
+Brier / Brier of always predicting the prevalence.}\label{tab:cv-cal}
+\begin{tabular}{lrrrrr}
+\toprule
+Model & O/E & Intercept & Slope & Brier & Scaled Brier \\
+\midrule
+\tablebody{generated/tab-cv-calibration.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+Globally, the logistic regressions are well calibrated on the sample scale: O/E $\approx$ 1, intercept $\approx$ 0
+and slope \R{all-logreg-reduced-cal-slope-mean} $\pm$ \R{all-logreg-reduced-cal-slope-sd} for the primary model.
+XGBoost's slope (\R{all-xgb-reduced-cal-slope-mean}) shows over-confident probabilities. The scaled Brier score is
+small for every model, as expected when the outcome is rare and the signal weak.
+
+\paragraph{Global versus subgroup calibration} A slope near 1 summarises the whole score range. It does not
+guarantee that predictions are right within groups. \Cref{tab:ageband} checks age bands on training out-of-fold
+predictions (a post hoc check).
+
+\begin{table}[H]
+\centering\small
+\caption{Primary model by age band (training OOF, repetition 0). O/E interval: exact Poisson interval for the
+observed count. The pattern is the same in all five repetitions.}\label{tab:ageband}
+\begin{tabular}{lrrrrrr}
+\toprule
+Age & Adults & Cases & Expected & O/E & O/E 95\% & ROC-AUC in band \\
+\midrule
+\tablebody{generated/tab-age-bands.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+The model over-predicts under 50 (O/E \R{ageband-18-49-oe}: \R{ageband-18-49-cases} cases observed,
+\R{ageband-18-49-expected} expected) and under-predicts at 65--74 (O/E \R{ageband-65-74-oe}, interval just above 1).
+Within a band, ROC-AUC drops to \R{ageband-75-85-auc}--\R{ageband-18-49-auc}, confirming that age carries much of the
+ranking. Three checks show that the pattern is not an artefact of one split or one set of cut points
+(\cref{fig:agecal}):
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Repetitions.} Over the five CV repetitions, O/E stays within
+  \R{reg-ageband-18-49-oe-min-over-reps}--\R{reg-ageband-18-49-oe-max-over-reps} at 18--49 and
+  \R{reg-ageband-65-74-oe-min-over-reps}--\R{reg-ageband-65-74-oe-max-over-reps} at 65--74.
+  \item \textbf{Band boundaries.} With ten-year, screening-oriented and shifted bands (\cref{tab:ageband-schemes}),
+  the youngest band is always over-predicted (interval below 1 in \R{reg-ageband-schemes-with-young-overprediction}
+  of \R{reg-ageband-schemes} schemes; the exception is the ten-year 18--29 band, with very few cases), adults in their sixties are
+  under-predicted, and the oldest (80--85) are over-predicted.
+  \item \textbf{Other models.} The saved CV predictions of the age-only and full-set logistic regressions show the
+  same under-50 ratio (\R{reg-ageband-other-logreg-age-only-oe-18-49} and \R{reg-ageband-other-logreg-full-oe-18-49}),
+  whereas XGBoost, which can fit any step in age, does not (\R{reg-ageband-other-xgb-reduced-oe-18-49}), although
+  its global slope is worse (\cref{tab:cv-cal}).
+\end{itemize}
+
+\begin{figure}[H]
+\centering\includegraphics[width=\linewidth]{calibration_by_age_band}
+\caption{Calibration within age bands (training OOF, repetition 0): observed proportion against mean predicted
+risk in quantile bins of predicted risk (3 bins under 50, otherwise 5), with Wilson 95\% intervals; log axes;
+dashed line = perfect calibration.}\label{fig:agecal}
+\end{figure}
+
+Three training-only follow-ups changed how age enters the model (same 25 folds, $C=0.1$; none adopted):
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Restricted cubic splines} for age (3--5 knots \citep{harrell2015}) did not improve log-loss
+  (difference \R{spline-five-lldiff} with 5 knots) and moved the band ratios only partly (18--49:
+  \R{spline-five-oe-young}; 65--74: \R{spline-five-oe-6574}).
+  \item \textbf{An age $\times$ ever-smoking interaction} changed nothing (log-loss
+  \R{vthree-age-x-smoking-log-loss-diff-mean}; 18--49 O/E \R{vthree-age-x-smoking-oe-18-49}; \cref{tab:spec}).
+  \item \textbf{Age-band indicators} added to linear age, one level per band. With the four report bands, band O/E
+  is near 1 by construction (the model is fitted to those totals). Ten-year indicators are the fairer test, because
+  they are judged on bands they were not given: O/E at 18--49 becomes \R{reg-v4-decade-oe-18-49}. Log-loss changes by
+  \R{reg-v4-decade-log-loss-diff-mean} (\R{reg-v4-decade-log-loss-nb-lo} to \R{reg-v4-decade-log-loss-nb-hi}), AP is unchanged
+  (\R{reg-v4-decade-ap-diff-mean}), and the global slope falls to \R{reg-v4-decade-cal-slope-mean}.
+\end{itemize}
+Calibration in one group is therefore not the same as calibration overall. The band miscalibration remains in the
+approved model. A more flexible age term reduces it, but no version improves out-of-fold log-loss or AP. Fixing one
+band is not a reason to change the model, and these comparisons were made after the test evaluation. Why risk in
+this cross-sectional sample departs from the model's age pattern (survival, diagnosis, birth cohort or reporting)
+is not established. Probabilities for single age groups, especially under 50, should not be read at face value.
+
+\paragraph{How much weight the age pattern bears} The under-50 ratio rests on only \R{ageband-18-49-cases} observed
+cases. Its persistence over repetitions and cut points shows that it does not depend on how the rows were split or
+banded. It does not make the estimate more precise, because every repetition re-uses the same few cases. Its
+interval stays below 1 under a PSU-cluster bootstrap within strata (\R{reg-uncert-oe-18-49-psu-boot-lo} to
+\R{reg-uncert-oe-18-49-psu-boot-hi}) and with survey weights (\R{reg-uncert-oe-18-49-weighted-estimate},
+\R{reg-uncert-oe-18-49-weighted-psu-boot-lo} to \R{reg-uncert-oe-18-49-weighted-psu-boot-hi};
+\src{results/subgroup\_uncertainty\_v1/}). The 65--74 under-prediction is less secure: its weighted interval
+(\R{reg-uncert-oe-65-74-weighted-psu-boot-lo} to \R{reg-uncert-oe-65-74-weighted-psu-boot-hi}) includes 1. These
+are ratios of observed to expected cases (O/E; above 1 = under-prediction) in one sample. They describe the model's fit
+by age, not a bias of the model against an age group. No age-specific recalibration was added to final\_v1. Whether
+the pattern holds in other data can only be checked on independent or later data (\cref{sec:future}).
+
+\subsection{Threshold analysis}\label{sec:threshold}
+\begin{figure}[H]
+\centering\includegraphics[width=0.78\linewidth]{threshold_sweep}
+\caption{Recall, precision and share flagged as the threshold moves (training OOF, mean of 5 repetitions; log
+scale). The dashed line is the frozen threshold \R{thrPrimary}.}\label{fig:sweep}
+\end{figure}
+
+\begin{table}[H]
+\centering\footnotesize
+\caption{Threshold sweep (training OOF, mean of 5 repetitions). Named rows are the frozen operating points.}\label{tab:rare-sweep}
+\begin{tabular}{rlrrrrrr}
+\toprule
+Threshold & Operating point & Recall & Precision & Specificity & F1 & MCC & Flagged \% \\
+\midrule
+\tablebody{generated/tab-rare-sweep.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+To find 60\% of reported cases the model flags \R{sweep-recall-060-flagged-pct}\% of training adults at precision
+\R{sweep-recall-060-precision}. Maximising F1 finds only \R{sweep-max-f1-recall} of cases. No threshold gives useful
+recall and useful precision together. In CV, the threshold chosen on inner folds gave a mean outer recall of
+\R{all-logreg-reduced-recall-060-recall} (range \R{all-logreg-reduced-recall-060-recallmin}--\R{all-logreg-reduced-recall-060-recallmax}):
+the rule keeps its meaning on average, but a single application can land well away from 0.60
+(\cref{app:results}).
+
+\subsection{Held-out test set}\label{sec:test}
+\begin{table}[H]
+\centering\footnotesize
+\setlength{\tabcolsep}{4pt}
+\caption{Test discrimination with 95\% bootstrap intervals (2,000 resamples, model fixed). Row: cases and non-cases
+resampled separately. PSU: sampling units resampled within strata. Recent: test non-cases plus
+\R{testRecentCases} cases diagnosed $\leq$ 2 years before interview.}\label{tab:test}
+\begin{adjustbox}{max width=\linewidth}\begin{tabular}{lrrrrrr}
+\toprule
+Model & $n$ / cases & AP & Row 95\% & PSU 95\% & ROC-AUC & Row 95\% \\
+\midrule
+\tablebody{generated/tab-test-metrics.tex}
+\bottomrule
+\end{tabular}\end{adjustbox}
+\end{table}
+
+\begin{table}[H]
+\centering\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\caption{Test calibration. The row-bootstrap O/E interval keeps the number of cases fixed and is too narrow; the PSU
+interval for the primary model is \R{test-lr-reduced-all-oe-ratio-psu-lo}--\R{test-lr-reduced-all-oe-ratio-psu-hi}.
+Slope intervals were computed post hoc. For the recent subset O/E $<$ 1 is expected: the model predicts a lifetime
+history and only recent cases are counted.}\label{tab:test-cal}
+\begin{adjustbox}{max width=\linewidth}\begin{tabular}{lrrrrrrrr}
+\toprule
+Model & O/E & O/E row 95\% & Intercept & Slope (row 95\%) & Brier & Scaled Brier & AP (w) & ROC-AUC (w) \\
+\midrule
+\tablebody{generated/tab-test-calibration.tex}
+\bottomrule
+\end{tabular}\end{adjustbox}
+\end{table}
+
+\begin{table}[H]
+\centering\footnotesize
+\setlength{\tabcolsep}{3.2pt}
+\caption{Test operating points with the frozen thresholds: flagged count (\%), TP/FP/FN, and rates. Recall interval
+= row bootstrap. Comparator rule = USPSTF-age/ever-smoking proxy (age 50--80 and ever smoked).}\label{tab:test-ops}
+\begin{adjustbox}{max width=\linewidth}\begin{tabular}{llrrrrrr}
+\toprule
+Model & Rule & Threshold & Flagged (\%) & TP/FP/FN & Precision & Recall (95\%) & Specificity \\
+\midrule
+\tablebody{generated/tab-test-operating.tex}
+\bottomrule
+\end{tabular}\end{adjustbox}
+\end{table}
+
+\begin{figure}[H]
+\centering\includegraphics[width=\linewidth]{test_pr_roc}
+\caption{Held-out test set: precision--recall and ROC curves of the frozen models, computed from the saved test
+predictions; the comparator rule is a single operating point.}\label{fig:test-curves}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\linewidth]{test_calibration}
+\caption{Held-out test set: observed versus predicted risk by score decile.}\label{fig:test-cal}
+\end{figure}
+
+\begin{figure}[H]
+\centering\includegraphics[width=\linewidth]{test_confusion}
+\caption{Held-out test set: confusion matrices of the primary model at its two frozen thresholds and of the
+comparator rule ($n$ = \R{nTest}).}\label{fig:test-cm}
+\end{figure}
+
+\paragraph{Reading} The primary model's test AP (\R{test-lr-reduced-all-ap}, \R{test-lr-reduced-all-lift} times the
+test prevalence) and ROC-AUC (\R{test-lr-reduced-all-roc-auc}) lie inside the range of the CV folds. Its calibration
+slope is \R{test-lr-reduced-all-cal-slope} (95\% \R{test-lr-reduced-slope-lo}--\R{test-lr-reduced-slope-hi}) and O/E
+\R{test-lr-reduced-all-oe-ratio}. At the frozen threshold \R{thrPrimary} it flags
+\R{testop-lr-reduced-all-recall-060-n-flagged} adults (\R{testop-lr-reduced-all-recall-060-flagged-pct}\%): TP
+\R{testop-lr-reduced-all-recall-060-tp}, FP \R{testop-lr-reduced-all-recall-060-fp}, FN
+\R{testop-lr-reduced-all-recall-060-fn}, TN \R{testop-lr-reduced-all-recall-060-tn}. That is recall
+\R{testop-lr-reduced-all-recall-060-recall} (95\% \R{testop-lr-reduced-all-recall-060-recall-row-lo}--\R{testop-lr-reduced-all-recall-060-recall-row-hi}),
+precision \R{testop-lr-reduced-all-recall-060-precision} and specificity
+\R{testop-lr-reduced-all-recall-060-specificity}: about \R{testop-lr-reduced-all-recall-060-fp-per-tp} false alarms for every case found. The comparator rule
+flags \R{testop-uspstf-proxy-all-rule-flagged-pct}\% for recall \R{testop-uspstf-proxy-all-rule-recall} and precision
+\R{testop-uspstf-proxy-all-rule-precision}; the two recall intervals overlap, so the model's advantage is fewer flags
+for similar recall, not more cases found. With \R{cTest} cases the intervals are wide; the test confirms the CV
+picture and cannot rank the models.
+
+\subsection{Recent-diagnosis sensitivity analysis}\label{sec:recent}
+If the model mainly recognised long-term survivors, discrimination would drop sharply when only recently diagnosed
+cases count. It does not: the primary model's ROC-AUC is \R{all-logreg-reduced-roc-auc-mean} with all cases and
+\R{recent-logreg-reduced-roc-auc-mean} with recent cases in CV, and \R{test-lr-reduced-all-roc-auc} versus
+\R{test-lr-reduced-recent-le2-roc-auc} on test (\cref{tab:recent}). AP is not comparable across the two cohorts
+because the prevalence differs. This does not show that the inputs precede the cancer: recent cases also answered
+after their diagnosis. With about 36 recent cases per fold the estimates are noisy.
+
+\begin{table}[H]
+\centering\footnotesize
+\caption{Lifetime-history versus recent-diagnosis cohort (CV, mean $\pm$ SD over 25 folds; \R{dxLeTwoTrain}
+recent training cases).}\label{tab:recent}
+\begin{adjustbox}{max width=\linewidth}\begin{tabular}{lrrrrr}
+\toprule
+Model & ROC-AUC (all) & ROC-AUC (recent) & AP all (lift) & AP recent (lift) & Slope (recent) \\
+\midrule
+\tablebody{generated/tab-recent.tex}
+\bottomrule
+\end{tabular}\end{adjustbox}
+\end{table}

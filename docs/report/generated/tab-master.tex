@@ -1,0 +1,10 @@
+E1 & screen model families and class weighting (library defaults) & 37-column development set (incl. COPD, self-rated health, BMI, current/former smoking, 3 regional variables) & 0.029--0.051 & not recorded & exploratory; shortlist LR, balanced RF, XGBoost for E2 \\
+E2 & nested tuning of the shortlist & as E1 & 0.047 / 0.047 / 0.051 & not recorded & no tuned model adopted \\
+E3 & operating points on outer folds & as E1 & n/a (decisions) & LR at 0.5 flags nobody in 5/5 folds & recall-target threshold chosen on training predictions \\
+final\_\allowbreak{}v1 CV & pre-specified model and feature-set comparison & reduced (11 fields, 39 matrix columns; primary); full, age only, age + smoking (sensitivity) & 0.0244 (reduced LR); 0.0484 (full LR) & O/E 0.998, slope 0.99 (reduced LR) & reduced LR approved as final\_v1 \\
+final\_\allowbreak{}v1 test & single held-out evaluation & reduced (primary); full, XGBoost (sensitivity) & 0.0249 (0.0175--0.0390) & O/E 0.970, slope 1.05 & reported; never used for selection \\
+rare\_\allowbreak{}event\_\allowbreak{}v1 & class-imbalance strategies on final\_v1's design & reduced & 0.0211--0.0244 & weighting and resampling: O/E down to 0.014 & unweighted LR kept \\
+rare\_\allowbreak{}event\_\allowbreak{}v1 regional & add 3 regional variables & reduced + PM2.5, regional smoking, regional incidence & +0.0012 vs final\_v1 spec ($-$0.0009 to +0.0033) & log-loss unchanged & not adopted \\
+experimental\_\allowbreak{}v2 & does a flexible age term fix age-band calibration? & reduced with age as restricted cubic spline & within 0.0004 of final\_v1 spec & O/E 18--49 up to 0.52 (5 knots) & not adopted \\
+experimental\_\allowbreak{}v3 & age $\times$ smoking; decomposition of the regional gain & reduced + one addition & age $\times$ smoking +0.0001 & O/E 18--49 stays 0.41 & not adopted \\
+experimental\_\allowbreak{}v4 & age-band indicators (calibration experiment); income and importance stability & reduced + one-hot age bands (4 report bands or 7 ten-year bands) & $-$0.0003 / +0.0000 & O/E 18--49 0.84 / 0.86; slope 0.96 / 0.96 & not adopted \\

@@ -1,0 +1,84 @@
+\section{Website and system implementation}\label{sec:platform}
+
+The approved model is served by a local research application: a FastAPI service \citep{fastapi} that also serves a
+plain HTML/JavaScript website. It is an academic demonstration, not clinical or production software, and it adds no
+evidence about how good the model is. The full user guide is \texttt{docs/PLATFORM\_GUIDE.md}.
+
+\subsection{Architecture}
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\footnotesize,
+  box/.style={draw=ink, rounded corners=2pt, fill=soft, align=center, inner sep=3pt, minimum height=9mm, text width=2.75cm},
+  art/.style={box, draw=accent, very thick, fill=white},
+  grp/.style={draw=rulegray, dashed, rounded corners=3pt, inner sep=5pt},
+  ar/.style={-{Stealth[length=2mm]}, thick, ink}]
+\node[box] (web) at (0, 0) {\textbf{Website} (\texttt{web/})\\ overview, performance, predict, document, batch, contribute, admin};
+\node[box] (api) at (4.0, 0) {\textbf{FastAPI} (\texttt{api/main.py})\\ schema from manifest, validation, logging};
+\node[box] (pred) at (8.0, 0.95) {\texttt{predict.py}\\ validate and score};
+\node[box] (upl) at (8.0, -0.95) {\texttt{uploads.py}\\ PDF/DOCX/TXT, CSV/XLSX checks};
+\node[art] (model) at (12.0, 0.95) {\textbf{Served artifact}\\ \texttt{.skops} + manifest (SHA-256)};
+\node[box] (reg) at (12.0, -0.95) {\texttt{registry.py}\\ snapshots, candidates, versions, rollback};
+\node[box] (res) at (4.0, -2.3) {Saved evidence\\ \texttt{results/final\_v1}, \texttt{rare\_event\_v1}};
+\node[art] (frozen) at (12.0, -2.65) {\textbf{final\_v1} (read-only)};
+\draw[ar, <->] (web) -- (api);
+\draw[ar] (api) -- (pred); \draw[ar] (api) -- (upl);
+\draw[ar] (pred) -- (model); \draw[ar] (upl) -- (reg);
+\draw[ar] (reg) -- (model);
+\draw[ar] (res) -- (api);
+\draw[ar, accent] (frozen) -- (reg);
+\begin{scope}[on background layer]
+\node[grp, fit=(web) (api) (pred) (upl) (model) (reg) (res) (frozen), label={[font=\footnotesize\sffamily, text=ink!70]above right:Docker container, bound to 127.0.0.1}] {};
+\end{scope}
+\end{tikzpicture}
+\caption{Application architecture. One validator (\texttt{predict.py}) and one artifact format serve the website, the
+API and the command line. The approved artifact is mounted read-only; candidates live in a separate registry.}\label{fig:arch}
+\end{figure}
+
+\subsection{Functions}
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Research overview.} Question, outcome definition (and what it is not), cohort and class balance,
+  data sources, feature sets, methodology and limitations.
+  \item \textbf{Performance dashboard.} The saved final\_v1 evidence of this report: CV and test metrics, decisions
+  at the frozen threshold, confusion matrix, saved curves, an interactive threshold explorer, the rare-event
+  comparison, permutation importance and subgroups. Every block is tagged with its evaluation population (CV,
+  internal test, training OOF); no curve is redrawn from summary statistics.
+  \item \textbf{Manual prediction.} A form for the \R{nIn-lr-reduced} inputs returns the probability, its ratio to the
+  training prevalence, the decision at the threshold and a per-answer explanation (coefficient $\times$ standardised
+  value, which sums exactly to the model's log-odds).
+  \item \textbf{Document upload and extraction.} A PDF, DOCX or TXT file is read in memory; only labelled lines
+  (``Age: 67'') are used, and each field is marked explicit, inferred, ambiguous, invalid or missing. Nothing is
+  scored until a person has reviewed and confirmed every value.
+  \item \textbf{Batch prediction.} A CSV or XLSX file (at most 5~MB and 50{,}000 rows) is validated row by row;
+  invalid rows are reported by file line, and identifier-like or outcome columns are ignored.
+  \item \textbf{Dataset contribution.} A labelled file can be submitted for possible future training. It is stored as
+  \emph{pending} only if it has at least 50 cases and 50 non-cases, every row labelled and no duplicate identifiers.
+  \item \textbf{Controlled candidate training.} An administrator approves a contribution into a content-addressed,
+  read-only snapshot. Training re-verifies the snapshot's hash and applies final\_v1's exact procedure to the snapshot
+  alone (never mixed with NHIS rows), with an 80/20 split inside it and bootstrap intervals for the candidate's AP and
+  its paired difference from the deployed model.
+  \item \textbf{Approval and version management.} A candidate must be approved before deployment; deployment
+  re-verifies the artifact (hash, allowed types, library versions, identical input schema) before the registry
+  changes. final\_v1 can always be restored, and every step is recorded in a version history.
+\end{itemize}
+
+\keybox{\textbf{Uploaded data never retrain the approved model.} Uploads are validated and, at most, stored as
+pending. Each later step is a separate administrator action, protected by a token; without a token, administration
+is disabled. A candidate is evaluated on a split of its own upload, so its score describes that dataset, not NHIS
+adults; approving and deploying it demonstrates governance, not a validated improvement.}
+
+\subsection{Engineering verification}
+The model artifact is saved with \texttt{skops}, which loads only allow-listed types, and is refused if its SHA-256
+differs from the manifest. The API rejects unknown categories, out-of-range or textual ages and missing or extra
+fields with HTTP 422, and logs no input values. The recorded final\_v1 test-suite run passed \R{testsPassed} of
+\R{testsTotal} tests (\texttt{results/final\_v1/verification/pytest.xml}); the container check passed
+\R{docker-checks-passed} of \R{docker-checks} checks, serving \texttt{\R{docker-model-version}} with a maximum absolute
+probability difference of \R{docker-max-abs-probability-difference} from the local pipeline
+(\texttt{docker\_smoke.json}, \R{docker-checked}). On \R{dockerNow-checked} the image was rebuilt from the
+current code and the same checks were re-run, passing \R{dockerNow-passed} of \R{dockerNow-checks} with
+\texttt{docker run} and \R{composeNow-passed} of \R{composeNow-checks} with \texttt{docker compose}
+(\texttt{results/handoff\_audit/}). The current test-suite count is reported in \cref{app:repro}.
+
+\paragraph{Limits} The service binds to 127.0.0.1 and has no user accounts, rate limiting or TLS. There is no ethics
+or data-protection basis for real health records; the demonstration uses synthetic files only
+(\texttt{examples/demo/}). Candidates are never compared with final\_v1 on a common, independently governed
+benchmark from the intended population, so no candidate can be shown to be better for NHIS adults.

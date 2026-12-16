@@ -1,0 +1,21 @@
+quantity,recomputed,registry_or_brief,match
+income Below poverty: cases,73,73,True
+income Below poverty: recall (rep 0),0.6164383561643836,0.6164383561643836,True
+income Low: cases,119,119,True
+income Low: recall (rep 0),0.7058823529411765,0.7058823529411765,True
+income Middle: cases,145,145,True
+income Middle: recall (rep 0),0.6413793103448275,0.6413793103448275,True
+income High: cases,122,122,True
+income High: recall (rep 0),0.4344262295081967,0.4344262295081967,True
+never-smoking cases,83,83,True
+never-smoking cases flagged (rep 0),2,2,True
+age 18-49: cases,14,14,True
+age 18-49: O/E (mean of 5 repetitions),0.4062586720301182,0.4062586720301182,True
+age 50-64: cases,99,99,True
+age 50-64: O/E (mean of 5 repetitions),1.0919649259882838,1.0919649259882838,True
+age 65-74: cases,159,159,True
+age 65-74: O/E (mean of 5 repetitions),1.1963287703161036,1.1963287703161036,True
+age 75-85: cases,186,186,True
+age 75-85: O/E (mean of 5 repetitions),0.9228058445980418,0.9228058445980418,True
+race/ethnicity groups with < 20 cases,5,5,True
+high-income cases per validation fold (rep 0),"[25, 24, 26, 20, 27]",about 24,True

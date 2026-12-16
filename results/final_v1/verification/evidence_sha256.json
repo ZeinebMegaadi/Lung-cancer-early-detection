@@ -1,0 +1,5 @@
+{
+  "note": "SHA-256 of the DECOMPRESSED content of the participant-level evidence files behind the report (not in Git). Recorded 2026-12-04 from the files written on 2026-12-03; checked by scripts/verify_report_numbers.py.",
+  "results/final_v1/test/test_predictions.csv.gz": "77a16c70135a50176c38e23c4aede6e08e72fa8a55eb0151cb2cf7232110652f",
+  "results/final_v1/cv/oof_all.csv.gz": "b5ad78708645c0096c31405f01021a1ac5f922ae549dcf41f0cdb2c169e7ced7"
+}

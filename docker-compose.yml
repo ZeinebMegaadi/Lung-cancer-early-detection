@@ -1,12 +1,19 @@
 services:
   api:
     build: .
-    image: lung-cancer-research-api:1.0.0
+    image: lung-cancer-research-api:1.1.0
     container_name: lung-cancer-research-api
     ports:
-      - "8000:8000"
+      - "127.0.0.1:8000:8000"           # local only: this is a research demonstration, not a public service
     environment:
       MODEL_DIR: /models
+      # administration (approve data, train candidates, deploy) is disabled unless this is set to >= 16 characters;
+      # set it in your shell or a git-ignored .env file, never in this file
+      LCP_ADMIN_TOKEN: ${LCP_ADMIN_TOKEN:-}
     volumes:
       - ./models/final_v1:/models:ro      # the same artifact files the local pipeline uses
+      - platform-state:/data/state        # contributions, snapshots, candidate models, registry
     restart: unless-stopped
+
+volumes:
+  platform-state:

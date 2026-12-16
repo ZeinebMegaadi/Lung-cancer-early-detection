@@ -1,0 +1,21 @@
+\section{Conclusion}\label{sec:conclusion}
+
+Using \R{nAll} adults from NHIS 2019--2023, of whom \R{cAll} reported a lung-cancer diagnosis, this project asked how
+well survey answers distinguish adults who report a lifetime lung-cancer history. The answer is: better than chance,
+and with fewer flags than an age and smoking rule for similar recall, but weakly. The frozen primary model, an unweighted L2
+logistic regression on \R{nIn-lr-reduced} survey fields, reached a held-out AP of \R{test-lr-reduced-all-ap} (no-skill
+value \R{prevTestPct}\%, the test prevalence) and ROC-AUC \R{test-lr-reduced-all-roc-auc}, with probabilities that are calibrated overall but not
+within age bands. At the threshold frozen before testing it recovered \R{testop-lr-reduced-all-recall-060-tp} of \R{cTest}
+test cases; about 98\% of the adults it flagged were not cases. In training cross-validation it relied almost entirely
+on age and smoking, flagging almost no never-smoking cases and fewer high-income cases than other groups.
+
+The supporting analyses point the same way. Age and smoking carry most of the signal. Class weighting, resampling,
+balanced forests and gradient boosting did not improve ranking and, when they changed anything, distorted the
+probability scale. The features that would raise performance most are those most likely to be consequences of the
+disease. No training-only experiment in this edition justified replacing the frozen model.
+
+The project's main contribution is therefore methodological: a leakage-safe pipeline in which each adult appears once,
+every choice is made on training rows, the test split is used once, the results are traceable to saved files, and the
+model is served with its limitations and version attached. Because the cases were already diagnosed when they answered,
+the model cannot detect lung cancer early, predict future disease or support any clinical decision. The next step that
+would change what can be claimed is the pre-specified temporal validation on NHIS 2024--2025 (\cref{sec:future}).

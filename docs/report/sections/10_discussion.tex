@@ -1,0 +1,77 @@
+\section{Discussion}\label{sec:discussion}
+
+\subsection{What the results mean}
+\textbf{The signal is real but small.} On the held-out test split the primary model reached AP \R{test-lr-reduced-all-ap}
+against a no-skill value equal to the test prevalence (\R{prevTestPct}\%), a lift of about \R{test-lr-reduced-all-lift}$\times$, and ROC-AUC
+\R{test-lr-reduced-all-roc-auc}. Both agree with the repeated cross-validation estimates
+(AP \R{all-logreg-reduced-ap-mean}, ROC-AUC \R{all-logreg-reduced-roc-auc-mean}), so the test split confirms the
+cross-validation and does not add a new claim. A high ROC-AUC with a low AP is the normal pattern for an outcome this
+rare: the model ranks most cases above most non-cases, but the top of the ranking is still dominated by non-cases.
+
+\textbf{Most of the signal is age and smoking.} Age and ever-smoking alone reached AP \R{all-logreg-age-smoking-ap-mean};
+the other nine reduced inputs added \R{nb-all-logreg-reduced-logreg-age-smoking-ap-diff-mean} on top
+(\cref{tab:nb}). Permutation importance points the same way: shuffling age or smoking costs about
+\R{perm-age} and \R{perm-smoking-status} of AP, every other input at most a few thousandths
+(\cref{fig:perm}). This is what the epidemiology predicts \citep{usdhhs2014}, and it is why the model's gain over the
+USPSTF-style age and smoking rule is modest.
+
+\textbf{The calibrated model is the useful one.} Its probabilities are on the right scale overall (test O/E
+\R{test-lr-reduced-all-oe-ratio}, slope \R{test-lr-reduced-all-cal-slope}). That is what lets one threshold be chosen on
+training data and carried to new rows. At that threshold it found \R{testop-lr-reduced-all-recall-060-tp} of
+\R{cTest} test cases while flagging \R{testop-lr-reduced-all-recall-060-flagged-pct}\% of adults; the proxy flagged
+\R{testop-uspstf-proxy-all-rule-flagged-pct}\% for recall \R{testop-uspstf-proxy-all-rule-recall}. That is a
+workload difference at similar recall, measured on survey respondents who already knew their diagnosis. It is not
+evidence that the model would find undiagnosed cancer.
+
+\subsection{What did not help, and why}
+\textbf{Imbalance strategies.} Class weights, resampling and balanced forests did not improve ranking
+(\cref{sec:rareevent}): no strategy beat unweighted logistic regression in more than \R{rare-max-folds} of 25 folds.
+What they did change was the probability scale. Balanced weighting raised mean predictions about
+\R{rare-lr-balanced-inflation}-fold, milder weights proportionally less (\R{rare-lr-w5-inflation}-fold at weight 5,
+\R{rare-lr-w20-inflation}-fold at 20). The thresholded results of a weighted model can be matched by moving the
+threshold of the unweighted one \citep{vandengoorbergh2022}. Accuracy hides all of this: predicting ``no case'' for
+everyone scores \R{accMajorityPct}\%.
+
+\textbf{Flexible models.} XGBoost was not better than logistic regression on the same inputs
+(difference \R{nb-all-xgb-reduced-logreg-reduced-ap-diff-mean}, corrected interval
+\R{nb-all-xgb-reduced-logreg-reduced-ap-nb-lo} to \R{nb-all-xgb-reduced-logreg-reduced-ap-nb-hi}) and was worse
+calibrated (slope \R{all-xgb-reduced-cal-slope-mean}). With eleven mostly categorical inputs and about 90 cases per
+fold, there is little non-linear structure for trees to find.
+
+\textbf{Feature additions.} Restricted cubic splines for age and age-band indicators did not improve log-loss
+(\cref{sec:calibration}). An age $\times$ smoking interaction, survey year, census region and region $\times$ year each
+changed AP by less than 0.001 (\cref{tab:spec}). Only the three regional exposure variables moved AP
+by about \R{rarepair-lr-reduced-regional-ap-diff-mean}, an increase whose corrected interval includes zero
+(\cref{sec:regional}). Neither result justified changing the frozen model.
+
+\subsection{Why the full feature set is better and still not used}
+The full set (adding COPD, general health and BMI) improved AP by \R{nb-all-logreg-full-logreg-reduced-ap-diff-mean}
+(corrected interval \R{nb-all-logreg-full-logreg-reduced-ap-nb-lo} to
+\R{nb-all-logreg-full-logreg-reduced-ap-nb-hi}), the one clear improvement in the project. The reason not to use it is
+the timing of the answers: COPD diagnoses, poor health and weight loss are common consequences of lung cancer and its
+treatment, and the survey records them after the diagnosis. Part of the gain is probably the model recognising
+people who have already been ill (\cref{sec:reverse}). The reduced set is less exposed to this, not free of it:
+current versus former smoking was removed for the same reason, and even ``ever smoked'' can be reported differently
+after a diagnosis. The gain of the full set is reported, not hidden; it is the upper end of what this survey supports.
+
+\subsection{Comparison with the midterm}
+The midterm analysis used \R{nClean} rows and \R{cClean} cases and treated rows as independent. This report removes
+\R{nReint} 2020 re-interviews (\R{cReint} cases) so that each adult appears once, splits by participant, and evaluates on
+a test split that was used once. The midterm's exploratory associations (age, smoking, COPD) all reappear in the
+training cohort with similar size (\cref{tab:or}). The modelling results replace the midterm's: the earlier
+experiments E1--E3 used a \R{nEOne}-column set that included the post-diagnosis inputs and reached AP values between
+\R{reg-e1-ap-min} and \R{reg-e1-ap-max} across the \R{reg-e1-variants} E1 model variants (\cref{tab:master}). Those numbers are not comparable with the reduced model's and
+must not be read as a loss of performance.
+
+\subsection{Subgroup differences}
+Recall at the frozen threshold was lower for high-income cases (\R{reg-income-high-recall}, against
+\R{reg-income-high-vs-others-recall-others} for the other groups combined) in every repetition and in
+\R{reg-income-high-folds-below-others} of 25 folds (\cref{tab:income}). The model assigns high-income adults lower
+risks, matching their lower observed prevalence, so one threshold flags fewer of them; the gap narrows but persists
+among ever-smokers and among adults aged 65 or more, and at other thresholds. The repetitions re-use the same
+\R{reg-income-high-cases} cases, so their agreement shows the gap is not tied to one split; the uncertainty from the
+small number of cases is in the interval, which excludes zero with or without survey weights and PSU clustering
+(\cref{sec:subgroups}). Almost no never-smoking cases are flagged. Any use that triggered an action from the flag
+would inherit these differences. They are post hoc, descriptive findings on a lifetime-history outcome: they do not
+identify a cause, they are not a fairness assessment, and groups with fewer than 20 cases
+(\R{reg-race-groups-under-20-cases} race/ethnicity groups) cannot be assessed.

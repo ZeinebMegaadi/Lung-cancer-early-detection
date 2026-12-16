@@ -1,0 +1,22 @@
+{
+  "created": "2026-12-15T05:59:29+00:00",
+  "script": "scripts/subgroup_uncertainty.py",
+  "training_rows": 111565,
+  "training_cases": 459,
+  "test_rows_used": 0,
+  "fitted_models": 0,
+  "predictions": "results/final_v1/cv/oof_all.csv.gz, logreg_reduced_rep0 (repetition 0)",
+  "frozen_threshold": 0.009752910401242721,
+  "bootstrap": {
+    "resamples": 2000,
+    "seed": 42,
+    "unit": "PSU (pstrat_ppsu) within PSTRAT, all rows of a drawn PSU kept"
+  },
+  "psus": 713,
+  "strata": 52,
+  "bonferroni": "4 one-vs-rest income comparisons; z = 2.4977 (98.75% two-sided)",
+  "high_income_cases_same_flag_in_all_5_repetitions": 0.8934426229508197,
+  "recount_all_match": true,
+  "wall_s": 28.2,
+  "status": "post hoc uncertainty check of reported numbers; no model fitted; final_v1 unchanged"
+}

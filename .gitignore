@@ -43,3 +43,17 @@ results/final_v1/**/oof_*.csv.gz
 data/processed/
 *.egg-info/
 docs/report/main.pdf
+# Participant-level held-out predictions (written once by evaluate-test). Kept out of Git by default; their content hash
+# is committed in results/final_v1/verification/evidence_sha256.json (decision: docs/REPRODUCIBILITY.md section 4)
+results/final_v1/test/test_predictions.csv.gz
+# website state: uploaded contributions, snapshots, candidate models (scripts set LCP_STATE_DIR; default var/platform)
+var/
+.env
+# interrupted downloads (scripts/download_data.py) and tool caches
+*.part
+.ruff_cache/
+.pytest_cache/
+
+# Generated report builds and historical PDF editions (not required to build the current report)
+docs/report/archive/
+docs/report/build/

@@ -1,0 +1,171 @@
+\section{Feature and subgroup analysis}\label{sec:features}
+
+\subsection{How much each layer of information adds}
+\begin{table}[H]
+\centering\small
+\caption{Adding information in layers (CV, logistic regression, 25 folds, mean $\pm$ SD). Lift = AP / prevalence;
+no-skill AP = \R{prevTrain}.}\label{tab:layers}
+\begin{tabularx}{\linewidth}{L rrr}
+\toprule
+Inputs & AP & Lift & ROC-AUC \\
+\midrule
+Age only & \R{all-logreg-age-only-ap-mean} $\pm$ \R{all-logreg-age-only-ap-sd} & \R{all-logreg-age-only-lift}$\times$ & \R{all-logreg-age-only-roc-auc-mean} \\
++ ever-smoking & \R{all-logreg-age-smoking-ap-mean} $\pm$ \R{all-logreg-age-smoking-ap-sd} & \R{all-logreg-age-smoking-lift}$\times$ & \R{all-logreg-age-smoking-roc-auc-mean} \\
++ 9 socio-demographic and condition answers (\textbf{reduced}, approved) & \R{all-logreg-reduced-ap-mean} $\pm$ \R{all-logreg-reduced-ap-sd} & \R{all-logreg-reduced-lift}$\times$ & \R{all-logreg-reduced-roc-auc-mean} \\
++ COPD, self-rated health, BMI, current/former (\textbf{full}) & \R{all-logreg-full-ap-mean} $\pm$ \R{all-logreg-full-ap-sd} & \R{all-logreg-full-lift}$\times$ & \R{all-logreg-full-roc-auc-mean} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[H]
+\centering\footnotesize
+\caption{Paired CV comparisons (A $-$ B on identical folds) with Nadeau--Bengio corrected 95\% intervals.
+\src{results/experimental\_v3/final\_v1\_paired\_nadeau\_bengio.csv}}\label{tab:nb}
+\begin{tabular}{lrrr}
+\toprule
+Comparison (A $-$ B) & $\Delta$AP (95\% interval) & A better & $\Delta$ROC-AUC (95\% interval) \\
+\midrule
+\tablebody{generated/tab-nb-final.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+Age alone gives ROC-AUC \R{all-logreg-age-only-roc-auc-mean}; ever-smoking raises it to
+\R{all-logreg-age-smoking-roc-auc-mean}. The nine further answers of the reduced set add a small but distinguishable
+\R{nb-all-logreg-reduced-logreg-age-smoking-ap-diff-mean} AP. The four answers of the full set add
+\R{nb-all-logreg-full-logreg-reduced-ap-diff-mean} AP (95\% \R{nb-all-logreg-full-logreg-reduced-ap-nb-lo} to
+\R{nb-all-logreg-full-logreg-reduced-ap-nb-hi}), higher in every fold: they roughly double the AP.
+
+\subsection{Reverse causation}\label{sec:reverse}
+The four full-set answers are exactly those most likely to change \emph{after} a diagnosis:
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Current versus former smoking.} A diagnosis makes people quit. In the Phase A audit, among former-smoker
+  cases with a recorded quitting age (2020 and 2022 files), about a third quit at or after their diagnosis age; this
+  figure comes from the audit notes and was not re-derived for this report. Ever-smoking is far less affected.
+  \item \textbf{COPD} is often found by the imaging and spirometry of the cancer work-up, and NHIS does not date it.
+  \item \textbf{Self-rated health and BMI} respond directly to cancer and its treatment.
+\end{itemize}
+A higher AP with these answers is therefore a \emph{predictive association} in a survey of survivors, not evidence
+of better \emph{future} prediction. Some of it may be genuine prior risk (COPD is an established risk factor), but
+NHIS cannot separate the two. The full-set result is an upper bound for cross-sectional identification, not a
+better early-detection model. The gap persists among recently diagnosed cases
+(\R{nb-recent-logreg-full-logreg-reduced-ap-diff-mean} AP), consistent with answers shaped by a recent work-up.
+
+\subsection{Regional features}\label{sec:regional}
+Adding PM2.5, regional smoking and regional incidence to the reduced set changed AP by
+\R{rarepair-lr-reduced-regional-ap-diff-mean} (corrected 95\% \R{rarepair-lr-reduced-regional-ap-nb-lo} to
+\R{rarepair-lr-reduced-regional-ap-nb-hi}), higher in \R{rarepair-lr-reduced-regional-ap-folds} of 25 folds and in
+\R{rarepair-lr-reduced-regional-ap-reps} of 5 repetition means, with log-loss unchanged. The final audit asked what
+this gain represents (\cref{tab:spec}).
+
+\begin{table}[H]
+\centering\footnotesize
+\setlength{\tabcolsep}{4pt}
+\caption{Specification checks (training rows, final\_v1's 25 folds, $C$ = 0.1; added matrix columns in brackets).
+$\Delta$ = candidate $-$ final\_v1 specification, with Nadeau--Bengio 95\% intervals; O/E by age band is the mean
+over 5 repetitions. Exploratory; nothing adopted. \src{results/experimental\_v3/}}\label{tab:spec}
+\begin{adjustbox}{max width=\linewidth}\begin{tabular}{lrrrrrrr}
+\toprule
+Specification & AP & $\Delta$AP (95\% interval) & Better & $\Delta$log-loss & Slope & O/E 18--49 & O/E 65--74 \\
+\midrule
+\tablebody{generated/tab-v3-spec.tex}
+\bottomrule
+\end{tabular}\end{adjustbox}
+\end{table}
+
+Survey year, Census region, both, and even the full set of 20 region $\times$ year cells all gain less than the three
+regional variables, and none distinguishably. The 20-cell term can represent any pattern across region-years,
+including the regional variables, so the regional gain depends on one particular three-column summary and is not
+reproduced by a more flexible encoding of the same information. Together with the ecological nature of the variables
+(one is the regional rate of the outcome itself), this makes the gain too fragile to act on. The approved feature set
+is unchanged. A temporal check on new NHIS years could not resolve a difference of this size either
+(\cref{sec:future}).
+
+\subsection{Which inputs carry the signal}
+\begin{figure}[H]
+\centering\includegraphics[width=0.74\linewidth]{permutation_importance}
+\caption{Permutation importance of the approved specification: drop in AP when one input is shuffled in the
+validation folds (training rows, repetition-0 folds, 5 shuffles; mean $\pm$ SD).}\label{fig:perm}
+\end{figure}
+Shuffling age lowers AP by \R{perm-age} and shuffling smoking by \R{perm-smoking-status}. Repeated over all 25
+folds, age ranks first and smoking second in every fold, and they are the only inputs whose corrected interval for
+the AP drop excludes zero (\R{reg-perm-fields-interval-above-0} of \R{nIn-lr-reduced}). Every other input changes AP by at most
+\R{perm-race-ethnicity}, with standard deviations larger than the means. Importance measures predictive reliance: how much the model's
+ranking depends on an answer. It says nothing about whether that answer causes lung cancer. Correlated answers share
+credit, so shuffling one of them understates how much the model uses the information they have in common. The standardised
+coefficients are listed in \cref{app:coef}.
+
+\subsection{Subgroup performance}\label{sec:subgroups}
+\begin{table}[H]
+\centering\footnotesize
+\setlength{\tabcolsep}{3.6pt}
+\caption{Primary model at its frozen threshold by group (training OOF, repetition 0; Wilson 95\% intervals).
+Groups with fewer than 20 cases support no conclusion and their rates are not shown.}\label{tab:subgroups}
+\begin{tabular}{llrrrrrrl}
+\toprule
+Variable & Group & Adults & Cases & Recall (95\%) & Precision & Flagged \% & O/E & Reliability \\
+\midrule
+\tablebody{generated/tab-rare-subgroups.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering\scriptsize
+\setlength{\tabcolsep}{3pt}
+\caption{Primary model at the frozen threshold by income group (training OOF, repetition 0 unless stated; Wilson
+95\% intervals). Prevalence in \%. Rep.\ range: recall over the five repetitions. Fold IQR: interquartile range of
+recall over the 25 validation folds.}\label{tab:income}
+\begin{adjustbox}{max width=\linewidth}\begin{tabular}{lrrrrlrrrrll}
+\toprule
+Income & Adults & Cases & Prev. & TP/FN & Recall (95\%) & Precision & Specificity & Flagged \% & ROC-AUC & Rep.\ range & Fold IQR \\
+\midrule
+\tablebody{generated/tab-income.tex}
+\bottomrule
+\end{tabular}\end{adjustbox}
+\end{table}
+
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Income} (\cref{tab:income}). Recall is lower for high-income cases,
+  \R{reg-income-high-recall} (\R{reg-income-high-recall-lo}--\R{reg-income-high-recall-hi}), than for the other
+  groups combined (\R{reg-income-high-vs-others-recall-others}; difference \R{reg-income-high-vs-others-difference},
+  Newcombe 95\% \R{reg-income-high-vs-others-diff-lo} to \R{reg-income-high-vs-others-diff-hi}). The gap appears in
+  all five repetitions (difference \R{reg-uncert-income-diff-rep-min} to \R{reg-uncert-income-diff-rep-max}) and in
+  \R{reg-income-high-folds-below-others} of 25 folds, so it is not confined to one split. Repetitions and folds are not
+  independent replications: they re-use the same \R{reg-income-high-cases} high-income cases, and
+  \R{reg-uncert-high-same-flag-all-reps}\% of them receive the same flag in every repetition. Sampling uncertainty is
+  carried by the interval, not by the repetitions. The interval excludes zero under the assumptions we could check:
+  a PSU-cluster bootstrap within strata (\R{reg-uncert-income-diff-psu-boot-lo} to
+  \R{reg-uncert-income-diff-psu-boot-hi}), survey weights (\R{reg-uncert-income-diff-weighted-estimate},
+  \R{reg-uncert-income-diff-weighted-psu-boot-lo} to \R{reg-uncert-income-diff-weighted-psu-boot-hi}), and a Bonferroni
+  correction for having picked the most extreme of four income groups (\R{reg-uncert-income-diff-bonferroni-newcombe-lo}
+  to \R{reg-uncert-income-diff-bonferroni-newcombe-hi}). All these intervals hold the fitted models fixed, rest on
+  \R{reg-income-high-cases} cases and are post hoc (\src{results/subgroup\_uncertainty\_v1/}). It is not a calibration
+  problem in this group (O/E \R{reg-income-high-oe}, near 1 by construction). The model assigns high-income adults
+  lower predicted risks, consistent with their lower prevalence (\cref{tab:income}) and the smaller share of their
+  cases who ever smoked; the
+  median predicted risk of a high-income case is \R{reg-income-high-median-p-cases} against
+  \R{reg-income-middle-median-p-cases} for a middle-income case. One threshold therefore flags fewer high-income
+  adults, with similar precision. Stratifying by smoking or age does not remove the gap: among ever-smokers recall is
+  \R{reg-income-high-recall-ever} against \R{reg-income-below-poverty-recall-ever}--\R{reg-income-low-recall-ever}, and
+  among adults aged 65 or more \R{reg-income-high-recall-age65} against
+  \R{reg-income-middle-recall-age65}--\R{reg-income-low-recall-age65}. A lower threshold raises every group's recall
+  but keeps the ordering. These are descriptive, unweighted comparisons; they do not show whether the gap reflects
+  the model, diagnosis, survival or reporting, and they are not a fairness assessment.
+  \item \textbf{Never-smokers.} At the frozen threshold only \R{reg-never-smokers-tp} of the
+  \R{reg-never-smokers-cases} never-smoking cases are flagged (Wilson 95\% \R{reg-uncert-never-independent-lo} to
+  \R{reg-uncert-never-independent-hi}). The model identifies people with a lung-cancer history almost entirely through
+  age and smoking, so for a never-smoker a score below the threshold carries almost no information. This is a
+  limitation of this model and threshold. It does not mean that never-smokers do not develop lung cancer, and a low
+  score never rules out disease.
+  \item \textbf{Race/ethnicity.} Only White (\R{sub-race-ethnicity-White-cases} cases) and Black
+  (\R{sub-race-ethnicity-Black-cases}) adults have 20 or more cases. Hispanic, Asian, AIAN and multiracial groups
+  have at most \R{sub-race-ethnicity-Hispanic-cases} cases each: a recall estimated from
+  \R{sub-race-ethnicity-Asian-cases} cases has a 95\% interval about 0.5 wide, so no reliable conclusion about these groups can be drawn. Categories were not merged to obtain larger counts; all subgroup results here are exploratory and unweighted.
+  \item \textbf{Age.} Recall rises with age because age dominates the score; under 50 the model flags almost nobody
+  and is miscalibrated (\cref{sec:calibration}).
+  \item \textbf{O/E near 1 by sex, race/ethnicity and income} is largely by construction: these are inputs, and an
+  unweighted logistic regression approximately reproduces the mean of every input level in its training data. It is not evidence
+  of fairness.
+\end{itemize}
+Race/ethnicity and income are social categories. Differences in a lifetime-history outcome mix incidence, survival,
+access to diagnosis and reporting. This report makes no claim that the model is fair or unbiased.

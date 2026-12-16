@@ -10,6 +10,7 @@ corrected modelling cohort, data/processed/cohort.csv.gz:
   - expected counts asserted (config.EXPECTED).
 load_cohort() returns training rows unless the caller explicitly asks for the held-out test rows.
 """
+
 import hashlib
 import json
 import zipfile
@@ -22,8 +23,22 @@ from . import config as C
 
 BINARY = ["ever_ecigarette", "asthma", "hypertension", "heart_disease", "diabetes", "copd"]
 TEXT = ["sex", "race_ethnicity", "education", "income_group", "smoking_status", "general_health", "bmi_category"]
-META = ["person_id", "participant", "year", "split", "lung_cancer", "pooled_weight", "pstrat", "ppsu", "psu",
-        "n_cancers", "age_at_diagnosis", "years_since_dx", "dx_group", "dx_topcoded"]
+META = [
+    "person_id",
+    "participant",
+    "year",
+    "split",
+    "lung_cancer",
+    "pooled_weight",
+    "pstrat",
+    "ppsu",
+    "psu",
+    "n_cancers",
+    "age_at_diagnosis",
+    "years_since_dx",
+    "dx_group",
+    "dx_topcoded",
+]
 
 
 def target_from_codes(canev, lungcan):
@@ -54,8 +69,9 @@ def diagnosis_group(y, age, age_dx):
     exact = case & valid & (age < 85) & (diff >= 0)
     lower_bound_gt2 = case & valid & (age == 85) & (diff > 2)
     years = np.where(exact, diff, np.nan)
-    group = np.where(~case, "non-case", np.where(exact & (diff <= 2), "le2",
-                                                 np.where(exact | lower_bound_gt2, "gt2", "unknown")))
+    group = np.where(
+        ~case, "non-case", np.where(exact & (diff <= 2), "le2", np.where(exact | lower_bound_gt2, "gt2", "unknown"))
+    )
     return years, group
 
 
@@ -82,14 +98,19 @@ def raw_design():
         part = _read_zip_csv(C.RAW / "adultpart20csv.zip")
         long = _read_zip_csv(C.RAW / "adultlong20csv.zip")
     except FileNotFoundError as e:
-        raise SystemExit(f"{e.filename} missing: download adultpart20csv.zip and adultlong20csv.zip from "
-                         "https://ftp.cdc.gov/pub/Health_Statistics/NCHS/Datasets/NHIS/2020/ into data/raw/nhis/")
+        raise SystemExit(
+            f"{e.filename} missing: run `python scripts/download_data.py nhis` (downloads adultpart20csv.zip and "
+            "adultlong20csv.zip from https://ftp.cdc.gov/pub/Health_Statistics/NCHS/Datasets/NHIS/2020/)"
+        ) from e
     d["person_id"] = d["year"].astype(str) + "_" + d["HHX"]
     is20 = d["year"] == 2020
     d["reinterview_2020"] = is20 & d["HHX"].isin(long["HHX_2020"])
     assert d["reinterview_2020"].sum() == len(long) == 10415
-    d["participant"] = d["person_id"].map(dict(zip("2020_" + long["HHX_2020"], "2019_" + long["HHX_2019"]))) \
-                                     .fillna(d["person_id"])
+    d["participant"] = (
+        d["person_id"]
+        .map(dict(zip("2020_" + long["HHX_2020"], "2019_" + long["HHX_2019"], strict=True)))
+        .fillna(d["person_id"])
+    )
     w = d["WTFA_A"].where(~is20, d["HHX"].map(part.set_index("HHX_2020")["WTSA_P"]))
     d["pooled_weight"] = w.fillna(0.0) / len(C.YEARS)
     d["pstrat"], d["ppsu"] = d["PSTRAT"], d["PPSU"]
@@ -114,8 +135,11 @@ def build_cohort(write=True):
     # one row per participant
     d = d[~d["reinterview_2020"]].reset_index(drop=True)
     y = d["lung_cancer"].to_numpy(int)
-    for part, mask in {"all": np.ones(len(d), bool), "train": (d["split"] == "train").to_numpy(),
-                       "test": (d["split"] == "test").to_numpy()}.items():
+    for part, mask in {
+        "all": np.ones(len(d), bool),
+        "train": (d["split"] == "train").to_numpy(),
+        "test": (d["split"] == "test").to_numpy(),
+    }.items():
         got = (int(mask.sum()), int(y[mask].sum()))
         assert got == C.EXPECTED[part], f"{part}: {got} != expected {C.EXPECTED[part]}"
     assert (d["year"] == 2020).sum() == C.EXPECTED["rows_2020"]
@@ -149,11 +173,19 @@ def build_cohort(write=True):
 
 def cohort_summary(d):
     """Counts reported in the documentation (descriptive; the test rows only counted)."""
-    s = {"rows": len(d), "cases": int(d["lung_cancer"].sum()), "by_split": {}, "dx_group_all_cases": {},
-         "sha256": file_sha256(C.COHORT_FILE) if C.COHORT_FILE.exists() else None}
+    s = {
+        "rows": len(d),
+        "cases": int(d["lung_cancer"].sum()),
+        "by_split": {},
+        "dx_group_all_cases": {},
+        "sha256": file_sha256(C.COHORT_FILE) if C.COHORT_FILE.exists() else None,
+    }
     for sp, g in d.groupby("split"):
-        s["by_split"][sp] = {"rows": len(g), "cases": int(g["lung_cancer"].sum()),
-                             "dx_group": g["dx_group"].value_counts().to_dict()}
+        s["by_split"][sp] = {
+            "rows": len(g),
+            "cases": int(g["lung_cancer"].sum()),
+            "dx_group": g["dx_group"].value_counts().to_dict(),
+        }
     cases = d[d["lung_cancer"] == 1]
     s["dx_group_all_cases"] = cases["dx_group"].value_counts().to_dict()
     s["dx_topcoded_cases"] = int(cases["dx_topcoded"].sum())
@@ -183,12 +215,18 @@ def load_cohort(split="train", allow_test=False, cohort="all"):
     only with allow_test=True (used by final.evaluate_test, once). cohort='recent' keeps non-cases and cases
     diagnosed <= 2 years before interview (older and unknown-timing cases are EXCLUDED, never relabelled)."""
     if split != "train" and not allow_test:
-        raise PermissionError("the held-out test rows are reserved for the single final evaluation "
-                              "(final.evaluate_test); pass allow_test=True only there")
+        raise PermissionError(
+            "the held-out test rows are reserved for the single final evaluation "
+            "(final.evaluate_test); pass allow_test=True only there"
+        )
     if not C.COHORT_FILE.exists():
         raise FileNotFoundError(f"{C.COHORT_FILE} not found: run `python -m lung_cancer_pipeline build-cohort`")
-    d = pd.read_csv(C.COHORT_FILE, dtype={c: str for c in C.CATEGORIES}, keep_default_na=False,
-                    na_values={"age": [""], "years_since_dx": [""], "age_at_diagnosis": [""], "n_cancers": [""]})
+    d = pd.read_csv(
+        C.COHORT_FILE,
+        dtype={c: str for c in C.CATEGORIES},
+        keep_default_na=False,
+        na_values={"age": [""], "years_since_dx": [""], "age_at_diagnosis": [""], "n_cancers": [""]},
+    )
     if split != "all":
         d = d[d["split"] == split]
     if cohort == "recent":

@@ -5,6 +5,7 @@
 
 The input schema is the one stored in the artifact's manifest at training time; nothing is re-encoded here.
 """
+
 import math
 import os
 from dataclasses import dataclass
@@ -40,8 +41,13 @@ def validate(rec, schema):
     errors += [f"unexpected field '{f}'" for f in rec if f not in fields]
     lo, hi = schema["age_range"]
     age = rec.get("age")
-    if "age" in rec and age is not None and (isinstance(age, bool) or not isinstance(age, (int, float))
-                                              or not math.isfinite(age) or not lo <= age <= hi):
+    if (
+        "age" in rec
+        and age is not None
+        and (
+            isinstance(age, bool) or not isinstance(age, (int, float)) or not math.isfinite(age) or not lo <= age <= hi
+        )
+    ):
         errors.append(f"age must be a number from {lo} to {hi} ({hi} = {hi} or older) or null if unknown; got {age!r}")
     for f, allowed in schema["categories"].items():
         if f in rec and rec[f] not in allowed:
@@ -60,10 +66,23 @@ def predict(model, records):
     m = model.manifest
     op, t = m["operating_point"], m["thresholds"][m["operating_point"]]
     prev = m["training_data"]["prevalence"]
-    return [{"model_version": m["model_version"], "probability": float(pi),
-             "operating_point": op, "threshold": t, "above_threshold": bool(pi >= t),
-             "training_prevalence": prev, "ratio_to_training_prevalence": float(pi / prev),
-             "interpretation": ("Above the research threshold (chosen to flag about 60% of reported lung-cancer "
-                                "histories in training data)" if pi >= t else
-                                "Below the research threshold") + "; this is not a diagnosis or a future-risk estimate.",
-             "disclaimer": C.DISCLAIMER} for pi in p]
+    return [
+        {
+            "model_version": m["model_version"],
+            "probability": float(pi),
+            "operating_point": op,
+            "threshold": t,
+            "above_threshold": bool(pi >= t),
+            "training_prevalence": prev,
+            "ratio_to_training_prevalence": float(pi / prev),
+            "interpretation": (
+                "Above the research threshold (chosen to flag about 60% of reported lung-cancer "
+                "histories in training data)"
+                if pi >= t
+                else "Below the research threshold"
+            )
+            + "; this is not a diagnosis or a future-risk estimate.",
+            "disclaimer": C.DISCLAIMER,
+        }
+        for pi in p
+    ]

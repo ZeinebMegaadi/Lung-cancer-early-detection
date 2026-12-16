@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lung-cancer history research model (NHIS 2019-2023)</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="data:,">
+</head>
+<body>
+<header>
+  <div class="bar">
+    <div class="brand">Lung-cancer history research model<small>NHIS 2019–2023 · CS434 Data Science · research prototype</small></div>
+    <nav id="nav" aria-label="Sections">
+      <a href="#overview">Overview</a>
+      <a href="#performance">Performance</a>
+      <a href="#predict">Predict</a>
+      <a href="#document">Document</a>
+      <a href="#batch">Batch</a>
+      <a href="#contribute">Contribute data</a>
+      <a href="#admin">Admin</a>
+      <a href="#docs">Documentation</a>
+    </nav>
+    <span class="model-pill" id="model-pill" title="Model serving predictions">loading model…</span>
+  </div>
+  <div class="notice"><div class="bar">Research prototype. Scores describe a <strong>self-reported lifetime history</strong> of lung cancer in a survey; they are not a diagnosis, a screening result or a prediction of future cancer. Use synthetic data only.</div></div>
+</header>
+<main>
+  <section id="overview"><h1>Overview</h1><div id="overview-body"><span class="spinner"></span> loading…</div></section>
+
+  <section id="performance" hidden><h1>Model performance</h1>
+    <p class="lead">Every number below is read from the saved evaluation files of the run. Tags give the source:
+      <span class="tag cv">CV</span> cross-validation on training rows, <span class="tag test">internal test</span> the held-out test set (evaluated once),
+      <span class="tag train">training OOF</span> out-of-fold training predictions. No external or temporal validation exists.</p>
+    <div id="performance-body"><span class="spinner"></span> loading…</div></section>
+
+  <section id="predict" hidden><h1>Score one set of answers</h1>
+    <p class="lead">Enter survey answers (synthetic or your own, nothing is stored). All fields are required; use “Unknown” where the survey allows it. An empty age is filled with the training median inside the model.</p>
+    <form id="predict-form" class="card"></form>
+    <div id="predict-out"></div></section>
+
+  <section id="document" hidden><h1>Read answers from a document</h1>
+    <p class="lead">Upload a PDF, DOCX or TXT with lines like <code>Age: 67</code>. The server reads it in memory, suggests values and discards the file.
+      Nothing is scored until you review every field and confirm. A clinical document is not an NHIS interview, so answers may be defined differently.</p>
+    <div class="card"><div class="row"><input type="file" id="doc-file" accept=".pdf,.docx,.txt" aria-label="Document file"><button id="doc-go">Extract</button></div>
+      <p class="muted">Max 5 MB. Scanned images (no text layer) are not supported. Example: <code>examples/demo/person_document.pdf</code>.</p></div>
+    <div id="doc-out"></div></section>
+
+  <section id="batch" hidden><h1>Validate and score a dataset</h1>
+    <p class="lead">CSV or XLSX with one column per input field (names exactly as in the schema below). Rows that fail validation are listed and excluded, never dropped silently.
+      Identifier-like and outcome columns are ignored and never returned. The file is not stored.</p>
+    <div class="card"><div class="row"><input type="file" id="batch-file" accept=".csv,.xlsx" aria-label="Dataset file">
+      <button id="batch-validate" class="secondary">Validate only</button><button id="batch-go">Validate and score</button></div>
+      <p class="muted" id="batch-schema"></p></div>
+    <div id="batch-out"></div></section>
+
+  <section id="contribute" hidden><h1>Contribute labelled data for future research</h1>
+    <p class="lead">Submitting does <strong>not</strong> change any model. A validated, labelled dataset is stored as <em>pending</em>; an administrator may approve it into an immutable snapshot,
+      train a separate candidate model on it, and only then decide whether to approve and deploy that candidate. Do not upload real patient records.</p>
+    <form id="contrib-form" class="card">
+      <div class="fields">
+        <label>Labelled dataset (CSV/XLSX with a <code>lung_cancer</code> 0/1 column)<input type="file" name="file" accept=".csv,.xlsx" required></label>
+        <label>Source<span class="help">Who produced the data and how (e.g. “synthetic, scripts/make_demo_files.py”).</span><input name="source" minlength="3" maxlength="200" required></label>
+        <label>Note (optional)<input name="note" maxlength="500"></label>
+      </div>
+      <p><label class="row"><input type="checkbox" name="deidentified" value="true" required> The data are synthetic or properly de-identified, and I am allowed to share them.</label></p>
+      <button>Validate and submit</button>
+    </form>
+    <div id="contrib-out"></div></section>
+
+  <section id="admin" hidden><h1>Administration: data review, candidate training, model lifecycle</h1>
+    <p class="lead">Lifecycle: <strong>candidate → evaluated → approved → deployed</strong>. Each step is a separate, explicit action. The final_v1 model files are never modified, and you can always roll back to it.</p>
+    <div class="card row"><label for="admin-token">Administrator token</label><input type="password" id="admin-token" style="max-width:320px" autocomplete="off">
+      <button id="admin-load">Load</button><span class="muted">Kept in this browser tab only.</span></div>
+    <div id="admin-out"></div></section>
+
+  <section id="docs" hidden><h1>Documentation</h1>
+    <div class="card row" id="docs-buttons"></div>
+    <div id="docs-out" class="card md"></div></section>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

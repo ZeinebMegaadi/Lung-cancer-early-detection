@@ -1,0 +1,15 @@
+{
+  "created": "2026-12-15T04:21:33+00:00",
+  "script": "scripts/experimental_v4.py",
+  "training_rows": 111565,
+  "training_cases": 459,
+  "test_rows_used": 0,
+  "C": 0.1,
+  "frozen_threshold": 0.009752910401242721,
+  "folds": "final_v1 outer folds: 5 x 5 (seeds 42-46); fold assignment checked against oof_all.csv.gz",
+  "harness_checks": {
+    "linear_vs_final_v1_oof": 4.779171669522242e-09
+  },
+  "wall_s": 93.8,
+  "status": "exploratory, post hoc; training rows only; no model saved; final_v1 unchanged; nothing adopted"
+}

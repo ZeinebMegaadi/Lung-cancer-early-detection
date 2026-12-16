@@ -1,0 +1,111 @@
+\section{Data sources and study population}\label{sec:data}
+
+\subsection{Data sources}
+\begin{table}[H]
+\centering\small
+\caption{Data sources and their role. Only NHIS answers enter the approved model.}\label{tab:sources}
+\begin{tabularx}{\linewidth}{P{3.9cm} L P{4.3cm}}
+\toprule
+Source & Content & Use \\
+\midrule
+NHIS 2019--2023 \citep{nhis2019} & Annual cross-sectional household interview of US civilian non-institutionalised adults; one sample adult per household & Outcome and every model input \\
+EPA AirData \citep{epaairdata} & Annual mean PM2.5 by monitor, aggregated to Census region $\times$ year & Midterm EDA; regional ablation only \\
+CDC BRFSS \citep{brfss} & Adult current-smoking prevalence by state, aggregated to region $\times$ year & Midterm EDA; regional ablation only \\
+US Cancer Statistics \citep{uscs} & Lung-cancer incidence rates by state, aggregated to region $\times$ year & Midterm EDA; regional ablation only \\
+\bottomrule
+\end{tabularx}
+\end{table}
+The three regional sources provide only 20 distinct values (4 Census regions $\times$ 5 years). They describe a
+person's surroundings, not the person, and are excluded from the approved model (\cref{sec:regional}).
+
+\subsection{Outcome definition}\label{sec:outcome}
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Case (1):} \texttt{CANEV\_A} = 1 (ever told by a doctor they had cancer) and \texttt{LUNGCAN\_A} = 1
+        (the cancer was lung cancer).
+  \item \textbf{Non-case (0):} \texttt{CANEV\_A} = 2 (never told), or \texttt{CANEV\_A} = 1 and \texttt{LUNGCAN\_A} = 2
+        (another cancer only).
+  \item \textbf{Excluded:} refused, not ascertained or ``don't know'' (codes 7/8/9) to either question.
+\end{itemize}
+The outcome is a \emph{self-reported lifetime history}. It is not incident disease, not a clinical diagnosis made at
+the interview, and not a measure of future risk.
+
+\subsection{Cohort construction}
+The 2020 NHIS file re-interviewed 10{,}415 adults who had already taken part in 2019 (the \texttt{adultlong20}
+sub-sample). Keeping both rows would count the same person twice, possibly once in training and once in test.
+Following NCHS guidance for pooled analyses, their 2020 rows were removed and the 2019 rows kept; \R{nReint} of the
+re-interviews had a known outcome and were present in the cleaned file. The train/test labels are the midterm's
+stratified 80/20 split (seed 42), kept unchanged so that the held-out rows were never chosen after seeing results.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=7mm and 10mm, font=\small,
+  box/.style={draw=ink, rounded corners=2pt, fill=soft, align=center, minimum width=5.3cm, inner sep=4pt},
+  ex/.style={draw=rulegray, rounded corners=2pt, align=left, font=\footnotesize, text width=4.1cm, inner sep=3pt},
+  ar/.style={-{Stealth[length=2.2mm]}, thick, ink}]
+\node[box] (raw) {NHIS adult files 2019--2023, outcome known\\ \R{nClean} interviews, \R{cClean} cases};
+\node[box, below=17mm of raw] (pop) {\textbf{Eligible cohort}: \R{nAll} adults, \R{cAll} cases\\ one row per participant};
+\coordinate (mid) at ($(raw.south)!0.5!(pop.north)$);
+\node[ex, anchor=west] (drop) at ($(mid) + (3.3, 0)$) {Removed: \R{nReint} rows (\R{cReint} cases):
+2020 re-interviews of 2019 participants, whose 2019 rows are kept.};
+\node[box, below left=9mm and -2.4cm of pop] (tr) {\textbf{Training}: \R{nTrain} adults\\ \R{cTrain} cases (\R{prevTrainPct}\%)\\[-1pt]
+\footnotesize all cross-validation, selection, thresholds, final fit};
+\node[box, below right=9mm and -2.4cm of pop] (te) {\textbf{Held-out test}: \R{nTest} adults\\ \R{cTest} cases (\R{prevTestPct}\%)\\[-1pt]
+\footnotesize evaluated once, after freezing};
+\node[box, below=9mm of tr] (rec) {Recent-diagnosis sensitivity cohort\\ \R{nonCasesTrain} non-cases + \R{dxLeTwoTrain} cases
+diagnosed $\leq$ 2 y};
+\node[ex, below=9mm of te, text width=4.8cm] (recex) {Left out of the sensitivity cohort only (never relabelled as
+non-cases): \R{dxGtTwoTrain} training cases diagnosed $>$ 2 years earlier and \R{dxUnkTrain} with undetermined timing.};
+\draw[ar] (raw) -- (pop);
+\draw[ar, rulegray] (mid) -- (drop.west);
+\draw[ar] (pop) -- (tr);
+\draw[ar] (pop) -- (te);
+\draw[ar] (tr) -- (rec);
+\draw[ar, rulegray] (rec) -- (recex);
+\end{tikzpicture}
+\caption{Cohort flow. Counts are read from \texttt{data/processed/cohort\_summary.json} and the cleaned midterm file;
+the cohort builder asserts the eligible, training and test counts on every run.}\label{fig:flow}
+\end{figure}
+
+\begin{table}[H]
+\centering\small
+\caption{Study populations. Percentages use the population in the same row as denominator. The midterm population
+is shown only to explain earlier counts; it is not used by any final analysis.}\label{tab:cohort}
+\begin{tabular}{lrrrl}
+\toprule
+Population & Adults & Cases & Prevalence & Use \\
+\midrule
+\textbf{Eligible cohort} & \R{nAll} & \R{cAll} & \R{prevAllPct}\% & final analyses \\
+\quad Training (\R{trainSharePct}\%) & \R{nTrain} & \R{cTrain} & \R{prevTrainPct}\% & development \\
+\quad Held-out test & \R{nTest} & \R{cTest} & \R{prevTestPct}\% & one evaluation \\
+\addlinespace
+Midterm population (superseded) & \R{nClean} & \R{cClean} & -- & midterm EDA only \\
+\bottomrule
+\end{tabular}
+\end{table}
+Training plus test equals the eligible cohort (\R{nTrain} + \R{nTest} = \R{nAll}; \R{cTrain} + \R{cTest} =
+\R{cAll}). No participant appears twice, and no participant is in both splits; both properties are asserted by the
+cohort builder and checked by the test suite. Only 2019$\leftrightarrow$2020 participants can be linked; a person
+sampled independently in two other years cannot be detected, which is expected to be rare.
+
+\subsection{Diagnosis timing}\label{sec:timing}
+\texttt{LUNGAGETC\_A} gives the age at lung-cancer diagnosis; the time since diagnosis is interview age minus
+diagnosis age. Both ages are top-coded at 85, so the classification is:
+\begin{itemize}[leftmargin=*]
+  \item \textbf{recent ($\leq$ 2 years):} both ages below 85 and a difference of 0--2 years: \R{dxLeTwo} cases
+        (\R{dxLeTwoTrain} training, \R{dxLeTwoTest} test);
+  \item \textbf{older ($>$ 2 years):} an exact difference above 2, or interview age 85+ with a lower bound above 2:
+        \R{dxGtTwo} cases;
+  \item \textbf{undetermined:} \R{dxUnk} cases, of which \R{dxUnkNA} have a diagnosis age not ascertained and
+        \R{dxUnkTop} are top-coded with a lower bound of 2 years or less.
+\end{itemize}
+\R{dxLeTwo} + \R{dxGtTwo} + \R{dxUnk} = \R{cAll}. The recent-diagnosis sensitivity analysis (\cref{sec:recent}) keeps
+all non-cases and the recent cases only. Older and undetermined cases are \emph{left out}, never treated as
+non-cases. (An earlier edition split the undetermined cases as 7 and 23; \cref{app:corrections}.)
+
+\subsection{Survey design and weights}
+NHIS over-samples some groups and provides a weight for each adult, with strata (\texttt{PSTRAT}) and primary
+sampling units (\texttt{PPSU}). Pooled weights divide each annual weight by five; in 2020 the partial-sample weight
+\texttt{WTSA\_P} is used \citep{nhis2019}. Models are trained \emph{unweighted}, so their probabilities are on the
+scale of the NHIS sample (\R{prevTrainPct}\%), not of the US population (\R{test-lr-reduced-all-prevw-pct}\% survey-weighted in the test rows). Survey-weighted metrics are
+reported as a sensitivity analysis only; cross-validation does not respect strata and PSUs, so it is not a
+design-based analysis \citep{lumley2010}. The only design-aware uncertainty is a PSU-cluster bootstrap on the test set.

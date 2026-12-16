@@ -1,61 +1,267 @@
+\section{Corrections made during the final audit}\label{app:corrections}
+The final audit (December 2026) re-derived every number in the report from the saved outputs. No model, threshold or
+test result changed. The statements below were corrected; the full list, with sources, is in
+\texttt{docs/FINAL\_REPORT\_AUDIT.md}, and earlier editions are kept in \texttt{docs/report/archive/}.
+\begin{enumerate}[leftmargin=*]
+  \item \textbf{Undetermined diagnosis timing.} The first edition split the \R{dxUnk} undetermined cases as 7 with an
+  age not ascertained and 23 top-coded, from a cohort summary written by an older rule. The current rule gives
+  \R{dxUnkNA} and \R{dxUnkTop}; \texttt{data/processed/cohort\_summary.json} was regenerated (descriptive counts only;
+  the cohort hash is unchanged).
+  \item \textbf{Age-band miscalibration.} The first edition attributed it to the linear age term; the second said
+  splines did not change it. Splines and age-band indicators move the band ratios towards 1 without improving
+  log-loss, an age $\times$ smoking interaction changed nothing, and the pattern holds for every band boundary
+  tested, so the miscalibration is reported as present and its cause as not established (\cref{sec:calibration}).
+  \item \textbf{Earlier experiments.} A summary stated that all E1--E3 variants reached AP 0.045--0.051 and ROC-AUC
+  0.89--0.90. Across the \R{reg-e1-variants} E1 model variants (baselines excluded) the ranges are \R{reg-e1-ap-min}--\R{reg-e1-ap-max}
+  and \R{reg-e1-roc-min}--\R{reg-e1-roc-max} (\cref{tab:e1}).
+  \item \textbf{Probability inflation.} ``Weighting and resampling inflated probabilities about 70-fold'' applied only to
+  balanced weighting and 1:1 resampling. Milder strategies inflated them about 5- to 18-fold
+  (\cref{sec:rareevent}).
+  \item \textbf{Regional features.} An earlier statement that the regional variables ``added nothing'' referred to the
+  37-column development set, and its numbers are not in a saved output. On the reduced set they added about
+  \R{rarepair-lr-reduced-regional-ap-diff-mean} AP, with an interval that includes zero (\cref{sec:regional}). An
+  implementation audit had described this gain as ``narrowly passing the selection policy''; that policy was set
+  after the results and has no confirmatory value, and the features were not adopted.
+  \item \textbf{Naming.} The rare-event study's ``balanced random forest'' is a random forest with balanced class
+  weights, not the undersampling BalancedRandomForest of E1; it is now labelled accordingly.
+  \item \textbf{Counts.} The report now distinguishes the 10{,}415 re-interviewed adults from the \R{nReint} rows
+  removed (the rest had an unknown outcome and were already excluded), and separates the feature counts of the midterm
+  (\R{nMidtermKept} kept of \R{nMidtermCand}), the E1--E3 set (\R{nEOne}) and the final sets (\R{nIn-lr-reduced} and
+  \R{nIn-lr-full} survey fields; \R{nMat-lr-reduced} and \R{nMat-lr-full} model columns).
+  \item \textbf{Income recall gap.} The previous edition called the gap ``stable'' and ``not a small-sample
+  artefact'' because it recurred in every repetition and in most folds. The repetitions score the same
+  \R{reg-income-high-cases} high-income cases, so their agreement shows only that the gap is not tied to one split.
+  The sample-size uncertainty is in the interval. \Cref{sec:subgroups} now gives that interval with PSU clustering,
+  survey weights and a multiplicity correction.
+\end{enumerate}
+
 \section{Feature definitions}\label{app:features}
 \begin{table}[H]
 \centering\footnotesize
-\caption{Model inputs and their NHIS source variables (codes 7/8/9 = refused / not ascertained / don't know $\rightarrow$
-`Unknown').}\label{tab:featdef}
-\begin{tabularx}{\linewidth}{p{2.7cm} p{2.5cm} L}
+\caption{Model inputs and their NHIS source variables (codes 7/8/9 = refused / not ascertained / don't know
+$\rightarrow$ Unknown).}\label{tab:featdef}
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{3.1cm} >{\raggedright\arraybackslash}p{3.1cm} L}
 \toprule
 Input & NHIS variable & Values \\
 \midrule
 age & AGEP\_A & 18--85 (85 = 85 or older); unknown $\rightarrow$ training median \\
 sex & SEX\_A & Female, Male, Unknown \\
 race\_ethnicity & HISPALLP\_A & White, Hispanic, Black, Asian, AIAN, AIAN and other, Other or multiple \\
-education & EDUC\_A / EDUCP\_A & Less than high school, High school / GED, Some college, Bachelor, Graduate, Unknown \\
+education & EDUCP\_A & Less than high school, High school / GED, Some college, Bachelor, Graduate, Unknown \\
 income\_group & RATCAT\_A & family income / poverty threshold: Below poverty ($<$1), Low (1--2), Middle (2--4), High ($\geq$4) \\
-smoking\_status & SMKCIGST\_A & Current, Former, Never, Unknown; reduced set uses ever-smoking = Ever / Never / Unknown \\
+smoking\_status & SMKCIGST\_A & Current, Former, Never, Unknown; the reduced set uses Ever / Never / Unknown \\
 ever\_ecigarette & ECIGEV\_A & Yes, No, Unknown \\
 asthma, hypertension, heart\_disease, diabetes & ASEV\_A, HYPEV\_A, CHDEV\_A, DIBEV\_A & ever told: Yes, No, Unknown \\
 copd (full set) & COPDEV\_A & ever told COPD, emphysema or chronic bronchitis: Yes, No, Unknown \\
 general\_health (full) & PHSTAT\_A & Excellent, Very good, Good, Fair, Poor, Unknown \\
 bmi\_category (full) & BMICAT\_A & Underweight, Healthy, Overweight, Obese, Unknown \\
-target & CANEV\_A, LUNGCAN\_A & see \cref{sec:data} \\
-diagnosis timing & LUNGAGETC\_A & age at lung-cancer diagnosis (sensitivity cohort only; never a feature) \\
+target & CANEV\_A, LUNGCAN\_A & see \cref{sec:outcome} \\
+diagnosis timing & LUNGAGETC\_A & age at lung-cancer diagnosis (sensitivity analysis only; never a feature) \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-\section{Model configurations and hyperparameters}
-\begin{itemize}
-  \item Logistic regression: \texttt{LogisticRegression(C, solver="lbfgs", max\_iter=5000)}, L2 penalty, no class weights;
-        $C \in \{0.001, 0.01, 0.1, 1, 10, 100\}$ chosen by mean log-loss (ties $\rightarrow$ smaller $C$); final
-        $C$ = \R{final-lr-reduced-C} (reduced), \R{final-lr-full-C} (full).
-  \item XGBoost: \texttt{XGBClassifier} with \texttt{tree\_method="hist"}, \texttt{n\_estimators=300},
-        \texttt{learning\_rate=0.05}, \texttt{max\_depth=4}, \texttt{n\_jobs=1}; unweighted; library defaults otherwise.
-  \item Preprocessing: \texttt{SimpleImputer(strategy="median")} for age; \texttt{OneHotEncoder} with the schema's
-        categories and \texttt{handle\_unknown="ignore"}; \texttt{StandardScaler} (LR only).
-  \item Seed 42 for every random step (folds of repetition $r$ use seed $42 + r$).
+\section{Model configuration}\label{app:config}
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Logistic regression:} \texttt{LogisticRegression(C, solver="lbfgs", max\_iter=5000)}, L2 penalty, no
+  class weights; $C \in \{0.001, 0.01, 0.1, 1, 10, 100\}$ chosen by mean inner log-loss (ties to the smaller $C$);
+  final $C$ = \R{final-lr-reduced-C} (reduced) and \R{final-lr-full-C} (full).
+  \item \textbf{XGBoost:} \texttt{XGBClassifier(tree\_method="hist", n\_estimators=300, learning\_rate=0.05,
+  max\_depth=4)}, unweighted, library defaults otherwise.
+  \item \textbf{Preprocessing:} median imputation for age; one-hot encoding with the schema's categories and
+  \texttt{handle\_unknown="ignore"}; standardisation (logistic regression only). All steps sit inside one pipeline
+  fitted on training folds only.
+  \item \textbf{Cross-validation:} outer \texttt{StratifiedGroupKFold(5, shuffle=True, random\_state=42+r)},
+  $r = 0,\dots,4$, groups = participant; inner \texttt{StratifiedGroupKFold(3)} on the outer-training rows. The code
+  asserts that every row is validated once per repetition, that no participant crosses a fold, and that the inner
+  folds partition the outer-training rows.
+  \item \textbf{Threshold rules} on training-side predictions, flag if $p \geq t$: recall\_0.60,
+  $t^* = \max\{t : \mathrm{recall}(t) \geq 0.60\}$; max\_f1, the highest $t$ maximising $F_1$; matched\_workload, the
+  $\lceil wn \rceil$-th largest score with $w$ the comparator's flag rate on the same rows; fixed\_0.5.
 \end{itemize}
 
-\section{Cross-validation details}
-Outer: \texttt{StratifiedGroupKFold(5, shuffle=True, random\_state=42+r)}, $r = 0..4$, groups = participant. Inner:
-\texttt{StratifiedGroupKFold(3, shuffle=True, random\_state=42)} on the outer-training rows. Final selection: the
-repetition-0 outer folds on all training rows. Assertions: every row is validated exactly once per repetition, no
-participant crosses a fold, and the inner folds partition the outer-training rows.
+\begin{table}[H]
+\centering\small
+\caption{Frozen final models (fitted once on all \R{nTrain} training rows). SHA-256 prefixes identify the artifact
+files in \texttt{models/final\_v1/}.}\label{tab:final}
+\begin{tabular}{lllll}
+\toprule
+Model & Role & Feature set & $C$ & Artifact SHA-256 \\
+\midrule
+\tablebody{generated/tab-final-models.tex}
+\bottomrule
+\end{tabular}
+\end{table}
 
-\section{Threshold-selection rules}
-On training-side predictions $(y, p)$, with ``flag if $p \geq t$'':
-\begin{itemize}
-  \item recall\_0.60: $t^* = \max\{t : \mathrm{recall}(t) \geq 0.60\}$;
-  \item max\_f1: $t^* = \max \arg\max_t F_1(t)$ (ties to the higher threshold);
-  \item matched\_workload: $t^* = $ the $\lceil w n \rceil$-th largest score, $w$ = proxy flag rate on the same rows;
-  \item fixed\_0.5: $t = 0.5$.
-\end{itemize}
-Tested in \texttt{tests/test\_metrics\_cv.py} (including exact ties and the leakage check).
+\section{Experiment history}\label{app:history}
+\Cref{tab:master} lists every modelling experiment, read from the results registry
+(\texttt{results/registry/}, built by \texttt{scripts/build\_results\_registry.py} from the saved outputs, each with
+its file hash). Rows after E3 use the same training rows and folds as final\_v1 and can be compared with it. E1--E3
+used the same rows and their five folds equal final\_v1's first repetition, but a different feature set, so their
+AP is comparable with final\_v1's full-set CV (\R{all-logreg-full-ap-mean}), not with the approved reduced model.
+
+\begin{table}[H]
+\centering\scriptsize
+\caption{Master experiment table (training rows unless stated). AP: fold-mean AP, a range over variants, or the
+difference from the final\_v1 specification. Validation: E1 and E3 five grouped folds (seed 42); E2 nested within
+them; all later rows nested or plain grouped CV with 5 folds $\times$ 5 repetitions, except the single held-out
+test. Exploratory rows were never candidates for release without independent validation. The registry also holds
+the validation design, model, variants, reason and source file of each row.}\label{tab:master}
+\setlength{\tabcolsep}{3pt}\begin{tabular}{P{1.75cm}P{2.6cm}P{2.85cm}P{1.9cm}P{2.3cm}P{2.3cm}}
+\toprule
+Experiment & Objective & Features & AP & Calibration & Decision \\
+\midrule
+\tablebody{generated/tab-master.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection*{E1--E3 (historical)}
+\keybox{\textbf{Historical results.} E1--E3 used the \R{nEOne}-column development set, which included COPD,
+self-rated health, BMI, current/former smoking and the regional variables. Their outputs in
+\texttt{results/modelling/} are unchanged. They motivated the final design and are \textbf{not} its results.}
+
+All three used training rows only and the same five participant-grouped folds (seed 42; about 92 cases per fold).
+\textbf{E1} screened 15 model variants with library defaults, plus a prior-only baseline and the comparator rule; \textbf{E2} tuned the shortlist with nested CV
+(\R{eTwoFits} fits); \textbf{E3} applied thresholds chosen on inner predictions to the outer folds. The main lessons:
+no family was clearly better (differences were within one fold SD), class weighting did not improve ranking, tuning
+did not beat the defaults, and pooling predictions from fold models on different score scales gives misleading AP.
+
+\begin{table}[H]
+\centering\footnotesize
+\caption{E1 (historical): fold-mean AP $\pm$ SD and pooled AP with a row bootstrap that ignores clustering. The
+proxy's AP comes from a binary score and is not comparable.}\label{tab:e1}
+\begin{adjustbox}{max width=\linewidth}\begin{tabular}{lrrrrr}
+\toprule
+Variant & AP fold mean & SD & Pooled AP & Pooled 95\% bootstrap & ROC-AUC \\
+\midrule
+\tablebody{generated/tab-e1.tex}
+\bottomrule
+\end{tabular}\end{adjustbox}
+\end{table}
+
+\begin{table}[H]
+\centering\footnotesize
+\caption{E2 (historical): tuned models on the outer folds. The pooled AP is shown only to document why it must not
+be used: fold-specific class weights put the folds' scores on different scales.}\label{tab:e2}
+\begin{adjustbox}{max width=\linewidth}\begin{tabular}{lrrrrrr}
+\toprule
+Model & Outer AP mean & SD & Range & ROC-AUC & Pooled AP (invalid) & E1 default AP \\
+\midrule
+\tablebody{generated/tab-e2.tex}
+\bottomrule
+\end{tabular}\end{adjustbox}
+\end{table}
+
+\begin{table}[H]
+\centering\footnotesize
+\caption{E3 (historical): outer-fold results with fold-specific thresholds (range shown); rates are fold means,
+TP/FP/FN summed over the five folds. In one logistic-regression fold a non-converged configuration was replaced by
+the best converged one (AP \R{e3corr-12-ap} against \R{e3corr-18-ap}).}\label{tab:e3}
+\begin{adjustbox}{max width=\linewidth}\begin{tabular}{llrrrrrr}
+\toprule
+Model & Rule & Threshold range & Flagged \% & Precision & Recall & Specificity & TP/FP/FN \\
+\midrule
+\tablebody{generated/tab-e3.tex}
+\bottomrule
+\end{tabular}\end{adjustbox}
+\end{table}
+
+\begin{figure}[H]
+\centering\includegraphics[width=0.66\linewidth]{e1_ap_by_fold}
+\caption{E1 (historical): AP of every variant in each fold (dots) and the mean (bar). The fold-to-fold spread is as
+large as the gaps between the best families.}\label{fig:e1}
+\end{figure}
+
+\section{Additional cross-validation results}\label{app:results}
+\begin{table}[H]
+\centering\footnotesize
+\caption{Age-band calibration of the primary model with different band boundaries (training OOF; expected count and
+O/E with exact Poisson 95\% interval are means over the five repetitions; last column: O/E range over
+repetitions).}\label{tab:ageband-schemes}
+\begin{tabular}{llrrrll}
+\toprule
+Scheme & Ages & Adults & Cases & Expected & O/E (95\%) & Range \\
+\midrule
+\tablebody{generated/tab-ageband-schemes.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering\scriptsize
+\caption{Outer-fold performance at thresholds chosen on inner training-side predictions (mean over 25 folds; recall
+$\pm$ SD). Thresholds differ by fold; the range is shown. (w) = survey-weighted.}\label{tab:cv-ops}
+\setlength{\tabcolsep}{3.5pt}
+\begin{adjustbox}{max width=\linewidth}\begin{tabular}{llrrrrrrrr}
+\toprule
+Model & Rule & Threshold range & Flagged \% & Precision & Recall & Specificity & F1 & Prec.\ (w) & Rec.\ (w) \\
+\midrule
+\tablebody{generated/tab-cv-operating.tex}
+\bottomrule
+\end{tabular}\end{adjustbox}
+\end{table}
+
+\begin{table}[H]
+\centering\footnotesize
+\caption{Final models: thresholds from 5-fold out-of-fold (OOF) training predictions and their behaviour on the
+refitted model (in-sample, training rows).}\label{tab:transfer}
+\begin{adjustbox}{max width=\linewidth}\begin{tabular}{llrrrrr}
+\toprule
+Model & Rule & Threshold & Flagged \% OOF & Flagged \% refit & Recall OOF & Recall refit (in-sample) \\
+\midrule
+\tablebody{generated/tab-transfer.tex}
+\bottomrule
+\end{tabular}\end{adjustbox}
+\end{table}
+
+\begin{figure}[hbp]
+\centering\includegraphics[width=0.92\linewidth]{cv_pr_roc}
+\caption{Cross-validation (training rows): pooled out-of-fold precision--recall and ROC curves, repetition 0.}\label{fig:cv-extra}
+\end{figure}
+
+\begin{figure}[hbp]
+\centering\includegraphics[width=0.92\linewidth]{cv_discrimination_by_fold}
+\caption{Cross-validation (training rows): AP and ROC-AUC in each of the 25 outer folds.}
+\end{figure}
+
+\begin{figure}[hbp]
+\centering\includegraphics[width=0.92\linewidth]{cv_reduced_vs_full}
+\caption{Cross-validation (training rows): reduced versus full feature set, paired by fold.}
+\end{figure}
+
+\begin{figure}[hbp]
+\centering\includegraphics[width=0.92\linewidth]{cv_recent_vs_all}
+\caption{Cross-validation (training rows): all cases versus recently diagnosed cases.}
+\end{figure}
+
+\begin{figure}[hbp]
+\centering\includegraphics[width=0.92\linewidth]{cv_calibration}
+\caption{Cross-validation (training rows): calibration of the three frozen model specifications by score decile (repetition-0 out-of-fold predictions).}\label{fig:cv-cal}
+\end{figure}
+
+\begin{figure}[hbp]
+\centering\includegraphics[width=0.92\linewidth]{cv_confusion}
+\caption{Cross-validation (training rows): confusion counts of the primary model at its inner-chosen recall-0.60 and max-F1 thresholds, and of the comparator rule (repetition 0, summed over 5 folds).}
+\end{figure}
+
+\section{Additional figures}\label{app:figures}
+\begin{figure}[H]
+\centering\includegraphics[width=\linewidth]{fig13_regional_factors}
+\caption{Midterm figure (cleaned file of \R{nClean} rows, before the re-interview correction): survey-weighted NHIS
+lung-cancer history rate per region-year (20 values) against PM2.5, adult smoking prevalence and registry incidence.
+Ecological associations only.}\label{fig:regional}
+\end{figure}
+
+\begin{figure}[H]
+\centering\includegraphics[width=0.75\linewidth]{desc_missingness}
+\caption{Share of unknown or missing answers per input (training rows).}\label{fig:missing}
+\end{figure}
 
 \section{Primary model coefficients}\label{app:coef}
 \begin{longtable}{lrr}
-\caption{Primary model: coefficients per standard deviation of each model-matrix column (all one-hot columns kept;
-with L2 they are read relative to the average adult, not to a reference category). Associations, not causal
+\caption{Primary model: coefficients per standard deviation of each model-matrix column. All one-hot columns are kept,
+so with L2 they are read relative to the average adult, not to a reference category. Associations, not causal
 effects.}\label{tab:coef}\\
 \toprule
 Column & Coefficient & Odds ratio per SD \\
@@ -69,31 +275,78 @@ Column & Coefficient & Odds ratio per SD \\
 \bottomrule
 \end{longtable}
 
-\section{Additional figures}
-\begin{figure}[H]
-\centering\includegraphics[width=0.75\linewidth]{e1_pr_curves}
-\caption{E1 (historical): pooled out-of-fold precision--recall curves on the 37-feature set.}\label{fig:e1pr}
-\end{figure}
+\section{Model card}\label{app:card}
+Following \citet{mitchell2019}; the same card is kept as \texttt{docs/model\_card.md}.
+\begin{table}[H]
+\centering\footnotesize
+\caption{Model card of the primary model.}\label{tab:card}
+\begin{tabularx}{\linewidth}{>{\bfseries}p{3cm} L}
+\toprule
+Model & \texttt{\R{final-lr-reduced-version}}: L2 logistic regression ($C$ = \R{final-lr-reduced-C}), unweighted, in one scikit-learn pipeline \\
+Output & Probability, on the unweighted NHIS sample scale, that an adult with these answers reports a lifetime lung-cancer diagnosis; a flag at the frozen threshold \R{thrPrimary} \\
+Inputs & age, sex, race/ethnicity, education, income group, ever-smoking, ever e-cigarette, asthma, hypertension, heart disease, diabetes \\
+Training data & NHIS 2019--2023 training split: \R{nTrain} adults, \R{cTrain} cases (cohort SHA-256 \texttt{\R{cohortSha}}\ldots) \\
+Intended use & Research and teaching: describing how survey answers relate to a reported lung-cancer history; demonstrating a leakage-safe, reproducible pipeline \\
+Out of scope & Diagnosis, screening, triage, early detection, prediction of future cancer, individual risk communication, any clinical or insurance decision, populations outside US adults 2019--2023 \\
+CV performance & AP \R{all-logreg-reduced-ap-mean} $\pm$ \R{all-logreg-reduced-ap-sd}; ROC-AUC \R{all-logreg-reduced-roc-auc-mean}; calibration slope \R{all-logreg-reduced-cal-slope-mean} \\
+Test performance & AP \R{test-lr-reduced-all-ap} (\R{test-lr-reduced-all-ap-row-lo}--\R{test-lr-reduced-all-ap-row-hi}); ROC-AUC \R{test-lr-reduced-all-roc-auc}; O/E \R{test-lr-reduced-all-oe-ratio}; slope \R{test-lr-reduced-all-cal-slope}; at the threshold recall \R{testop-lr-reduced-all-recall-060-recall}, precision \R{testop-lr-reduced-all-recall-060-precision}, \R{testop-lr-reduced-all-recall-060-flagged-pct}\% flagged \\
+Known weaknesses & Miscalibrated by age band (O/E \R{ageband-18-49-oe} under 50); lower recall for high-income cases; almost no never-smoking cases flagged; internal validation only (\cref{sec:limitations}) \\
+\bottomrule
+\end{tabularx}
+\end{table}
 
-\section{Reproducibility commands}
+\section{Reporting checklist (TRIPOD+AI, summary)}\label{app:tripod}
+A condensed mapping to the main TRIPOD+AI items \citep{collins2024}; it is a guide for the reader, not a formal
+checklist submission.
+\begin{table}[H]
+\centering\footnotesize
+\caption{Where the main TRIPOD+AI items are reported.}\label{tab:tripod}
+\begin{tabularx}{\linewidth}{P{4.2cm} L}
+\toprule
+Item & Where \\
+\midrule
+Data source, dates, setting & \cref{sec:data}: NHIS 2019--2023, public-use files \\
+Participants and exclusions & \cref{sec:data}, cohort flow (re-interviews, unknown outcome) \\
+Outcome & \cref{sec:outcome}: self-reported lifetime history; timing in \cref{sec:timing} \\
+Predictors & \cref{sec:featuresets}, \cref{app:features} \\
+Sample size & \R{nAll} adults, \R{cAll} cases; about 92 cases per CV fold, \R{cTest} in the test split \\
+Missing data & \cref{sec:prep}: explicit Unknown category; median imputation of age inside the pipeline \\
+Analysis and model building & \cref{sec:method}, \cref{app:config} \\
+Performance measures & \cref{sec:metrics}: AP, ROC-AUC, calibration, operating points with intervals \\
+Internal validation & Repeated nested grouped CV and a single held-out test evaluation (\cref{sec:results}) \\
+Fairness & \cref{sec:subgroups} \\
+Model presentation & \cref{app:coef}, \cref{app:card}; deployment in \cref{sec:platform} \\
+Limitations, intended use & \cref{sec:limitations}, \cref{app:card} \\
+Code and data availability & Public NHIS files; full code and saved outputs in the repository (\cref{app:repro}) \\
+Ethics, patient involvement & Public de-identified survey data; no patients were involved and no ethics review is reported \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Reproducibility}\label{app:repro}
 {\footnotesize\begin{verbatim}
 python -m venv .venv          # then activate it (.venv\Scripts\activate on Windows)
 pip install -r requirements.txt && pip install -e .
+python scripts/download_data.py                  # NHIS files, checked against SHA256SUMS
 python run_all.py                                # midterm pipeline -> data/clean
 python -m lung_cancer_pipeline build-cohort      # corrected cohort, counts asserted
-python -m lung_cancer_pipeline cv --workers 16   # repeated nested CV (~6 min)
+python -m lung_cancer_pipeline cv --workers 16   # repeated nested CV
 python -m lung_cancer_pipeline train             # final models -> models/final_v1
-python -m lung_cancer_pipeline evaluate-test     # ONCE; refuses to run again
-python -m lung_cancer_pipeline figures
-python -m lung_cancer_pipeline predict examples/request.json
-python -m pytest                                 # test suite
-docker compose up -d --build
-python scripts/docker_smoke.py                   # container vs local pipeline
+python -m lung_cancer_pipeline evaluate-test     # ran once; refuses to run again
+python scripts/rare_event_study.py               # training rows only
+python scripts/experimental_v2.py                # training rows only
+python scripts/experimental_v3.py                # training rows only
+python scripts/experimental_v4.py                # training rows only
+python scripts/subgroup_uncertainty.py           # training rows only, no fitting
+python scripts/build_results_registry.py         # results registry from saved outputs
+python scripts/verify_report_numbers.py          # report numbers vs saved outputs
+python -m pytest
 python docs/report/build.py                      # this report
 \end{verbatim}}
+\textbf{Software.} Python \R{ver-python}; numpy \R{ver-numpy}; pandas \R{ver-pandas}; scikit-learn
+\R{ver-scikit-learn}; skops \R{ver-skops}; statsmodels \R{ver-statsmodels}; xgboost \R{ver-xgboost};
+\texttt{lung\_cancer\_pipeline} \R{ver-lung-cancer-pipeline}; platform \R{ver-platform}.
 
-\section{Software versions}
-Python \R{ver-python}; numpy \R{ver-numpy}; pandas \R{ver-pandas}; scikit-learn \R{ver-scikit-learn}; skops
-\R{ver-skops}; statsmodels \R{ver-statsmodels}; xgboost \R{ver-xgboost}; package \texttt{lung\_cancer\_pipeline}
-\R{ver-lung-cancer-pipeline}. Platform: \R{ver-platform}. The Docker image pins the same versions of its runtime
-dependencies (\texttt{requirements-api.txt}).
+\textbf{Tests.} The test suite recorded with the frozen model (\R{testsDate}) had \R{testsPassed} of \R{testsTotal}
+tests passing. Rerun on \R{testsNowDate} for this edition: \R{testsNowPassed} passed, \R{testsNowFailed} failed,
+\R{testsNowSkipped} skipped (a live-container test that needs a running API).

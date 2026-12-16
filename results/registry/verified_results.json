@@ -1,0 +1,2857 @@
+{
+ "schema": 1,
+ "built_utc": "2026-12-15T06:13:31+00:00",
+ "built_by": "scripts/build_results_registry.py",
+ "note": "Derived from saved outputs; nothing is re-computed or typed in. Historical outputs are never modified.",
+ "sources": {
+  "data/processed/cohort_summary.json": "1ef654b8dbf6da4ceed7f3224835fe9580e24f6c80e33cfb4e941255819eaf5f",
+  "models/final_v1/lr_reduced.json": "fa52edb1366b73b8054fc2717d1c0a8d9843242952d60547ace7f78adf1ac851",
+  "results/experimental_v2/age_spline_age_bands.csv": "14a4329c964e731d74a083b15f9460b371de693943002319702e9dad35eea4a2",
+  "results/experimental_v2/age_spline_summary.csv": "3311ddb653ab09d8a1e64b4c0948961deb1e45d3c0ecb089f28ccad8a8c10de9",
+  "results/experimental_v3/spec_age_bands.csv": "0a9a883d770a0c8eb6fcf97fc87782449b56df1f75a7ff55528d2afbf88c12bc",
+  "results/experimental_v3/spec_summary.csv": "02055b139fc7af848858e8cb9c9adea860755abf35621f1f1601470925e876ac",
+  "results/experimental_v4/age_band_boundary_sensitivity.csv": "4a1708662ea654aaef6dc8902556148c7f183dcf1942918061789f11a9ad1962",
+  "results/experimental_v4/age_band_other_models.csv": "754fbde94552bae6af813b8eab18990251383c089f5348c978ed096dde88a4c8",
+  "results/experimental_v4/ageband_candidates_bands.csv": "89c6f09da7205237927b43b759920d761a57f1bfdee052c7b47093e15c28315c",
+  "results/experimental_v4/ageband_candidates_summary.csv": "6add67ed2bbfe357dc64f952dbcc4c6d4e47cbff151a6dc93857a7e66262b155",
+  "results/experimental_v4/income_case_profile.csv": "e2d72120f4f74634a397f203dbfaf3b277c0f41fcec8065291ce82c30ce254f3",
+  "results/experimental_v4/income_fold_recall.csv": "6350a1ea980e7db081866ea9d59877dfe2256425c3a32c3dd6b853844a9cf978",
+  "results/experimental_v4/income_recall_by_stratum.csv": "35e42794e5732a36d7ebb9a9e67b3a4073968984dda1d0b60bf29b2ce4d2ead2",
+  "results/experimental_v4/income_recall_difference.csv": "6f5959924e17619fcf43c4f9d225e9ab39960cd85c6a4c1e601449f9eeae378c",
+  "results/experimental_v4/permutation_importance_stability.csv": "cabda01f552ed8de5542b38bfef9c8ad451e403b790ae941178fccea5947d59a",
+  "results/experimental_v4/run.json": "a8072ba65fb76adbc984736788eed2f36ef53ce8ea20f301bdbaa6520af603d6",
+  "results/experimental_v4/subgroup_decisions.csv": "4572fc35d7e37cfc4a768f86957044b1de69c71d6717e5a08134ab39e519cd1c",
+  "results/final_v1/cv/operating_summary.csv": "74e3a3f6f80835ac496922b0dfe0fa422851f380bb51f06f02aa09f129f9a1be",
+  "results/final_v1/cv/summary.csv": "ceeeeea54fe77775ca871f4e962f05db78f7dd7866e2e90207b4d02b634a5cc1",
+  "results/final_v1/test/test_metrics.csv": "79314787c962dcb313c5fd3e3ec26ac524100cb5216d58a54a6ef095fb973cda",
+  "results/final_v1/test/test_operating_points.csv": "47a5f7e533fc684230099080a39d18cb5ac99e85dba508a1e17fc81750c459d3",
+  "results/final_v1/test/test_run.json": "a3028595f969b174924549b2fb831744d59d1afa225e794aebc67ba948f22dba",
+  "results/modelling/e2_model_summary.csv": "da336909f86e27081c6d307ad016aae86a4275ab38d23f519e250458856ab534",
+  "results/modelling/e3_summary.csv": "46640ded5b17d2f9abe08810ad3f90f602b1a11aa8f9cfada84e14afb76d6fc4",
+  "results/modelling/experiment_config.json": "87a1d99f91dca8433069bcf40e5f63d6efdb593c8dbbea5f7c949cbb9c0689e9",
+  "results/modelling/model_comparison.csv": "0dda92270d33271df45ec865e59c130ccacc861b7b95e912a75bd79b04ae588a",
+  "results/rare_event_v1/paired_nadeau_bengio.csv": "c593325e5587b27dbd029d336b00c1211ac897fdd2eda179fb57da38d72d0a46",
+  "results/rare_event_v1/permutation_importance_final_v1.csv": "88794a162eb515ff712c264acba9a69353697e2f0c1542b5d657c6baa07d3931",
+  "results/rare_event_v1/strategy_summary.csv": "b86732ba90c1b1ed08f962f1be17de3346f1e3ad7d7db93d1896b0ce0a93cb3c",
+  "results/rare_event_v1/threshold_sweep_final_v1.csv": "e989449ca1a75ccc2b6f213f6e16bd78f9f7c74619d2f8a3ca8036db7ac11018",
+  "results/subgroup_uncertainty_v1/income_gap_by_repetition.csv": "641d3d1bf7d39fd1400ec21cc189e3df30207856cdada506a651612e4065dd00",
+  "results/subgroup_uncertainty_v1/run.json": "af2358f6eb9fccebe7b16849ef40018781174aff3d8992be481e985f6c6f3c4d",
+  "results/subgroup_uncertainty_v1/subgroup_intervals.csv": "37ce91022f58f40033269ef18cf69630dd068d881235b56073e57adb4487b81a"
+ },
+ "values": {
+  "cohort.rows": {
+   "value": 139527,
+   "source": "data/processed/cohort_summary.json",
+   "selector": "rows",
+   "description": "adults in the corrected modelling cohort (NHIS 2019-2023)"
+  },
+  "cohort.cases": {
+   "value": 570,
+   "source": "data/processed/cohort_summary.json",
+   "selector": "cases",
+   "description": "adults reporting a lung-cancer history (CANEV_A and LUNGCAN_A)"
+  },
+  "cohort.prevalence": {
+   "value": 0.004085230815541078,
+   "source": "data/processed/cohort_summary.json",
+   "selector": "cases / rows",
+   "description": "outcome prevalence"
+  },
+  "cohort.train.rows": {
+   "value": 111565,
+   "source": "data/processed/cohort_summary.json",
+   "selector": "by_split.train.rows",
+   "description": "train rows"
+  },
+  "cohort.train.cases": {
+   "value": 459,
+   "source": "data/processed/cohort_summary.json",
+   "selector": "by_split.train.cases",
+   "description": "train cases"
+  },
+  "cohort.test.rows": {
+   "value": 27962,
+   "source": "data/processed/cohort_summary.json",
+   "selector": "by_split.test.rows",
+   "description": "test rows"
+  },
+  "cohort.test.cases": {
+   "value": 111,
+   "source": "data/processed/cohort_summary.json",
+   "selector": "by_split.test.cases",
+   "description": "test cases"
+  },
+  "cohort.sha256": {
+   "value": "a6e41a736b8877b2ad70d14e9869e259dd774e535185242a9c2fe30249906bdf",
+   "source": "data/processed/cohort_summary.json",
+   "selector": "sha256",
+   "description": "SHA-256 of data/processed/cohort.csv.gz"
+  },
+  "final_v1.model_version": {
+   "value": "lr_reduced@final_v1+8aa1ec783746",
+   "source": "models/final_v1/lr_reduced.json",
+   "selector": "model_version",
+   "description": "approved model version"
+  },
+  "final_v1.artifact_sha256": {
+   "value": "8aa1ec783746bd99ad32f09a608a6bea6ac0e6e2ee880456737c5950f61a2cfe",
+   "source": "models/final_v1/lr_reduced.json",
+   "selector": "artifact_sha256",
+   "description": "SHA-256 of the frozen artifact"
+  },
+  "final_v1.threshold": {
+   "value": 0.009752910401242721,
+   "source": "models/final_v1/lr_reduced.json",
+   "selector": "thresholds.recall_0.60",
+   "description": "frozen primary threshold (highest with training out-of-fold recall >= 0.60)"
+  },
+  "final_v1.training_rows": {
+   "value": 111565,
+   "source": "models/final_v1/lr_reduced.json",
+   "selector": "training_data.rows",
+   "description": "rows used for the final fit"
+  },
+  "final_v1.input_fields": {
+   "value": 11,
+   "source": "models/final_v1/lr_reduced.json",
+   "selector": "len(input_schema.fields)",
+   "description": "input fields"
+  },
+  "final_v1.matrix_columns": {
+   "value": 39,
+   "source": "models/final_v1/lr_reduced.json",
+   "selector": "len(feature_set.matrix_columns)",
+   "description": "model-matrix columns of the approved model"
+  },
+  "cv.analyses": {
+   "value": 6,
+   "source": "results/final_v1/cv/summary.csv",
+   "selector": "rows with cohort=all",
+   "description": "final_v1 CV analyses"
+  },
+  "cv.logreg_reduced.ap_mean": {
+   "value": 0.02440790539491321,
+   "source": "results/final_v1/cv/summary.csv",
+   "selector": "cohort=all, analysis=logreg_reduced, column=ap_mean",
+   "description": "final_v1 CV (25 folds), logreg_reduced, ap_mean"
+  },
+  "cv.logreg_reduced.ap_sd": {
+   "value": 0.005114528222452763,
+   "source": "results/final_v1/cv/summary.csv",
+   "selector": "cohort=all, analysis=logreg_reduced, column=ap_sd",
+   "description": "final_v1 CV (25 folds), logreg_reduced, ap_sd"
+  },
+  "cv.logreg_reduced.roc_auc_mean": {
+   "value": 0.8551206357854394,
+   "source": "results/final_v1/cv/summary.csv",
+   "selector": "cohort=all, analysis=logreg_reduced, column=roc_auc_mean",
+   "description": "final_v1 CV (25 folds), logreg_reduced, roc_auc_mean"
+  },
+  "cv.logreg_reduced.oe_ratio_mean": {
+   "value": 0.9978243251052871,
+   "source": "results/final_v1/cv/summary.csv",
+   "selector": "cohort=all, analysis=logreg_reduced, column=oe_ratio_mean",
+   "description": "final_v1 CV (25 folds), logreg_reduced, oe_ratio_mean"
+  },
+  "cv.logreg_reduced.cal_slope_mean": {
+   "value": 0.9861634342728038,
+   "source": "results/final_v1/cv/summary.csv",
+   "selector": "cohort=all, analysis=logreg_reduced, column=cal_slope_mean",
+   "description": "final_v1 CV (25 folds), logreg_reduced, cal_slope_mean"
+  },
+  "cv.logreg_reduced.cal_intercept_mean": {
+   "value": -0.0023450061758722523,
+   "source": "results/final_v1/cv/summary.csv",
+   "selector": "cohort=all, analysis=logreg_reduced, column=cal_intercept_mean",
+   "description": "final_v1 CV (25 folds), logreg_reduced, cal_intercept_mean"
+  },
+  "cv.logreg_reduced.brier_mean": {
+   "value": 0.0040569260593230835,
+   "source": "results/final_v1/cv/summary.csv",
+   "selector": "cohort=all, analysis=logreg_reduced, column=brier_mean",
+   "description": "final_v1 CV (25 folds), logreg_reduced, brier_mean"
+  },
+  "cv.logreg_full.ap_mean": {
+   "value": 0.048400007977925236,
+   "source": "results/final_v1/cv/summary.csv",
+   "selector": "cohort=all, analysis=logreg_full, column=ap_mean",
+   "description": "final_v1 CV (25 folds), logreg_full, ap_mean"
+  },
+  "cv.logreg_full.ap_sd": {
+   "value": 0.007134900385338449,
+   "source": "results/final_v1/cv/summary.csv",
+   "selector": "cohort=all, analysis=logreg_full, column=ap_sd",
+   "description": "final_v1 CV (25 folds), logreg_full, ap_sd"
+  },
+  "cv.logreg_full.roc_auc_mean": {
+   "value": 0.8949622594373408,
+   "source": "results/final_v1/cv/summary.csv",
+   "selector": "cohort=all, analysis=logreg_full, column=roc_auc_mean",
+   "description": "final_v1 CV (25 folds), logreg_full, roc_auc_mean"
+  },
+  "cv.logreg_full.oe_ratio_mean": {
+   "value": 0.9962759133985857,
+   "source": "results/final_v1/cv/summary.csv",
+   "selector": "cohort=all, analysis=logreg_full, column=oe_ratio_mean",
+   "description": "final_v1 CV (25 folds), logreg_full, oe_ratio_mean"
+  },
+  "cv.logreg_full.cal_slope_mean": {
+   "value": 1.0087862872401459,
+   "source": "results/final_v1/cv/summary.csv",
+   "selector": "cohort=all, analysis=logreg_full, column=cal_slope_mean",
+   "description": "final_v1 CV (25 folds), logreg_full, cal_slope_mean"
+  },
+  "cv.logreg_full.cal_intercept_mean": {
+   "value": -0.004046837275783367,
+   "source": "results/final_v1/cv/summary.csv",
+   "selector": "cohort=all, analysis=logreg_full, column=cal_intercept_mean",
+   "description": "final_v1 CV (25 folds), logreg_full, cal_intercept_mean"
+  },
+  "cv.logreg_full.brier_mean": {
+   "value": 0.004010988575443179,
+   "source": "results/final_v1/cv/summary.csv",
+   "selector": "cohort=all, analysis=logreg_full, column=brier_mean",
+   "description": "final_v1 CV (25 folds), logreg_full, brier_mean"
+  },
+  "cv.xgb_reduced.ap_mean": {
+   "value": 0.022331923786458784,
+   "source": "results/final_v1/cv/summary.csv",
+   "selector": "cohort=all, analysis=xgb_reduced, column=ap_mean",
+   "description": "final_v1 CV (25 folds), xgb_reduced, ap_mean"
+  },
+  "cv.xgb_reduced.ap_sd": {
+   "value": 0.004671321096998008,
+   "source": "results/final_v1/cv/summary.csv",
+   "selector": "cohort=all, analysis=xgb_reduced, column=ap_sd",
+   "description": "final_v1 CV (25 folds), xgb_reduced, ap_sd"
+  },
+  "cv.xgb_reduced.roc_auc_mean": {
+   "value": 0.8513190209982578,
+   "source": "results/final_v1/cv/summary.csv",
+   "selector": "cohort=all, analysis=xgb_reduced, column=roc_auc_mean",
+   "description": "final_v1 CV (25 folds), xgb_reduced, roc_auc_mean"
+  },
+  "cv.xgb_reduced.oe_ratio_mean": {
+   "value": 1.001353541786253,
+   "source": "results/final_v1/cv/summary.csv",
+   "selector": "cohort=all, analysis=xgb_reduced, column=oe_ratio_mean",
+   "description": "final_v1 CV (25 folds), xgb_reduced, oe_ratio_mean"
+  },
+  "cv.xgb_reduced.cal_slope_mean": {
+   "value": 0.8094692885543062,
+   "source": "results/final_v1/cv/summary.csv",
+   "selector": "cohort=all, analysis=xgb_reduced, column=cal_slope_mean",
+   "description": "final_v1 CV (25 folds), xgb_reduced, cal_slope_mean"
+  },
+  "cv.xgb_reduced.cal_intercept_mean": {
+   "value": 0.001260642641297864,
+   "source": "results/final_v1/cv/summary.csv",
+   "selector": "cohort=all, analysis=xgb_reduced, column=cal_intercept_mean",
+   "description": "final_v1 CV (25 folds), xgb_reduced, cal_intercept_mean"
+  },
+  "cv.xgb_reduced.brier_mean": {
+   "value": 0.004066821641944686,
+   "source": "results/final_v1/cv/summary.csv",
+   "selector": "cohort=all, analysis=xgb_reduced, column=brier_mean",
+   "description": "final_v1 CV (25 folds), xgb_reduced, brier_mean"
+  },
+  "cv.xgb_full.ap_mean": {
+   "value": 0.051598343090178994,
+   "source": "results/final_v1/cv/summary.csv",
+   "selector": "cohort=all, analysis=xgb_full, column=ap_mean",
+   "description": "final_v1 CV (25 folds), xgb_full, ap_mean"
+  },
+  "cv.xgb_full.ap_sd": {
+   "value": 0.01472577572678496,
+   "source": "results/final_v1/cv/summary.csv",
+   "selector": "cohort=all, analysis=xgb_full, column=ap_sd",
+   "description": "final_v1 CV (25 folds), xgb_full, ap_sd"
+  },
+  "cv.xgb_full.roc_auc_mean": {
+   "value": 0.894681811540772,
+   "source": "results/final_v1/cv/summary.csv",
+   "selector": "cohort=all, analysis=xgb_full, column=roc_auc_mean",
+   "description": "final_v1 CV (25 folds), xgb_full, roc_auc_mean"
+  },
+  "cv.xgb_full.oe_ratio_mean": {
+   "value": 1.0061788552549502,
+   "source": "results/final_v1/cv/summary.csv",
+   "selector": "cohort=all, analysis=xgb_full, column=oe_ratio_mean",
+   "description": "final_v1 CV (25 folds), xgb_full, oe_ratio_mean"
+  },
+  "cv.xgb_full.cal_slope_mean": {
+   "value": 0.8630479939391152,
+   "source": "results/final_v1/cv/summary.csv",
+   "selector": "cohort=all, analysis=xgb_full, column=cal_slope_mean",
+   "description": "final_v1 CV (25 folds), xgb_full, cal_slope_mean"
+  },
+  "cv.xgb_full.cal_intercept_mean": {
+   "value": 0.0061705350504073645,
+   "source": "results/final_v1/cv/summary.csv",
+   "selector": "cohort=all, analysis=xgb_full, column=cal_intercept_mean",
+   "description": "final_v1 CV (25 folds), xgb_full, cal_intercept_mean"
+  },
+  "cv.xgb_full.brier_mean": {
+   "value": 0.0040189234598518335,
+   "source": "results/final_v1/cv/summary.csv",
+   "selector": "cohort=all, analysis=xgb_full, column=brier_mean",
+   "description": "final_v1 CV (25 folds), xgb_full, brier_mean"
+  },
+  "cv.logreg_age_only.ap_mean": {
+   "value": 0.011575134070604533,
+   "source": "results/final_v1/cv/summary.csv",
+   "selector": "cohort=all, analysis=logreg_age_only, column=ap_mean",
+   "description": "final_v1 CV (25 folds), logreg_age_only, ap_mean"
+  },
+  "cv.logreg_age_only.ap_sd": {
+   "value": 0.0013862218260874853,
+   "source": "results/final_v1/cv/summary.csv",
+   "selector": "cohort=all, analysis=logreg_age_only, column=ap_sd",
+   "description": "final_v1 CV (25 folds), logreg_age_only, ap_sd"
+  },
+  "cv.logreg_age_only.roc_auc_mean": {
+   "value": 0.7930176074279874,
+   "source": "results/final_v1/cv/summary.csv",
+   "selector": "cohort=all, analysis=logreg_age_only, column=roc_auc_mean",
+   "description": "final_v1 CV (25 folds), logreg_age_only, roc_auc_mean"
+  },
+  "cv.logreg_age_only.oe_ratio_mean": {
+   "value": 0.994738088615106,
+   "source": "results/final_v1/cv/summary.csv",
+   "selector": "cohort=all, analysis=logreg_age_only, column=oe_ratio_mean",
+   "description": "final_v1 CV (25 folds), logreg_age_only, oe_ratio_mean"
+  },
+  "cv.logreg_age_only.cal_slope_mean": {
+   "value": 1.016881908187912,
+   "source": "results/final_v1/cv/summary.csv",
+   "selector": "cohort=all, analysis=logreg_age_only, column=cal_slope_mean",
+   "description": "final_v1 CV (25 folds), logreg_age_only, cal_slope_mean"
+  },
+  "cv.logreg_age_only.cal_intercept_mean": {
+   "value": -0.005372183996187139,
+   "source": "results/final_v1/cv/summary.csv",
+   "selector": "cohort=all, analysis=logreg_age_only, column=cal_intercept_mean",
+   "description": "final_v1 CV (25 folds), logreg_age_only, cal_intercept_mean"
+  },
+  "cv.logreg_age_only.brier_mean": {
+   "value": 0.004079902697407337,
+   "source": "results/final_v1/cv/summary.csv",
+   "selector": "cohort=all, analysis=logreg_age_only, column=brier_mean",
+   "description": "final_v1 CV (25 folds), logreg_age_only, brier_mean"
+  },
+  "cv.logreg_age_smoking.ap_mean": {
+   "value": 0.018670809801155142,
+   "source": "results/final_v1/cv/summary.csv",
+   "selector": "cohort=all, analysis=logreg_age_smoking, column=ap_mean",
+   "description": "final_v1 CV (25 folds), logreg_age_smoking, ap_mean"
+  },
+  "cv.logreg_age_smoking.ap_sd": {
+   "value": 0.00248450129410401,
+   "source": "results/final_v1/cv/summary.csv",
+   "selector": "cohort=all, analysis=logreg_age_smoking, column=ap_sd",
+   "description": "final_v1 CV (25 folds), logreg_age_smoking, ap_sd"
+  },
+  "cv.logreg_age_smoking.roc_auc_mean": {
+   "value": 0.8459547312722974,
+   "source": "results/final_v1/cv/summary.csv",
+   "selector": "cohort=all, analysis=logreg_age_smoking, column=roc_auc_mean",
+   "description": "final_v1 CV (25 folds), logreg_age_smoking, roc_auc_mean"
+  },
+  "cv.logreg_age_smoking.oe_ratio_mean": {
+   "value": 0.98922627994706,
+   "source": "results/final_v1/cv/summary.csv",
+   "selector": "cohort=all, analysis=logreg_age_smoking, column=oe_ratio_mean",
+   "description": "final_v1 CV (25 folds), logreg_age_smoking, oe_ratio_mean"
+  },
+  "cv.logreg_age_smoking.cal_slope_mean": {
+   "value": 1.008013451634739,
+   "source": "results/final_v1/cv/summary.csv",
+   "selector": "cohort=all, analysis=logreg_age_smoking, column=cal_slope_mean",
+   "description": "final_v1 CV (25 folds), logreg_age_smoking, cal_slope_mean"
+  },
+  "cv.logreg_age_smoking.cal_intercept_mean": {
+   "value": -0.011096688683086671,
+   "source": "results/final_v1/cv/summary.csv",
+   "selector": "cohort=all, analysis=logreg_age_smoking, column=cal_intercept_mean",
+   "description": "final_v1 CV (25 folds), logreg_age_smoking, cal_intercept_mean"
+  },
+  "cv.logreg_age_smoking.brier_mean": {
+   "value": 0.004062027085616821,
+   "source": "results/final_v1/cv/summary.csv",
+   "selector": "cohort=all, analysis=logreg_age_smoking, column=brier_mean",
+   "description": "final_v1 CV (25 folds), logreg_age_smoking, brier_mean"
+  },
+  "cv.ops.recall_0.60.recall_mean": {
+   "value": 0.60786430960344,
+   "source": "results/final_v1/cv/operating_summary.csv",
+   "selector": "cohort=all, analysis=logreg_reduced, operating_point=recall_0.60, column=recall_mean",
+   "description": "final_v1 CV, thresholds chosen on inner folds, recall_0.60, recall_mean"
+  },
+  "cv.ops.recall_0.60.precision_mean": {
+   "value": 0.01990491909380808,
+   "source": "results/final_v1/cv/operating_summary.csv",
+   "selector": "cohort=all, analysis=logreg_reduced, operating_point=recall_0.60, column=precision_mean",
+   "description": "final_v1 CV, thresholds chosen on inner folds, recall_0.60, precision_mean"
+  },
+  "cv.ops.recall_0.60.specificity_mean": {
+   "value": 0.8765827301043365,
+   "source": "results/final_v1/cv/operating_summary.csv",
+   "selector": "cohort=all, analysis=logreg_reduced, operating_point=recall_0.60, column=specificity_mean",
+   "description": "final_v1 CV, thresholds chosen on inner folds, recall_0.60, specificity_mean"
+  },
+  "cv.ops.recall_0.60.flagged_pct_mean": {
+   "value": 12.541029892887554,
+   "source": "results/final_v1/cv/operating_summary.csv",
+   "selector": "cohort=all, analysis=logreg_reduced, operating_point=recall_0.60, column=flagged_pct_mean",
+   "description": "final_v1 CV, thresholds chosen on inner folds, recall_0.60, flagged_pct_mean"
+  },
+  "cv.ops.recall_0.60.threshold_min": {
+   "value": 0.008938177150255546,
+   "source": "results/final_v1/cv/operating_summary.csv",
+   "selector": "cohort=all, analysis=logreg_reduced, operating_point=recall_0.60, column=threshold_min",
+   "description": "final_v1 CV, thresholds chosen on inner folds, recall_0.60, threshold_min"
+  },
+  "cv.ops.recall_0.60.threshold_max": {
+   "value": 0.010495472927459459,
+   "source": "results/final_v1/cv/operating_summary.csv",
+   "selector": "cohort=all, analysis=logreg_reduced, operating_point=recall_0.60, column=threshold_max",
+   "description": "final_v1 CV, thresholds chosen on inner folds, recall_0.60, threshold_max"
+  },
+  "cv.ops.fixed_0.5.recall_mean": {
+   "value": 0.0,
+   "source": "results/final_v1/cv/operating_summary.csv",
+   "selector": "cohort=all, analysis=logreg_reduced, operating_point=fixed_0.5, column=recall_mean",
+   "description": "final_v1 CV, thresholds chosen on inner folds, fixed_0.5, recall_mean"
+  },
+  "cv.ops.fixed_0.5.precision_mean": {
+   "value": null,
+   "source": "results/final_v1/cv/operating_summary.csv",
+   "selector": "cohort=all, analysis=logreg_reduced, operating_point=fixed_0.5, column=precision_mean",
+   "description": "final_v1 CV, thresholds chosen on inner folds, fixed_0.5, precision_mean"
+  },
+  "cv.ops.fixed_0.5.specificity_mean": {
+   "value": 1.0,
+   "source": "results/final_v1/cv/operating_summary.csv",
+   "selector": "cohort=all, analysis=logreg_reduced, operating_point=fixed_0.5, column=specificity_mean",
+   "description": "final_v1 CV, thresholds chosen on inner folds, fixed_0.5, specificity_mean"
+  },
+  "cv.ops.fixed_0.5.flagged_pct_mean": {
+   "value": 0.0,
+   "source": "results/final_v1/cv/operating_summary.csv",
+   "selector": "cohort=all, analysis=logreg_reduced, operating_point=fixed_0.5, column=flagged_pct_mean",
+   "description": "final_v1 CV, thresholds chosen on inner folds, fixed_0.5, flagged_pct_mean"
+  },
+  "cv.ops.fixed_0.5.threshold_min": {
+   "value": 0.5,
+   "source": "results/final_v1/cv/operating_summary.csv",
+   "selector": "cohort=all, analysis=logreg_reduced, operating_point=fixed_0.5, column=threshold_min",
+   "description": "final_v1 CV, thresholds chosen on inner folds, fixed_0.5, threshold_min"
+  },
+  "cv.ops.fixed_0.5.threshold_max": {
+   "value": 0.5,
+   "source": "results/final_v1/cv/operating_summary.csv",
+   "selector": "cohort=all, analysis=logreg_reduced, operating_point=fixed_0.5, column=threshold_max",
+   "description": "final_v1 CV, thresholds chosen on inner folds, fixed_0.5, threshold_max"
+  },
+  "cv.ops.max_f1.recall_mean": {
+   "value": 0.25276636407071185,
+   "source": "results/final_v1/cv/operating_summary.csv",
+   "selector": "cohort=all, analysis=logreg_reduced, operating_point=max_f1, column=recall_mean",
+   "description": "final_v1 CV, thresholds chosen on inner folds, max_f1, recall_mean"
+  },
+  "cv.ops.max_f1.precision_mean": {
+   "value": 0.02693002321810175,
+   "source": "results/final_v1/cv/operating_summary.csv",
+   "selector": "cohort=all, analysis=logreg_reduced, operating_point=max_f1, column=precision_mean",
+   "description": "final_v1 CV, thresholds chosen on inner folds, max_f1, precision_mean"
+  },
+  "cv.ops.max_f1.specificity_mean": {
+   "value": 0.9632999287465536,
+   "source": "results/final_v1/cv/operating_summary.csv",
+   "selector": "cohort=all, analysis=logreg_reduced, operating_point=max_f1, column=specificity_mean",
+   "description": "final_v1 CV, thresholds chosen on inner folds, max_f1, specificity_mean"
+  },
+  "cv.ops.max_f1.flagged_pct_mean": {
+   "value": 3.758884954958993,
+   "source": "results/final_v1/cv/operating_summary.csv",
+   "selector": "cohort=all, analysis=logreg_reduced, operating_point=max_f1, column=flagged_pct_mean",
+   "description": "final_v1 CV, thresholds chosen on inner folds, max_f1, flagged_pct_mean"
+  },
+  "cv.ops.max_f1.threshold_min": {
+   "value": 0.016918658455864783,
+   "source": "results/final_v1/cv/operating_summary.csv",
+   "selector": "cohort=all, analysis=logreg_reduced, operating_point=max_f1, column=threshold_min",
+   "description": "final_v1 CV, thresholds chosen on inner folds, max_f1, threshold_min"
+  },
+  "cv.ops.max_f1.threshold_max": {
+   "value": 0.03645470145307743,
+   "source": "results/final_v1/cv/operating_summary.csv",
+   "selector": "cohort=all, analysis=logreg_reduced, operating_point=max_f1, column=threshold_max",
+   "description": "final_v1 CV, thresholds chosen on inner folds, max_f1, threshold_max"
+  },
+  "cv.ops.matched_workload.recall_mean": {
+   "value": 0.7721070234113712,
+   "source": "results/final_v1/cv/operating_summary.csv",
+   "selector": "cohort=all, analysis=logreg_reduced, operating_point=matched_workload, column=recall_mean",
+   "description": "final_v1 CV, thresholds chosen on inner folds, matched_workload, recall_mean"
+  },
+  "cv.ops.matched_workload.precision_mean": {
+   "value": 0.01478235496934033,
+   "source": "results/final_v1/cv/operating_summary.csv",
+   "selector": "cohort=all, analysis=logreg_reduced, operating_point=matched_workload, column=precision_mean",
+   "description": "final_v1 CV, thresholds chosen on inner folds, matched_workload, precision_mean"
+  },
+  "cv.ops.matched_workload.specificity_mean": {
+   "value": 0.7873904205222693,
+   "source": "results/final_v1/cv/operating_summary.csv",
+   "selector": "cohort=all, analysis=logreg_reduced, operating_point=matched_workload, column=specificity_mean",
+   "description": "final_v1 CV, thresholds chosen on inner folds, matched_workload, specificity_mean"
+  },
+  "cv.ops.matched_workload.flagged_pct_mean": {
+   "value": 21.49114865773316,
+   "source": "results/final_v1/cv/operating_summary.csv",
+   "selector": "cohort=all, analysis=logreg_reduced, operating_point=matched_workload, column=flagged_pct_mean",
+   "description": "final_v1 CV, thresholds chosen on inner folds, matched_workload, flagged_pct_mean"
+  },
+  "cv.ops.matched_workload.threshold_min": {
+   "value": 0.0051563181266101946,
+   "source": "results/final_v1/cv/operating_summary.csv",
+   "selector": "cohort=all, analysis=logreg_reduced, operating_point=matched_workload, column=threshold_min",
+   "description": "final_v1 CV, thresholds chosen on inner folds, matched_workload, threshold_min"
+  },
+  "cv.ops.matched_workload.threshold_max": {
+   "value": 0.005653944405980244,
+   "source": "results/final_v1/cv/operating_summary.csv",
+   "selector": "cohort=all, analysis=logreg_reduced, operating_point=matched_workload, column=threshold_max",
+   "description": "final_v1 CV, thresholds chosen on inner folds, matched_workload, threshold_max"
+  },
+  "cv.frozen.recall_0.60.recall": {
+   "value": 0.6013071895424837,
+   "source": "results/rare_event_v1/threshold_sweep_final_v1.csv",
+   "selector": "frozen_operating_point=recall_0.60, column=recall",
+   "description": "training OOF at the frozen recall_0.60 threshold, mean of 5 repetitions, recall"
+  },
+  "cv.frozen.recall_0.60.precision": {
+   "value": 0.020137528486230728,
+   "source": "results/rare_event_v1/threshold_sweep_final_v1.csv",
+   "selector": "frozen_operating_point=recall_0.60, column=precision",
+   "description": "training OOF at the frozen recall_0.60 threshold, mean of 5 repetitions, precision"
+  },
+  "cv.frozen.recall_0.60.specificity": {
+   "value": 0.8791262398070312,
+   "source": "results/rare_event_v1/threshold_sweep_final_v1.csv",
+   "selector": "frozen_operating_point=recall_0.60, column=specificity",
+   "description": "training OOF at the frozen recall_0.60 threshold, mean of 5 repetitions, specificity"
+  },
+  "cv.frozen.recall_0.60.flagged_pct": {
+   "value": 12.285035629453683,
+   "source": "results/rare_event_v1/threshold_sweep_final_v1.csv",
+   "selector": "frozen_operating_point=recall_0.60, column=flagged_pct",
+   "description": "training OOF at the frozen recall_0.60 threshold, mean of 5 repetitions, flagged_pct"
+  },
+  "cv.frozen.recall_0.60.tp": {
+   "value": 276.0,
+   "source": "results/rare_event_v1/threshold_sweep_final_v1.csv",
+   "selector": "frozen_operating_point=recall_0.60, column=tp",
+   "description": "training OOF at the frozen recall_0.60 threshold, mean of 5 repetitions, tp"
+  },
+  "cv.frozen.recall_0.60.fp": {
+   "value": 13429.8,
+   "source": "results/rare_event_v1/threshold_sweep_final_v1.csv",
+   "selector": "frozen_operating_point=recall_0.60, column=fp",
+   "description": "training OOF at the frozen recall_0.60 threshold, mean of 5 repetitions, fp"
+  },
+  "cv.frozen.recall_0.60.fn": {
+   "value": 183.0,
+   "source": "results/rare_event_v1/threshold_sweep_final_v1.csv",
+   "selector": "frozen_operating_point=recall_0.60, column=fn",
+   "description": "training OOF at the frozen recall_0.60 threshold, mean of 5 repetitions, fn"
+  },
+  "cv.frozen.recall_0.60.tn": {
+   "value": 97676.2,
+   "source": "results/rare_event_v1/threshold_sweep_final_v1.csv",
+   "selector": "frozen_operating_point=recall_0.60, column=tn",
+   "description": "training OOF at the frozen recall_0.60 threshold, mean of 5 repetitions, tn"
+  },
+  "cv.frozen.fixed_0.5.recall": {
+   "value": 0.0,
+   "source": "results/rare_event_v1/threshold_sweep_final_v1.csv",
+   "selector": "frozen_operating_point=fixed_0.5, column=recall",
+   "description": "training OOF at the frozen fixed_0.5 threshold, mean of 5 repetitions, recall"
+  },
+  "cv.frozen.fixed_0.5.precision": {
+   "value": null,
+   "source": "results/rare_event_v1/threshold_sweep_final_v1.csv",
+   "selector": "frozen_operating_point=fixed_0.5, column=precision",
+   "description": "training OOF at the frozen fixed_0.5 threshold, mean of 5 repetitions, precision"
+  },
+  "cv.frozen.fixed_0.5.specificity": {
+   "value": 1.0,
+   "source": "results/rare_event_v1/threshold_sweep_final_v1.csv",
+   "selector": "frozen_operating_point=fixed_0.5, column=specificity",
+   "description": "training OOF at the frozen fixed_0.5 threshold, mean of 5 repetitions, specificity"
+  },
+  "cv.frozen.fixed_0.5.flagged_pct": {
+   "value": 0.0,
+   "source": "results/rare_event_v1/threshold_sweep_final_v1.csv",
+   "selector": "frozen_operating_point=fixed_0.5, column=flagged_pct",
+   "description": "training OOF at the frozen fixed_0.5 threshold, mean of 5 repetitions, flagged_pct"
+  },
+  "cv.frozen.fixed_0.5.tp": {
+   "value": 0.0,
+   "source": "results/rare_event_v1/threshold_sweep_final_v1.csv",
+   "selector": "frozen_operating_point=fixed_0.5, column=tp",
+   "description": "training OOF at the frozen fixed_0.5 threshold, mean of 5 repetitions, tp"
+  },
+  "cv.frozen.fixed_0.5.fp": {
+   "value": 0.0,
+   "source": "results/rare_event_v1/threshold_sweep_final_v1.csv",
+   "selector": "frozen_operating_point=fixed_0.5, column=fp",
+   "description": "training OOF at the frozen fixed_0.5 threshold, mean of 5 repetitions, fp"
+  },
+  "cv.frozen.fixed_0.5.fn": {
+   "value": 459.0,
+   "source": "results/rare_event_v1/threshold_sweep_final_v1.csv",
+   "selector": "frozen_operating_point=fixed_0.5, column=fn",
+   "description": "training OOF at the frozen fixed_0.5 threshold, mean of 5 repetitions, fn"
+  },
+  "cv.frozen.fixed_0.5.tn": {
+   "value": 111106.0,
+   "source": "results/rare_event_v1/threshold_sweep_final_v1.csv",
+   "selector": "frozen_operating_point=fixed_0.5, column=tn",
+   "description": "training OOF at the frozen fixed_0.5 threshold, mean of 5 repetitions, tn"
+  },
+  "cv.frozen.max_f1.recall": {
+   "value": 0.2980392156862745,
+   "source": "results/rare_event_v1/threshold_sweep_final_v1.csv",
+   "selector": "frozen_operating_point=max_f1, column=recall",
+   "description": "training OOF at the frozen max_f1 threshold, mean of 5 repetitions, recall"
+  },
+  "cv.frozen.max_f1.precision": {
+   "value": 0.028512788316055294,
+   "source": "results/rare_event_v1/threshold_sweep_final_v1.csv",
+   "selector": "frozen_operating_point=max_f1, column=precision",
+   "description": "training OOF at the frozen max_f1 threshold, mean of 5 repetitions, precision"
+  },
+  "cv.frozen.max_f1.specificity": {
+   "value": 0.958047270174428,
+   "source": "results/rare_event_v1/threshold_sweep_final_v1.csv",
+   "selector": "frozen_operating_point=max_f1, column=specificity",
+   "description": "training OOF at the frozen max_f1 threshold, mean of 5 repetitions, specificity"
+  },
+  "cv.frozen.max_f1.flagged_pct": {
+   "value": 4.300631918612468,
+   "source": "results/rare_event_v1/threshold_sweep_final_v1.csv",
+   "selector": "frozen_operating_point=max_f1, column=flagged_pct",
+   "description": "training OOF at the frozen max_f1 threshold, mean of 5 repetitions, flagged_pct"
+  },
+  "cv.frozen.max_f1.tp": {
+   "value": 136.8,
+   "source": "results/rare_event_v1/threshold_sweep_final_v1.csv",
+   "selector": "frozen_operating_point=max_f1, column=tp",
+   "description": "training OOF at the frozen max_f1 threshold, mean of 5 repetitions, tp"
+  },
+  "cv.frozen.max_f1.fp": {
+   "value": 4661.2,
+   "source": "results/rare_event_v1/threshold_sweep_final_v1.csv",
+   "selector": "frozen_operating_point=max_f1, column=fp",
+   "description": "training OOF at the frozen max_f1 threshold, mean of 5 repetitions, fp"
+  },
+  "cv.frozen.max_f1.fn": {
+   "value": 322.2,
+   "source": "results/rare_event_v1/threshold_sweep_final_v1.csv",
+   "selector": "frozen_operating_point=max_f1, column=fn",
+   "description": "training OOF at the frozen max_f1 threshold, mean of 5 repetitions, fn"
+  },
+  "cv.frozen.max_f1.tn": {
+   "value": 106444.8,
+   "source": "results/rare_event_v1/threshold_sweep_final_v1.csv",
+   "selector": "frozen_operating_point=max_f1, column=tn",
+   "description": "training OOF at the frozen max_f1 threshold, mean of 5 repetitions, tn"
+  },
+  "cv.frozen.matched_workload.recall": {
+   "value": 0.771677559912854,
+   "source": "results/rare_event_v1/threshold_sweep_final_v1.csv",
+   "selector": "frozen_operating_point=matched_workload, column=recall",
+   "description": "training OOF at the frozen matched_workload threshold, mean of 5 repetitions, recall"
+  },
+  "cv.frozen.matched_workload.precision": {
+   "value": 0.014842704522175797,
+   "source": "results/rare_event_v1/threshold_sweep_final_v1.csv",
+   "selector": "frozen_operating_point=matched_workload, column=precision",
+   "description": "training OOF at the frozen matched_workload threshold, mean of 5 repetitions, precision"
+  },
+  "cv.frozen.matched_workload.specificity": {
+   "value": 0.7884056666606665,
+   "source": "results/rare_event_v1/threshold_sweep_final_v1.csv",
+   "selector": "frozen_operating_point=matched_workload, column=specificity",
+   "description": "training OOF at the frozen matched_workload threshold, mean of 5 repetitions, specificity"
+  },
+  "cv.frozen.matched_workload.flagged_pct": {
+   "value": 21.38986241204679,
+   "source": "results/rare_event_v1/threshold_sweep_final_v1.csv",
+   "selector": "frozen_operating_point=matched_workload, column=flagged_pct",
+   "description": "training OOF at the frozen matched_workload threshold, mean of 5 repetitions, flagged_pct"
+  },
+  "cv.frozen.matched_workload.tp": {
+   "value": 354.2,
+   "source": "results/rare_event_v1/threshold_sweep_final_v1.csv",
+   "selector": "frozen_operating_point=matched_workload, column=tp",
+   "description": "training OOF at the frozen matched_workload threshold, mean of 5 repetitions, tp"
+  },
+  "cv.frozen.matched_workload.fp": {
+   "value": 23509.4,
+   "source": "results/rare_event_v1/threshold_sweep_final_v1.csv",
+   "selector": "frozen_operating_point=matched_workload, column=fp",
+   "description": "training OOF at the frozen matched_workload threshold, mean of 5 repetitions, fp"
+  },
+  "cv.frozen.matched_workload.fn": {
+   "value": 104.8,
+   "source": "results/rare_event_v1/threshold_sweep_final_v1.csv",
+   "selector": "frozen_operating_point=matched_workload, column=fn",
+   "description": "training OOF at the frozen matched_workload threshold, mean of 5 repetitions, fn"
+  },
+  "cv.frozen.matched_workload.tn": {
+   "value": 87596.6,
+   "source": "results/rare_event_v1/threshold_sweep_final_v1.csv",
+   "selector": "frozen_operating_point=matched_workload, column=tn",
+   "description": "training OOF at the frozen matched_workload threshold, mean of 5 repetitions, tn"
+  },
+  "test.lr_reduced.n": {
+   "value": 27962,
+   "source": "results/final_v1/test/test_metrics.csv",
+   "selector": "model=lr_reduced, subset=all, column=n",
+   "description": "held-out test, lr_reduced, n"
+  },
+  "test.lr_reduced.cases": {
+   "value": 111,
+   "source": "results/final_v1/test/test_metrics.csv",
+   "selector": "model=lr_reduced, subset=all, column=cases",
+   "description": "held-out test, lr_reduced, cases"
+  },
+  "test.lr_reduced.ap": {
+   "value": 0.024858583040414745,
+   "source": "results/final_v1/test/test_metrics.csv",
+   "selector": "model=lr_reduced, subset=all, column=ap",
+   "description": "held-out test, lr_reduced, ap"
+  },
+  "test.lr_reduced.ap_psu_lo": {
+   "value": 0.01749378041277972,
+   "source": "results/final_v1/test/test_metrics.csv",
+   "selector": "model=lr_reduced, subset=all, column=ap_psu_lo",
+   "description": "held-out test, lr_reduced, ap_psu_lo"
+  },
+  "test.lr_reduced.ap_psu_hi": {
+   "value": 0.03895646241131865,
+   "source": "results/final_v1/test/test_metrics.csv",
+   "selector": "model=lr_reduced, subset=all, column=ap_psu_hi",
+   "description": "held-out test, lr_reduced, ap_psu_hi"
+  },
+  "test.lr_reduced.roc_auc": {
+   "value": 0.8666787321593253,
+   "source": "results/final_v1/test/test_metrics.csv",
+   "selector": "model=lr_reduced, subset=all, column=roc_auc",
+   "description": "held-out test, lr_reduced, roc_auc"
+  },
+  "test.lr_reduced.roc_auc_psu_lo": {
+   "value": 0.8404310415631195,
+   "source": "results/final_v1/test/test_metrics.csv",
+   "selector": "model=lr_reduced, subset=all, column=roc_auc_psu_lo",
+   "description": "held-out test, lr_reduced, roc_auc_psu_lo"
+  },
+  "test.lr_reduced.roc_auc_psu_hi": {
+   "value": 0.8905325231305768,
+   "source": "results/final_v1/test/test_metrics.csv",
+   "selector": "model=lr_reduced, subset=all, column=roc_auc_psu_hi",
+   "description": "held-out test, lr_reduced, roc_auc_psu_hi"
+  },
+  "test.lr_reduced.oe_ratio": {
+   "value": 0.9704011760927371,
+   "source": "results/final_v1/test/test_metrics.csv",
+   "selector": "model=lr_reduced, subset=all, column=oe_ratio",
+   "description": "held-out test, lr_reduced, oe_ratio"
+  },
+  "test.lr_reduced.oe_ratio_psu_lo": {
+   "value": 0.8087392493890465,
+   "source": "results/final_v1/test/test_metrics.csv",
+   "selector": "model=lr_reduced, subset=all, column=oe_ratio_psu_lo",
+   "description": "held-out test, lr_reduced, oe_ratio_psu_lo"
+  },
+  "test.lr_reduced.oe_ratio_psu_hi": {
+   "value": 1.1435969797046832,
+   "source": "results/final_v1/test/test_metrics.csv",
+   "selector": "model=lr_reduced, subset=all, column=oe_ratio_psu_hi",
+   "description": "held-out test, lr_reduced, oe_ratio_psu_hi"
+  },
+  "test.lr_reduced.cal_slope": {
+   "value": 1.049483373292285,
+   "source": "results/final_v1/test/test_metrics.csv",
+   "selector": "model=lr_reduced, subset=all, column=cal_slope",
+   "description": "held-out test, lr_reduced, cal_slope"
+  },
+  "test.lr_reduced.cal_intercept": {
+   "value": -0.03055294703011178,
+   "source": "results/final_v1/test/test_metrics.csv",
+   "selector": "model=lr_reduced, subset=all, column=cal_intercept",
+   "description": "held-out test, lr_reduced, cal_intercept"
+  },
+  "test.lr_reduced.brier": {
+   "value": 0.003909113403076134,
+   "source": "results/final_v1/test/test_metrics.csv",
+   "selector": "model=lr_reduced, subset=all, column=brier",
+   "description": "held-out test, lr_reduced, brier"
+  },
+  "test.lr_full.n": {
+   "value": 27962,
+   "source": "results/final_v1/test/test_metrics.csv",
+   "selector": "model=lr_full, subset=all, column=n",
+   "description": "held-out test, lr_full, n"
+  },
+  "test.lr_full.cases": {
+   "value": 111,
+   "source": "results/final_v1/test/test_metrics.csv",
+   "selector": "model=lr_full, subset=all, column=cases",
+   "description": "held-out test, lr_full, cases"
+  },
+  "test.lr_full.ap": {
+   "value": 0.06648887754444777,
+   "source": "results/final_v1/test/test_metrics.csv",
+   "selector": "model=lr_full, subset=all, column=ap",
+   "description": "held-out test, lr_full, ap"
+  },
+  "test.lr_full.ap_psu_lo": {
+   "value": 0.04439566795244607,
+   "source": "results/final_v1/test/test_metrics.csv",
+   "selector": "model=lr_full, subset=all, column=ap_psu_lo",
+   "description": "held-out test, lr_full, ap_psu_lo"
+  },
+  "test.lr_full.ap_psu_hi": {
+   "value": 0.10762426320411447,
+   "source": "results/final_v1/test/test_metrics.csv",
+   "selector": "model=lr_full, subset=all, column=ap_psu_hi",
+   "description": "held-out test, lr_full, ap_psu_hi"
+  },
+  "test.lr_full.roc_auc": {
+   "value": 0.8943889313175875,
+   "source": "results/final_v1/test/test_metrics.csv",
+   "selector": "model=lr_full, subset=all, column=roc_auc",
+   "description": "held-out test, lr_full, roc_auc"
+  },
+  "test.lr_full.roc_auc_psu_lo": {
+   "value": 0.864857477425663,
+   "source": "results/final_v1/test/test_metrics.csv",
+   "selector": "model=lr_full, subset=all, column=roc_auc_psu_lo",
+   "description": "held-out test, lr_full, roc_auc_psu_lo"
+  },
+  "test.lr_full.roc_auc_psu_hi": {
+   "value": 0.9219028886754472,
+   "source": "results/final_v1/test/test_metrics.csv",
+   "selector": "model=lr_full, subset=all, column=roc_auc_psu_hi",
+   "description": "held-out test, lr_full, roc_auc_psu_hi"
+  },
+  "test.lr_full.oe_ratio": {
+   "value": 0.962488975981453,
+   "source": "results/final_v1/test/test_metrics.csv",
+   "selector": "model=lr_full, subset=all, column=oe_ratio",
+   "description": "held-out test, lr_full, oe_ratio"
+  },
+  "test.lr_full.oe_ratio_psu_lo": {
+   "value": 0.8054637976063841,
+   "source": "results/final_v1/test/test_metrics.csv",
+   "selector": "model=lr_full, subset=all, column=oe_ratio_psu_lo",
+   "description": "held-out test, lr_full, oe_ratio_psu_lo"
+  },
+  "test.lr_full.oe_ratio_psu_hi": {
+   "value": 1.129634628054348,
+   "source": "results/final_v1/test/test_metrics.csv",
+   "selector": "model=lr_full, subset=all, column=oe_ratio_psu_hi",
+   "description": "held-out test, lr_full, oe_ratio_psu_hi"
+  },
+  "test.lr_full.cal_slope": {
+   "value": 1.030068781089188,
+   "source": "results/final_v1/test/test_metrics.csv",
+   "selector": "model=lr_full, subset=all, column=cal_slope",
+   "description": "held-out test, lr_full, cal_slope"
+  },
+  "test.lr_full.cal_intercept": {
+   "value": -0.03971668535332072,
+   "source": "results/final_v1/test/test_metrics.csv",
+   "selector": "model=lr_full, subset=all, column=cal_intercept",
+   "description": "held-out test, lr_full, cal_intercept"
+  },
+  "test.lr_full.brier": {
+   "value": 0.003819213795388377,
+   "source": "results/final_v1/test/test_metrics.csv",
+   "selector": "model=lr_full, subset=all, column=brier",
+   "description": "held-out test, lr_full, brier"
+  },
+  "test.xgb_reduced.n": {
+   "value": 27962,
+   "source": "results/final_v1/test/test_metrics.csv",
+   "selector": "model=xgb_reduced, subset=all, column=n",
+   "description": "held-out test, xgb_reduced, n"
+  },
+  "test.xgb_reduced.cases": {
+   "value": 111,
+   "source": "results/final_v1/test/test_metrics.csv",
+   "selector": "model=xgb_reduced, subset=all, column=cases",
+   "description": "held-out test, xgb_reduced, cases"
+  },
+  "test.xgb_reduced.ap": {
+   "value": 0.023453460906081632,
+   "source": "results/final_v1/test/test_metrics.csv",
+   "selector": "model=xgb_reduced, subset=all, column=ap",
+   "description": "held-out test, xgb_reduced, ap"
+  },
+  "test.xgb_reduced.ap_psu_lo": {
+   "value": 0.017107245885753748,
+   "source": "results/final_v1/test/test_metrics.csv",
+   "selector": "model=xgb_reduced, subset=all, column=ap_psu_lo",
+   "description": "held-out test, xgb_reduced, ap_psu_lo"
+  },
+  "test.xgb_reduced.ap_psu_hi": {
+   "value": 0.03567061664769728,
+   "source": "results/final_v1/test/test_metrics.csv",
+   "selector": "model=xgb_reduced, subset=all, column=ap_psu_hi",
+   "description": "held-out test, xgb_reduced, ap_psu_hi"
+  },
+  "test.xgb_reduced.roc_auc": {
+   "value": 0.8643463398050306,
+   "source": "results/final_v1/test/test_metrics.csv",
+   "selector": "model=xgb_reduced, subset=all, column=roc_auc",
+   "description": "held-out test, xgb_reduced, roc_auc"
+  },
+  "test.xgb_reduced.roc_auc_psu_lo": {
+   "value": 0.8377174274411915,
+   "source": "results/final_v1/test/test_metrics.csv",
+   "selector": "model=xgb_reduced, subset=all, column=roc_auc_psu_lo",
+   "description": "held-out test, xgb_reduced, roc_auc_psu_lo"
+  },
+  "test.xgb_reduced.roc_auc_psu_hi": {
+   "value": 0.8888833493376092,
+   "source": "results/final_v1/test/test_metrics.csv",
+   "selector": "model=xgb_reduced, subset=all, column=roc_auc_psu_hi",
+   "description": "held-out test, xgb_reduced, roc_auc_psu_hi"
+  },
+  "test.xgb_reduced.oe_ratio": {
+   "value": 0.9713595831769346,
+   "source": "results/final_v1/test/test_metrics.csv",
+   "selector": "model=xgb_reduced, subset=all, column=oe_ratio",
+   "description": "held-out test, xgb_reduced, oe_ratio"
+  },
+  "test.xgb_reduced.oe_ratio_psu_lo": {
+   "value": 0.8121583086266035,
+   "source": "results/final_v1/test/test_metrics.csv",
+   "selector": "model=xgb_reduced, subset=all, column=oe_ratio_psu_lo",
+   "description": "held-out test, xgb_reduced, oe_ratio_psu_lo"
+  },
+  "test.xgb_reduced.oe_ratio_psu_hi": {
+   "value": 1.1427324561337577,
+   "source": "results/final_v1/test/test_metrics.csv",
+   "selector": "model=xgb_reduced, subset=all, column=oe_ratio_psu_hi",
+   "description": "held-out test, xgb_reduced, oe_ratio_psu_hi"
+  },
+  "test.xgb_reduced.cal_slope": {
+   "value": 0.8946399773158188,
+   "source": "results/final_v1/test/test_metrics.csv",
+   "selector": "model=xgb_reduced, subset=all, column=cal_slope",
+   "description": "held-out test, xgb_reduced, cal_slope"
+  },
+  "test.xgb_reduced.cal_intercept": {
+   "value": -0.029618792411800435,
+   "source": "results/final_v1/test/test_metrics.csv",
+   "selector": "model=xgb_reduced, subset=all, column=cal_intercept",
+   "description": "held-out test, xgb_reduced, cal_intercept"
+  },
+  "test.xgb_reduced.brier": {
+   "value": 0.003912490637072314,
+   "source": "results/final_v1/test/test_metrics.csv",
+   "selector": "model=xgb_reduced, subset=all, column=brier",
+   "description": "held-out test, xgb_reduced, brier"
+  },
+  "test.ops.recall_0.60.threshold": {
+   "value": 0.009752910401242721,
+   "source": "results/final_v1/test/test_operating_points.csv",
+   "selector": "model=lr_reduced, subset=all, operating_point=recall_0.60, column=threshold",
+   "description": "held-out test at the frozen threshold, threshold"
+  },
+  "test.ops.recall_0.60.tp": {
+   "value": 69,
+   "source": "results/final_v1/test/test_operating_points.csv",
+   "selector": "model=lr_reduced, subset=all, operating_point=recall_0.60, column=tp",
+   "description": "held-out test at the frozen threshold, tp"
+  },
+  "test.ops.recall_0.60.fp": {
+   "value": 3399,
+   "source": "results/final_v1/test/test_operating_points.csv",
+   "selector": "model=lr_reduced, subset=all, operating_point=recall_0.60, column=fp",
+   "description": "held-out test at the frozen threshold, fp"
+  },
+  "test.ops.recall_0.60.fn": {
+   "value": 42,
+   "source": "results/final_v1/test/test_operating_points.csv",
+   "selector": "model=lr_reduced, subset=all, operating_point=recall_0.60, column=fn",
+   "description": "held-out test at the frozen threshold, fn"
+  },
+  "test.ops.recall_0.60.tn": {
+   "value": 24452,
+   "source": "results/final_v1/test/test_operating_points.csv",
+   "selector": "model=lr_reduced, subset=all, operating_point=recall_0.60, column=tn",
+   "description": "held-out test at the frozen threshold, tn"
+  },
+  "test.ops.recall_0.60.recall": {
+   "value": 0.6216216216216216,
+   "source": "results/final_v1/test/test_operating_points.csv",
+   "selector": "model=lr_reduced, subset=all, operating_point=recall_0.60, column=recall",
+   "description": "held-out test at the frozen threshold, recall"
+  },
+  "test.ops.recall_0.60.recall_psu_lo": {
+   "value": 0.5298898071625344,
+   "source": "results/final_v1/test/test_operating_points.csv",
+   "selector": "model=lr_reduced, subset=all, operating_point=recall_0.60, column=recall_psu_lo",
+   "description": "held-out test at the frozen threshold, recall_psu_lo"
+  },
+  "test.ops.recall_0.60.recall_psu_hi": {
+   "value": 0.7096774193548387,
+   "source": "results/final_v1/test/test_operating_points.csv",
+   "selector": "model=lr_reduced, subset=all, operating_point=recall_0.60, column=recall_psu_hi",
+   "description": "held-out test at the frozen threshold, recall_psu_hi"
+  },
+  "test.ops.recall_0.60.precision": {
+   "value": 0.019896193771626297,
+   "source": "results/final_v1/test/test_operating_points.csv",
+   "selector": "model=lr_reduced, subset=all, operating_point=recall_0.60, column=precision",
+   "description": "held-out test at the frozen threshold, precision"
+  },
+  "test.ops.recall_0.60.specificity": {
+   "value": 0.8779577034935909,
+   "source": "results/final_v1/test/test_operating_points.csv",
+   "selector": "model=lr_reduced, subset=all, operating_point=recall_0.60, column=specificity",
+   "description": "held-out test at the frozen threshold, specificity"
+  },
+  "test.ops.recall_0.60.flagged_pct": {
+   "value": 12.402546312853158,
+   "source": "results/final_v1/test/test_operating_points.csv",
+   "selector": "model=lr_reduced, subset=all, operating_point=recall_0.60, column=flagged_pct",
+   "description": "held-out test at the frozen threshold, flagged_pct"
+  },
+  "test.evaluated_utc": {
+   "value": "2026-12-03T09:26:03+00:00",
+   "source": "results/final_v1/test/test_run.json",
+   "selector": "evaluated_utc",
+   "description": "date of the single held-out evaluation"
+  },
+  "e1.variants": {
+   "value": 15,
+   "source": "results/modelling/model_comparison.csv",
+   "selector": "analysis=primary, model not in {dummy, uspstf_proxy}",
+   "description": "E1 model variants"
+  },
+  "e1.rows_total": {
+   "value": 17,
+   "source": "results/modelling/model_comparison.csv",
+   "selector": "analysis=primary",
+   "description": "E1 rows incl. prior-only baseline and comparator rule"
+  },
+  "e1.ap_min": {
+   "value": 0.029440069433625878,
+   "source": "results/modelling/model_comparison.csv",
+   "selector": "min ap_fold_mean over model variants",
+   "description": "lowest E1 variant AP"
+  },
+  "e1.ap_max": {
+   "value": 0.05130255003080771,
+   "source": "results/modelling/model_comparison.csv",
+   "selector": "max ap_fold_mean over model variants",
+   "description": "highest E1 variant AP"
+  },
+  "e1.roc_min": {
+   "value": 0.8085024375321656,
+   "source": "results/modelling/model_comparison.csv",
+   "selector": "min roc_auc_fold_mean",
+   "description": "lowest E1 variant ROC-AUC"
+  },
+  "e1.roc_max": {
+   "value": 0.8993393706476709,
+   "source": "results/modelling/model_comparison.csv",
+   "selector": "max roc_auc_fold_mean",
+   "description": "highest E1 variant ROC-AUC"
+  },
+  "e1.best_variant": {
+   "value": "brf:undersampled",
+   "source": "results/modelling/model_comparison.csv",
+   "selector": "argmax ap_fold_mean",
+   "description": "E1 top AP"
+  },
+  "e1.features": {
+   "value": 37,
+   "source": "results/modelling/experiment_config.json",
+   "selector": "feature_sets.all.n",
+   "description": "E1-E3 feature columns"
+  },
+  "e1.training_rows": {
+   "value": 111565,
+   "source": "results/modelling/experiment_config.json",
+   "selector": "config.expected_population.train[0]",
+   "description": "E1-E3 training rows"
+  },
+  "e2.n_iter": {
+   "value": 20,
+   "source": "results/modelling/experiment_config.json",
+   "selector": "config.n_iter",
+   "description": "E2 random configurations per model"
+  },
+  "e2.inner_splits": {
+   "value": 3,
+   "source": "results/modelling/experiment_config.json",
+   "selector": "config.inner_splits",
+   "description": "E2 inner folds"
+  },
+  "e2.logreg.ap": {
+   "value": 0.04711062846431227,
+   "source": "results/modelling/e2_model_summary.csv",
+   "selector": "model=logreg, outer_ap_mean",
+   "description": "E2 tuned logreg, outer-fold mean AP"
+  },
+  "e2.logreg.roc_auc": {
+   "value": 0.898306046314522,
+   "source": "results/modelling/e2_model_summary.csv",
+   "selector": "model=logreg, outer_roc_auc_mean",
+   "description": "E2 tuned logreg ROC-AUC"
+  },
+  "e2.logreg.e1_default_ap": {
+   "value": 0.04761545791063916,
+   "source": "results/modelling/e2_model_summary.csv",
+   "selector": "model=logreg, e1_default_ap_mean",
+   "description": "E1 default logreg AP"
+  },
+  "e2.brf.ap": {
+   "value": 0.046630221045953255,
+   "source": "results/modelling/e2_model_summary.csv",
+   "selector": "model=brf, outer_ap_mean",
+   "description": "E2 tuned brf, outer-fold mean AP"
+  },
+  "e2.brf.roc_auc": {
+   "value": 0.8931797962296721,
+   "source": "results/modelling/e2_model_summary.csv",
+   "selector": "model=brf, outer_roc_auc_mean",
+   "description": "E2 tuned brf ROC-AUC"
+  },
+  "e2.brf.e1_default_ap": {
+   "value": 0.05130255003080771,
+   "source": "results/modelling/e2_model_summary.csv",
+   "selector": "model=brf, e1_default_ap_mean",
+   "description": "E1 default brf AP"
+  },
+  "e2.xgb.ap": {
+   "value": 0.051147889457276705,
+   "source": "results/modelling/e2_model_summary.csv",
+   "selector": "model=xgb, outer_ap_mean",
+   "description": "E2 tuned xgb, outer-fold mean AP"
+  },
+  "e2.xgb.roc_auc": {
+   "value": 0.8971399171235255,
+   "source": "results/modelling/e2_model_summary.csv",
+   "selector": "model=xgb, outer_roc_auc_mean",
+   "description": "E2 tuned xgb ROC-AUC"
+  },
+  "e2.xgb.e1_default_ap": {
+   "value": 0.04602648943116823,
+   "source": "results/modelling/e2_model_summary.csv",
+   "selector": "model=xgb, e1_default_ap_mean",
+   "description": "E1 default xgb AP"
+  },
+  "e3.logreg.fixed_0.5.recall_mean": {
+   "value": 0.0,
+   "source": "results/modelling/e3_summary.csv",
+   "selector": "set=primary, model=logreg, operating_point=fixed_0.5, column=recall_mean",
+   "description": "E3 logreg fixed_0.5 recall_mean"
+  },
+  "e3.logreg.fixed_0.5.precision_mean": {
+   "value": null,
+   "source": "results/modelling/e3_summary.csv",
+   "selector": "set=primary, model=logreg, operating_point=fixed_0.5, column=precision_mean",
+   "description": "E3 logreg fixed_0.5 precision_mean"
+  },
+  "e3.logreg.fixed_0.5.flagged_pct_mean": {
+   "value": 0.0,
+   "source": "results/modelling/e3_summary.csv",
+   "selector": "set=primary, model=logreg, operating_point=fixed_0.5, column=flagged_pct_mean",
+   "description": "E3 logreg fixed_0.5 flagged_pct_mean"
+  },
+  "e3.logreg.fixed_0.5.folds_flagging_nobody": {
+   "value": 5,
+   "source": "results/modelling/e3_summary.csv",
+   "selector": "set=primary, model=logreg, operating_point=fixed_0.5, column=folds_flagging_nobody",
+   "description": "E3 logreg fixed_0.5 folds_flagging_nobody"
+  },
+  "e3.logreg.recall_0.60.recall_mean": {
+   "value": 0.6252747252747254,
+   "source": "results/modelling/e3_summary.csv",
+   "selector": "set=primary, model=logreg, operating_point=recall_0.60, column=recall_mean",
+   "description": "E3 logreg recall_0.60 recall_mean"
+  },
+  "e3.logreg.recall_0.60.precision_mean": {
+   "value": 0.03412466827434704,
+   "source": "results/modelling/e3_summary.csv",
+   "selector": "set=primary, model=logreg, operating_point=recall_0.60, column=precision_mean",
+   "description": "E3 logreg recall_0.60 precision_mean"
+  },
+  "e3.logreg.recall_0.60.flagged_pct_mean": {
+   "value": 7.54358445749115,
+   "source": "results/modelling/e3_summary.csv",
+   "selector": "set=primary, model=logreg, operating_point=recall_0.60, column=flagged_pct_mean",
+   "description": "E3 logreg recall_0.60 flagged_pct_mean"
+  },
+  "e3.logreg.recall_0.60.folds_flagging_nobody": {
+   "value": 0,
+   "source": "results/modelling/e3_summary.csv",
+   "selector": "set=primary, model=logreg, operating_point=recall_0.60, column=folds_flagging_nobody",
+   "description": "E3 logreg recall_0.60 folds_flagging_nobody"
+  },
+  "e3.brf.fixed_0.5.recall_mean": {
+   "value": 0.782178690874343,
+   "source": "results/modelling/e3_summary.csv",
+   "selector": "set=primary, model=brf, operating_point=fixed_0.5, column=recall_mean",
+   "description": "E3 brf fixed_0.5 recall_mean"
+  },
+  "e3.brf.fixed_0.5.precision_mean": {
+   "value": 0.01992076936105206,
+   "source": "results/modelling/e3_summary.csv",
+   "selector": "set=primary, model=brf, operating_point=fixed_0.5, column=precision_mean",
+   "description": "E3 brf fixed_0.5 precision_mean"
+  },
+  "e3.brf.fixed_0.5.flagged_pct_mean": {
+   "value": 16.26047595572088,
+   "source": "results/modelling/e3_summary.csv",
+   "selector": "set=primary, model=brf, operating_point=fixed_0.5, column=flagged_pct_mean",
+   "description": "E3 brf fixed_0.5 flagged_pct_mean"
+  },
+  "e3.brf.fixed_0.5.folds_flagging_nobody": {
+   "value": 0,
+   "source": "results/modelling/e3_summary.csv",
+   "selector": "set=primary, model=brf, operating_point=fixed_0.5, column=folds_flagging_nobody",
+   "description": "E3 brf fixed_0.5 folds_flagging_nobody"
+  },
+  "e3.brf.recall_0.60.recall_mean": {
+   "value": 0.6015289058767319,
+   "source": "results/modelling/e3_summary.csv",
+   "selector": "set=primary, model=brf, operating_point=recall_0.60, column=recall_mean",
+   "description": "E3 brf recall_0.60 recall_mean"
+  },
+  "e3.brf.recall_0.60.precision_mean": {
+   "value": 0.03068899341548641,
+   "source": "results/modelling/e3_summary.csv",
+   "selector": "set=primary, model=brf, operating_point=recall_0.60, column=precision_mean",
+   "description": "E3 brf recall_0.60 precision_mean"
+  },
+  "e3.brf.recall_0.60.flagged_pct_mean": {
+   "value": 8.102899654909695,
+   "source": "results/modelling/e3_summary.csv",
+   "selector": "set=primary, model=brf, operating_point=recall_0.60, column=flagged_pct_mean",
+   "description": "E3 brf recall_0.60 flagged_pct_mean"
+  },
+  "e3.brf.recall_0.60.folds_flagging_nobody": {
+   "value": 0,
+   "source": "results/modelling/e3_summary.csv",
+   "selector": "set=primary, model=brf, operating_point=recall_0.60, column=folds_flagging_nobody",
+   "description": "E3 brf recall_0.60 folds_flagging_nobody"
+  },
+  "e3.xgb.fixed_0.5.recall_mean": {
+   "value": 0.017391304347826087,
+   "source": "results/modelling/e3_summary.csv",
+   "selector": "set=primary, model=xgb, operating_point=fixed_0.5, column=recall_mean",
+   "description": "E3 xgb fixed_0.5 recall_mean"
+  },
+  "e3.xgb.fixed_0.5.precision_mean": {
+   "value": 0.050314465408805034,
+   "source": "results/modelling/e3_summary.csv",
+   "selector": "set=primary, model=xgb, operating_point=fixed_0.5, column=precision_mean",
+   "description": "E3 xgb fixed_0.5 precision_mean"
+  },
+  "e3.xgb.fixed_0.5.flagged_pct_mean": {
+   "value": 0.14251781472684086,
+   "source": "results/modelling/e3_summary.csv",
+   "selector": "set=primary, model=xgb, operating_point=fixed_0.5, column=flagged_pct_mean",
+   "description": "E3 xgb fixed_0.5 flagged_pct_mean"
+  },
+  "e3.xgb.fixed_0.5.folds_flagging_nobody": {
+   "value": 4,
+   "source": "results/modelling/e3_summary.csv",
+   "selector": "set=primary, model=xgb, operating_point=fixed_0.5, column=folds_flagging_nobody",
+   "description": "E3 xgb fixed_0.5 folds_flagging_nobody"
+  },
+  "e3.xgb.recall_0.60.recall_mean": {
+   "value": 0.6101051122790253,
+   "source": "results/modelling/e3_summary.csv",
+   "selector": "set=primary, model=xgb, operating_point=recall_0.60, column=recall_mean",
+   "description": "E3 xgb recall_0.60 recall_mean"
+  },
+  "e3.xgb.recall_0.60.precision_mean": {
+   "value": 0.03160908077622655,
+   "source": "results/modelling/e3_summary.csv",
+   "selector": "set=primary, model=xgb, operating_point=recall_0.60, column=precision_mean",
+   "description": "E3 xgb recall_0.60 precision_mean"
+  },
+  "e3.xgb.recall_0.60.flagged_pct_mean": {
+   "value": 7.937973378747816,
+   "source": "results/modelling/e3_summary.csv",
+   "selector": "set=primary, model=xgb, operating_point=recall_0.60, column=flagged_pct_mean",
+   "description": "E3 xgb recall_0.60 flagged_pct_mean"
+  },
+  "e3.xgb.recall_0.60.folds_flagging_nobody": {
+   "value": 0,
+   "source": "results/modelling/e3_summary.csv",
+   "selector": "set=primary, model=xgb, operating_point=recall_0.60, column=folds_flagging_nobody",
+   "description": "E3 xgb recall_0.60 folds_flagging_nobody"
+  },
+  "rare.strategies": {
+   "value": 14,
+   "source": "results/rare_event_v1/strategy_summary.csv",
+   "selector": "strategies except majority, rule and the regional ablation",
+   "description": "imbalance strategies"
+  },
+  "rare.ap_min": {
+   "value": 0.021053930292476274,
+   "source": "results/rare_event_v1/strategy_summary.csv",
+   "selector": "min ap_mean",
+   "description": "lowest strategy AP"
+  },
+  "rare.ap_max": {
+   "value": 0.02440790539491321,
+   "source": "results/rare_event_v1/strategy_summary.csv",
+   "selector": "max ap_mean",
+   "description": "highest strategy AP"
+  },
+  "rare.best": {
+   "value": "lr_unweighted",
+   "source": "results/rare_event_v1/strategy_summary.csv",
+   "selector": "argmax ap_mean",
+   "description": "highest-AP strategy"
+  },
+  "rare.roc_min": {
+   "value": 0.8353043863255482,
+   "source": "results/rare_event_v1/strategy_summary.csv",
+   "selector": "min roc_auc_mean",
+   "description": "lowest strategy ROC-AUC"
+  },
+  "rare.roc_max": {
+   "value": 0.8551206357854394,
+   "source": "results/rare_event_v1/strategy_summary.csv",
+   "selector": "max roc_auc_mean",
+   "description": "highest strategy ROC-AUC"
+  },
+  "regional.roc_auc": {
+   "value": 0.8559561385364721,
+   "source": "results/rare_event_v1/strategy_summary.csv",
+   "selector": "strategy=lr_reduced_regional",
+   "description": "regional ablation ROC-AUC"
+  },
+  "rare.lr_balanced.ap_mean": {
+   "value": 0.02287810846432625,
+   "source": "results/rare_event_v1/strategy_summary.csv",
+   "selector": "strategy=lr_balanced, column=ap_mean",
+   "description": "rare-event study, lr_balanced, ap_mean"
+  },
+  "rare.lr_balanced.log_loss_mean": {
+   "value": 0.4766708732289273,
+   "source": "results/rare_event_v1/strategy_summary.csv",
+   "selector": "strategy=lr_balanced, column=log_loss_mean",
+   "description": "rare-event study, lr_balanced, log_loss_mean"
+  },
+  "rare.lr_balanced.oe_ratio_mean": {
+   "value": 0.014047033342428737,
+   "source": "results/rare_event_v1/strategy_summary.csv",
+   "selector": "strategy=lr_balanced, column=oe_ratio_mean",
+   "description": "rare-event study, lr_balanced, oe_ratio_mean"
+  },
+  "rare.lr_ros_1to1.ap_mean": {
+   "value": 0.02301031445477131,
+   "source": "results/rare_event_v1/strategy_summary.csv",
+   "selector": "strategy=lr_ros_1to1, column=ap_mean",
+   "description": "rare-event study, lr_ros_1to1, ap_mean"
+  },
+  "rare.lr_ros_1to1.log_loss_mean": {
+   "value": 0.47683956841149494,
+   "source": "results/rare_event_v1/strategy_summary.csv",
+   "selector": "strategy=lr_ros_1to1, column=log_loss_mean",
+   "description": "rare-event study, lr_ros_1to1, log_loss_mean"
+  },
+  "rare.lr_ros_1to1.oe_ratio_mean": {
+   "value": 0.014035563113049203,
+   "source": "results/rare_event_v1/strategy_summary.csv",
+   "selector": "strategy=lr_ros_1to1, column=oe_ratio_mean",
+   "description": "rare-event study, lr_ros_1to1, oe_ratio_mean"
+  },
+  "rare.lr_w5.ap_mean": {
+   "value": 0.024278976424807013,
+   "source": "results/rare_event_v1/strategy_summary.csv",
+   "selector": "strategy=lr_w5, column=ap_mean",
+   "description": "rare-event study, lr_w5, ap_mean"
+  },
+  "rare.lr_w5.log_loss_mean": {
+   "value": 0.03226567006397078,
+   "source": "results/rare_event_v1/strategy_summary.csv",
+   "selector": "strategy=lr_w5, column=log_loss_mean",
+   "description": "rare-event study, lr_w5, log_loss_mean"
+  },
+  "rare.lr_w5.oe_ratio_mean": {
+   "value": 0.21335536430659136,
+   "source": "results/rare_event_v1/strategy_summary.csv",
+   "selector": "strategy=lr_w5, column=oe_ratio_mean",
+   "description": "rare-event study, lr_w5, oe_ratio_mean"
+  },
+  "rare.lr_balanced_sigmoid.ap_mean": {
+   "value": 0.02275107354940649,
+   "source": "results/rare_event_v1/strategy_summary.csv",
+   "selector": "strategy=lr_balanced_sigmoid, column=ap_mean",
+   "description": "rare-event study, lr_balanced_sigmoid, ap_mean"
+  },
+  "rare.lr_balanced_sigmoid.log_loss_mean": {
+   "value": 0.023050305891375782,
+   "source": "results/rare_event_v1/strategy_summary.csv",
+   "selector": "strategy=lr_balanced_sigmoid, column=log_loss_mean",
+   "description": "rare-event study, lr_balanced_sigmoid, log_loss_mean"
+  },
+  "rare.lr_balanced_sigmoid.oe_ratio_mean": {
+   "value": 0.998289557432447,
+   "source": "results/rare_event_v1/strategy_summary.csv",
+   "selector": "strategy=lr_balanced_sigmoid, column=oe_ratio_mean",
+   "description": "rare-event study, lr_balanced_sigmoid, oe_ratio_mean"
+  },
+  "rare.majority.ap_mean": {
+   "value": 0.004114193519472952,
+   "source": "results/rare_event_v1/strategy_summary.csv",
+   "selector": "strategy=majority, column=ap_mean",
+   "description": "rare-event study, majority, ap_mean"
+  },
+  "rare.majority.log_loss_mean": {
+   "value": 0.026706291116709448,
+   "source": "results/rare_event_v1/strategy_summary.csv",
+   "selector": "strategy=majority, column=log_loss_mean",
+   "description": "rare-event study, majority, log_loss_mean"
+  },
+  "rare.majority.oe_ratio_mean": {
+   "value": 1.0000059234687833,
+   "source": "results/rare_event_v1/strategy_summary.csv",
+   "selector": "strategy=majority, column=oe_ratio_mean",
+   "description": "rare-event study, majority, oe_ratio_mean"
+  },
+  "regional.ap_diff_mean": {
+   "value": 0.0011987270639907605,
+   "source": "results/rare_event_v1/paired_nadeau_bengio.csv",
+   "selector": "strategy=lr_reduced_regional, column=ap_diff_mean",
+   "description": "regional ablation vs final_v1 spec, ap_diff_mean"
+  },
+  "regional.ap_nb_lo": {
+   "value": -0.0009004471652763314,
+   "source": "results/rare_event_v1/paired_nadeau_bengio.csv",
+   "selector": "strategy=lr_reduced_regional, column=ap_nb_lo",
+   "description": "regional ablation vs final_v1 spec, ap_nb_lo"
+  },
+  "regional.ap_nb_hi": {
+   "value": 0.0032979012932578527,
+   "source": "results/rare_event_v1/paired_nadeau_bengio.csv",
+   "selector": "strategy=lr_reduced_regional, column=ap_nb_hi",
+   "description": "regional ablation vs final_v1 spec, ap_nb_hi"
+  },
+  "regional.ap_folds_better": {
+   "value": 19,
+   "source": "results/rare_event_v1/paired_nadeau_bengio.csv",
+   "selector": "strategy=lr_reduced_regional, column=ap_folds_better",
+   "description": "regional ablation vs final_v1 spec, ap_folds_better"
+  },
+  "regional.log_loss_diff_mean": {
+   "value": -3.64451178079947e-05,
+   "source": "results/rare_event_v1/paired_nadeau_bengio.csv",
+   "selector": "strategy=lr_reduced_regional, column=log_loss_diff_mean",
+   "description": "regional ablation vs final_v1 spec, log_loss_diff_mean"
+  },
+  "perm.rep0.top2": {
+   "value": "age, smoking_status",
+   "source": "results/rare_event_v1/permutation_importance_final_v1.csv",
+   "selector": "two largest ap_drop_mean",
+   "description": "top two fields by permutation importance (repetition-0 folds)"
+  },
+  "spline.max_abs_ap_diff": {
+   "value": 0.00036796230369330954,
+   "source": "results/experimental_v2/age_spline_summary.csv",
+   "selector": "max |ap_mean - linear|",
+   "description": "spline AP spread"
+  },
+  "spline.max_abs_roc_diff": {
+   "value": 0.0018053443241787814,
+   "source": "results/experimental_v2/age_spline_summary.csv",
+   "selector": "max |roc_auc_mean - linear|",
+   "description": "spline ROC-AUC spread"
+  },
+  "spline.rcs3.log_loss_diff": {
+   "value": 4.6161247071325876e-05,
+   "source": "results/experimental_v2/age_spline_summary.csv",
+   "selector": "candidate=rcs3",
+   "description": "rcs3 log-loss minus linear"
+  },
+  "spline.rcs4.log_loss_diff": {
+   "value": 2.8902775530064706e-05,
+   "source": "results/experimental_v2/age_spline_summary.csv",
+   "selector": "candidate=rcs4",
+   "description": "rcs4 log-loss minus linear"
+  },
+  "spline.rcs5.log_loss_diff": {
+   "value": 1.1500664358722185e-05,
+   "source": "results/experimental_v2/age_spline_summary.csv",
+   "selector": "candidate=rcs5",
+   "description": "rcs5 log-loss minus linear"
+  },
+  "spline.rcs5.oe_18_49": {
+   "value": 0.5225429095143734,
+   "source": "results/experimental_v2/age_spline_age_bands.csv",
+   "selector": "candidate=rcs5, age_band=18-49",
+   "description": "O/E at 18-49 with a 5-knot spline"
+  },
+  "v3.specifications": {
+   "value": 6,
+   "source": "results/experimental_v3/spec_summary.csv",
+   "selector": "strategies except linear",
+   "description": "v3 specifications"
+  },
+  "v3.max_abs_roc_diff": {
+   "value": 0.0025281369432630374,
+   "source": "results/experimental_v3/spec_summary.csv",
+   "selector": "max |roc_auc_mean - linear|",
+   "description": "v3 ROC-AUC spread"
+  },
+  "v3.age_x_smoking.ap_diff_mean": {
+   "value": 0.0001498044831482072,
+   "source": "results/experimental_v3/spec_summary.csv",
+   "selector": "strategy=age_x_smoking, column=ap_diff_mean",
+   "description": "age x smoking interaction, ap_diff_mean"
+  },
+  "v3.age_x_smoking.ap_nb_lo": {
+   "value": -0.00025528370664555894,
+   "source": "results/experimental_v3/spec_summary.csv",
+   "selector": "strategy=age_x_smoking, column=ap_nb_lo",
+   "description": "age x smoking interaction, ap_nb_lo"
+  },
+  "v3.age_x_smoking.ap_nb_hi": {
+   "value": 0.0005548926729419733,
+   "source": "results/experimental_v3/spec_summary.csv",
+   "selector": "strategy=age_x_smoking, column=ap_nb_hi",
+   "description": "age x smoking interaction, ap_nb_hi"
+  },
+  "v3.age_x_smoking.log_loss_diff_mean": {
+   "value": 3.660832880456669e-05,
+   "source": "results/experimental_v3/spec_summary.csv",
+   "selector": "strategy=age_x_smoking, column=log_loss_diff_mean",
+   "description": "age x smoking interaction, log_loss_diff_mean"
+  },
+  "v3.age_x_smoking.oe_18_49": {
+   "value": 0.4065686136912057,
+   "source": "results/experimental_v3/spec_age_bands.csv",
+   "selector": "strategy=age_x_smoking, age_band=18-49",
+   "description": "O/E at 18-49 with the age x smoking term"
+  },
+  "ageband.18_49.n": {
+   "value": 48662,
+   "source": "results/experimental_v4/age_band_boundary_sensitivity.csv",
+   "selector": "scheme=report, age_band=18-49, column=n",
+   "description": "final_v1 training OOF, ages 18-49, n (mean over 5 repetitions)"
+  },
+  "ageband.18_49.cases": {
+   "value": 14,
+   "source": "results/experimental_v4/age_band_boundary_sensitivity.csv",
+   "selector": "scheme=report, age_band=18-49, column=cases",
+   "description": "final_v1 training OOF, ages 18-49, cases (mean over 5 repetitions)"
+  },
+  "ageband.18_49.expected": {
+   "value": 34.463800485034696,
+   "source": "results/experimental_v4/age_band_boundary_sensitivity.csv",
+   "selector": "scheme=report, age_band=18-49, column=expected",
+   "description": "final_v1 training OOF, ages 18-49, expected (mean over 5 repetitions)"
+  },
+  "ageband.18_49.oe": {
+   "value": 0.4062586720301182,
+   "source": "results/experimental_v4/age_band_boundary_sensitivity.csv",
+   "selector": "scheme=report, age_band=18-49, column=oe",
+   "description": "final_v1 training OOF, ages 18-49, oe (mean over 5 repetitions)"
+  },
+  "ageband.18_49.oe_lo": {
+   "value": 0.22210539641864252,
+   "source": "results/experimental_v4/age_band_boundary_sensitivity.csv",
+   "selector": "scheme=report, age_band=18-49, column=oe_lo",
+   "description": "final_v1 training OOF, ages 18-49, oe_lo (mean over 5 repetitions)"
+  },
+  "ageband.18_49.oe_hi": {
+   "value": 0.6816330202462526,
+   "source": "results/experimental_v4/age_band_boundary_sensitivity.csv",
+   "selector": "scheme=report, age_band=18-49, column=oe_hi",
+   "description": "final_v1 training OOF, ages 18-49, oe_hi (mean over 5 repetitions)"
+  },
+  "ageband.18_49.oe_min_over_reps": {
+   "value": 0.4002624598866351,
+   "source": "results/experimental_v4/age_band_boundary_sensitivity.csv",
+   "selector": "scheme=report, age_band=18-49, column=oe_min_over_reps",
+   "description": "final_v1 training OOF, ages 18-49, oe_min_over_reps (mean over 5 repetitions)"
+  },
+  "ageband.18_49.oe_max_over_reps": {
+   "value": 0.41210082731550357,
+   "source": "results/experimental_v4/age_band_boundary_sensitivity.csv",
+   "selector": "scheme=report, age_band=18-49, column=oe_max_over_reps",
+   "description": "final_v1 training OOF, ages 18-49, oe_max_over_reps (mean over 5 repetitions)"
+  },
+  "ageband.50_64.n": {
+   "value": 28379,
+   "source": "results/experimental_v4/age_band_boundary_sensitivity.csv",
+   "selector": "scheme=report, age_band=50-64, column=n",
+   "description": "final_v1 training OOF, ages 50-64, n (mean over 5 repetitions)"
+  },
+  "ageband.50_64.cases": {
+   "value": 99,
+   "source": "results/experimental_v4/age_band_boundary_sensitivity.csv",
+   "selector": "scheme=report, age_band=50-64, column=cases",
+   "description": "final_v1 training OOF, ages 50-64, cases (mean over 5 repetitions)"
+  },
+  "ageband.50_64.expected": {
+   "value": 90.66428580532997,
+   "source": "results/experimental_v4/age_band_boundary_sensitivity.csv",
+   "selector": "scheme=report, age_band=50-64, column=expected",
+   "description": "final_v1 training OOF, ages 50-64, expected (mean over 5 repetitions)"
+  },
+  "ageband.50_64.oe": {
+   "value": 1.0919649259882838,
+   "source": "results/experimental_v4/age_band_boundary_sensitivity.csv",
+   "selector": "scheme=report, age_band=50-64, column=oe",
+   "description": "final_v1 training OOF, ages 50-64, oe (mean over 5 repetitions)"
+  },
+  "ageband.50_64.oe_lo": {
+   "value": 0.8874952089354288,
+   "source": "results/experimental_v4/age_band_boundary_sensitivity.csv",
+   "selector": "scheme=report, age_band=50-64, column=oe_lo",
+   "description": "final_v1 training OOF, ages 50-64, oe_lo (mean over 5 repetitions)"
+  },
+  "ageband.50_64.oe_hi": {
+   "value": 1.3294281162901023,
+   "source": "results/experimental_v4/age_band_boundary_sensitivity.csv",
+   "selector": "scheme=report, age_band=50-64, column=oe_hi",
+   "description": "final_v1 training OOF, ages 50-64, oe_hi (mean over 5 repetitions)"
+  },
+  "ageband.50_64.oe_min_over_reps": {
+   "value": 1.0829334760428067,
+   "source": "results/experimental_v4/age_band_boundary_sensitivity.csv",
+   "selector": "scheme=report, age_band=50-64, column=oe_min_over_reps",
+   "description": "final_v1 training OOF, ages 50-64, oe_min_over_reps (mean over 5 repetitions)"
+  },
+  "ageband.50_64.oe_max_over_reps": {
+   "value": 1.0982844039091482,
+   "source": "results/experimental_v4/age_band_boundary_sensitivity.csv",
+   "selector": "scheme=report, age_band=50-64, column=oe_max_over_reps",
+   "description": "final_v1 training OOF, ages 50-64, oe_max_over_reps (mean over 5 repetitions)"
+  },
+  "ageband.65_74.n": {
+   "value": 19488,
+   "source": "results/experimental_v4/age_band_boundary_sensitivity.csv",
+   "selector": "scheme=report, age_band=65-74, column=n",
+   "description": "final_v1 training OOF, ages 65-74, n (mean over 5 repetitions)"
+  },
+  "ageband.65_74.cases": {
+   "value": 159,
+   "source": "results/experimental_v4/age_band_boundary_sensitivity.csv",
+   "selector": "scheme=report, age_band=65-74, column=cases",
+   "description": "final_v1 training OOF, ages 65-74, cases (mean over 5 repetitions)"
+  },
+  "ageband.65_74.expected": {
+   "value": 132.9073996859291,
+   "source": "results/experimental_v4/age_band_boundary_sensitivity.csv",
+   "selector": "scheme=report, age_band=65-74, column=expected",
+   "description": "final_v1 training OOF, ages 65-74, expected (mean over 5 repetitions)"
+  },
+  "ageband.65_74.oe": {
+   "value": 1.1963287703161036,
+   "source": "results/experimental_v4/age_band_boundary_sensitivity.csv",
+   "selector": "scheme=report, age_band=65-74, column=oe",
+   "description": "final_v1 training OOF, ages 65-74, oe (mean over 5 repetitions)"
+  },
+  "ageband.65_74.oe_lo": {
+   "value": 1.0176028080575128,
+   "source": "results/experimental_v4/age_band_boundary_sensitivity.csv",
+   "selector": "scheme=report, age_band=65-74, column=oe_lo",
+   "description": "final_v1 training OOF, ages 65-74, oe_lo (mean over 5 repetitions)"
+  },
+  "ageband.65_74.oe_hi": {
+   "value": 1.3974094401332977,
+   "source": "results/experimental_v4/age_band_boundary_sensitivity.csv",
+   "selector": "scheme=report, age_band=65-74, column=oe_hi",
+   "description": "final_v1 training OOF, ages 65-74, oe_hi (mean over 5 repetitions)"
+  },
+  "ageband.65_74.oe_min_over_reps": {
+   "value": 1.1931658076096188,
+   "source": "results/experimental_v4/age_band_boundary_sensitivity.csv",
+   "selector": "scheme=report, age_band=65-74, column=oe_min_over_reps",
+   "description": "final_v1 training OOF, ages 65-74, oe_min_over_reps (mean over 5 repetitions)"
+  },
+  "ageband.65_74.oe_max_over_reps": {
+   "value": 1.2008089435571792,
+   "source": "results/experimental_v4/age_band_boundary_sensitivity.csv",
+   "selector": "scheme=report, age_band=65-74, column=oe_max_over_reps",
+   "description": "final_v1 training OOF, ages 65-74, oe_max_over_reps (mean over 5 repetitions)"
+  },
+  "ageband.75_85.n": {
+   "value": 14762,
+   "source": "results/experimental_v4/age_band_boundary_sensitivity.csv",
+   "selector": "scheme=report, age_band=75-85, column=n",
+   "description": "final_v1 training OOF, ages 75-85, n (mean over 5 repetitions)"
+  },
+  "ageband.75_85.cases": {
+   "value": 186,
+   "source": "results/experimental_v4/age_band_boundary_sensitivity.csv",
+   "selector": "scheme=report, age_band=75-85, column=cases",
+   "description": "final_v1 training OOF, ages 75-85, cases (mean over 5 repetitions)"
+  },
+  "ageband.75_85.expected": {
+   "value": 201.55937306897022,
+   "source": "results/experimental_v4/age_band_boundary_sensitivity.csv",
+   "selector": "scheme=report, age_band=75-85, column=expected",
+   "description": "final_v1 training OOF, ages 75-85, expected (mean over 5 repetitions)"
+  },
+  "ageband.75_85.oe": {
+   "value": 0.9228058445980418,
+   "source": "results/experimental_v4/age_band_boundary_sensitivity.csv",
+   "selector": "scheme=report, age_band=75-85, column=oe",
+   "description": "final_v1 training OOF, ages 75-85, oe (mean over 5 repetitions)"
+  },
+  "ageband.75_85.oe_lo": {
+   "value": 0.7949478025627059,
+   "source": "results/experimental_v4/age_band_boundary_sensitivity.csv",
+   "selector": "scheme=report, age_band=75-85, column=oe_lo",
+   "description": "final_v1 training OOF, ages 75-85, oe_lo (mean over 5 repetitions)"
+  },
+  "ageband.75_85.oe_hi": {
+   "value": 1.065376027779107,
+   "source": "results/experimental_v4/age_band_boundary_sensitivity.csv",
+   "selector": "scheme=report, age_band=75-85, column=oe_hi",
+   "description": "final_v1 training OOF, ages 75-85, oe_hi (mean over 5 repetitions)"
+  },
+  "ageband.75_85.oe_min_over_reps": {
+   "value": 0.9220001781932189,
+   "source": "results/experimental_v4/age_band_boundary_sensitivity.csv",
+   "selector": "scheme=report, age_band=75-85, column=oe_min_over_reps",
+   "description": "final_v1 training OOF, ages 75-85, oe_min_over_reps (mean over 5 repetitions)"
+  },
+  "ageband.75_85.oe_max_over_reps": {
+   "value": 0.9245087108270484,
+   "source": "results/experimental_v4/age_band_boundary_sensitivity.csv",
+   "selector": "scheme=report, age_band=75-85, column=oe_max_over_reps",
+   "description": "final_v1 training OOF, ages 75-85, oe_max_over_reps (mean over 5 repetitions)"
+  },
+  "ageband.schemes": {
+   "value": 5,
+   "source": "results/experimental_v4/age_band_boundary_sensitivity.csv",
+   "selector": "distinct schemes",
+   "description": "band schemes tested"
+  },
+  "ageband.schemes_with_young_overprediction": {
+   "value": 4,
+   "source": "results/experimental_v4/age_band_boundary_sensitivity.csv",
+   "selector": "schemes whose youngest band has an O/E interval below 1",
+   "description": "persistence of the young-age over-prediction"
+  },
+  "ageband.bands_excluding_1": {
+   "value": 13,
+   "source": "results/experimental_v4/age_band_boundary_sensitivity.csv",
+   "selector": "rows with interval_excludes_1",
+   "description": "band x scheme cells with O/E interval excluding 1"
+  },
+  "ageband.other.xgb_reduced.oe_18_49": {
+   "value": 0.9719605265687694,
+   "source": "results/experimental_v4/age_band_other_models.csv",
+   "selector": "model=xgb_reduced, age_band=18-49",
+   "description": "O/E at 18-49 for saved CV model xgb_reduced"
+  },
+  "ageband.other.xgb_full.oe_18_49": {
+   "value": 1.0008423514280218,
+   "source": "results/experimental_v4/age_band_other_models.csv",
+   "selector": "model=xgb_full, age_band=18-49",
+   "description": "O/E at 18-49 for saved CV model xgb_full"
+  },
+  "ageband.other.logreg_full.oe_18_49": {
+   "value": 0.39202816201563284,
+   "source": "results/experimental_v4/age_band_other_models.csv",
+   "selector": "model=logreg_full, age_band=18-49",
+   "description": "O/E at 18-49 for saved CV model logreg_full"
+  },
+  "ageband.other.logreg_age_only.oe_18_49": {
+   "value": 0.4121622232914731,
+   "source": "results/experimental_v4/age_band_other_models.csv",
+   "selector": "model=logreg_age_only, age_band=18-49",
+   "description": "O/E at 18-49 for saved CV model logreg_age_only"
+  },
+  "v4.candidates": {
+   "value": 2,
+   "source": "results/experimental_v4/ageband_candidates_summary.csv",
+   "selector": "strategies except linear",
+   "description": "v4 candidates"
+  },
+  "v4.max_abs_roc_diff": {
+   "value": 0.0010705150011631748,
+   "source": "results/experimental_v4/ageband_candidates_summary.csv",
+   "selector": "max |roc_auc_mean - linear|",
+   "description": "v4 ROC-AUC spread"
+  },
+  "v4.band4.ap_diff_mean": {
+   "value": -0.0002554501222418848,
+   "source": "results/experimental_v4/ageband_candidates_summary.csv",
+   "selector": "strategy=band4, column=ap_diff_mean",
+   "description": "age-band indicator candidate band4, ap_diff_mean"
+  },
+  "v4.band4.ap_nb_lo": {
+   "value": -0.0022551192490168127,
+   "source": "results/experimental_v4/ageband_candidates_summary.csv",
+   "selector": "strategy=band4, column=ap_nb_lo",
+   "description": "age-band indicator candidate band4, ap_nb_lo"
+  },
+  "v4.band4.ap_nb_hi": {
+   "value": 0.001744219004533043,
+   "source": "results/experimental_v4/ageband_candidates_summary.csv",
+   "selector": "strategy=band4, column=ap_nb_hi",
+   "description": "age-band indicator candidate band4, ap_nb_hi"
+  },
+  "v4.band4.log_loss_diff_mean": {
+   "value": -3.3770082791170774e-06,
+   "source": "results/experimental_v4/ageband_candidates_summary.csv",
+   "selector": "strategy=band4, column=log_loss_diff_mean",
+   "description": "age-band indicator candidate band4, log_loss_diff_mean"
+  },
+  "v4.band4.log_loss_nb_lo": {
+   "value": -0.00013875472067132513,
+   "source": "results/experimental_v4/ageband_candidates_summary.csv",
+   "selector": "strategy=band4, column=log_loss_nb_lo",
+   "description": "age-band indicator candidate band4, log_loss_nb_lo"
+  },
+  "v4.band4.log_loss_nb_hi": {
+   "value": 0.00013200070411309098,
+   "source": "results/experimental_v4/ageband_candidates_summary.csv",
+   "selector": "strategy=band4, column=log_loss_nb_hi",
+   "description": "age-band indicator candidate band4, log_loss_nb_hi"
+  },
+  "v4.band4.log_loss_folds_better": {
+   "value": 15.0,
+   "source": "results/experimental_v4/ageband_candidates_summary.csv",
+   "selector": "strategy=band4, column=log_loss_folds_better",
+   "description": "age-band indicator candidate band4, log_loss_folds_better"
+  },
+  "v4.band4.cal_slope_mean": {
+   "value": 0.9554452930668426,
+   "source": "results/experimental_v4/ageband_candidates_summary.csv",
+   "selector": "strategy=band4, column=cal_slope_mean",
+   "description": "age-band indicator candidate band4, cal_slope_mean"
+  },
+  "v4.decade.ap_diff_mean": {
+   "value": 3.936320419421907e-05,
+   "source": "results/experimental_v4/ageband_candidates_summary.csv",
+   "selector": "strategy=decade, column=ap_diff_mean",
+   "description": "age-band indicator candidate decade, ap_diff_mean"
+  },
+  "v4.decade.ap_nb_lo": {
+   "value": -0.0025515697945090177,
+   "source": "results/experimental_v4/ageband_candidates_summary.csv",
+   "selector": "strategy=decade, column=ap_nb_lo",
+   "description": "age-band indicator candidate decade, ap_nb_lo"
+  },
+  "v4.decade.ap_nb_hi": {
+   "value": 0.0026302962028974556,
+   "source": "results/experimental_v4/ageband_candidates_summary.csv",
+   "selector": "strategy=decade, column=ap_nb_hi",
+   "description": "age-band indicator candidate decade, ap_nb_hi"
+  },
+  "v4.decade.log_loss_diff_mean": {
+   "value": -4.6029012455374855e-05,
+   "source": "results/experimental_v4/ageband_candidates_summary.csv",
+   "selector": "strategy=decade, column=log_loss_diff_mean",
+   "description": "age-band indicator candidate decade, log_loss_diff_mean"
+  },
+  "v4.decade.log_loss_nb_lo": {
+   "value": -0.0002002207155847304,
+   "source": "results/experimental_v4/ageband_candidates_summary.csv",
+   "selector": "strategy=decade, column=log_loss_nb_lo",
+   "description": "age-band indicator candidate decade, log_loss_nb_lo"
+  },
+  "v4.decade.log_loss_nb_hi": {
+   "value": 0.00010816269067398067,
+   "source": "results/experimental_v4/ageband_candidates_summary.csv",
+   "selector": "strategy=decade, column=log_loss_nb_hi",
+   "description": "age-band indicator candidate decade, log_loss_nb_hi"
+  },
+  "v4.decade.log_loss_folds_better": {
+   "value": 18.0,
+   "source": "results/experimental_v4/ageband_candidates_summary.csv",
+   "selector": "strategy=decade, column=log_loss_folds_better",
+   "description": "age-band indicator candidate decade, log_loss_folds_better"
+  },
+  "v4.decade.cal_slope_mean": {
+   "value": 0.961895847444043,
+   "source": "results/experimental_v4/ageband_candidates_summary.csv",
+   "selector": "strategy=decade, column=cal_slope_mean",
+   "description": "age-band indicator candidate decade, cal_slope_mean"
+  },
+  "v4.band4.oe_18_49": {
+   "value": 0.8424703988869332,
+   "source": "results/experimental_v4/ageband_candidates_bands.csv",
+   "selector": "strategy=band4, scheme=report (18-49/50-64/65-74/75-85), age_band=18-49",
+   "description": "O/E of candidate band4 at ages 18-49"
+  },
+  "v4.band4.oe_30_39": {
+   "value": 0.6835040874954448,
+   "source": "results/experimental_v4/ageband_candidates_bands.csv",
+   "selector": "strategy=band4, scheme=ten-year, age_band=30-39",
+   "description": "O/E of candidate band4 at ages 30-39"
+  },
+  "v4.decade.oe_18_49": {
+   "value": 0.8611145390092666,
+   "source": "results/experimental_v4/ageband_candidates_bands.csv",
+   "selector": "strategy=decade, scheme=report (18-49/50-64/65-74/75-85), age_band=18-49",
+   "description": "O/E of candidate decade at ages 18-49"
+  },
+  "v4.decade.oe_30_39": {
+   "value": 0.7477506616223948,
+   "source": "results/experimental_v4/ageband_candidates_bands.csv",
+   "selector": "strategy=decade, scheme=ten-year, age_band=30-39",
+   "description": "O/E of candidate decade at ages 30-39"
+  },
+  "income.high.n": {
+   "value": 47641,
+   "source": "results/experimental_v4/subgroup_decisions.csv",
+   "selector": "variable=income_group, level=High, column=n",
+   "description": "income High, n (rep 0)"
+  },
+  "income.high.cases": {
+   "value": 122,
+   "source": "results/experimental_v4/subgroup_decisions.csv",
+   "selector": "variable=income_group, level=High, column=cases",
+   "description": "income High, cases (rep 0)"
+  },
+  "income.high.tp": {
+   "value": 53,
+   "source": "results/experimental_v4/subgroup_decisions.csv",
+   "selector": "variable=income_group, level=High, column=tp",
+   "description": "income High, tp (rep 0)"
+  },
+  "income.high.fn": {
+   "value": 69,
+   "source": "results/experimental_v4/subgroup_decisions.csv",
+   "selector": "variable=income_group, level=High, column=fn",
+   "description": "income High, fn (rep 0)"
+  },
+  "income.high.recall": {
+   "value": 0.4344262295081967,
+   "source": "results/experimental_v4/subgroup_decisions.csv",
+   "selector": "variable=income_group, level=High, column=recall",
+   "description": "income High, recall (rep 0)"
+  },
+  "income.high.recall_lo": {
+   "value": 0.34979916036936143,
+   "source": "results/experimental_v4/subgroup_decisions.csv",
+   "selector": "variable=income_group, level=High, column=recall_lo",
+   "description": "income High, recall_lo (rep 0)"
+  },
+  "income.high.recall_hi": {
+   "value": 0.5230568745189426,
+   "source": "results/experimental_v4/subgroup_decisions.csv",
+   "selector": "variable=income_group, level=High, column=recall_hi",
+   "description": "income High, recall_hi (rep 0)"
+  },
+  "income.high.precision": {
+   "value": 0.018132056106739652,
+   "source": "results/experimental_v4/subgroup_decisions.csv",
+   "selector": "variable=income_group, level=High, column=precision",
+   "description": "income High, precision (rep 0)"
+  },
+  "income.high.specificity": {
+   "value": 0.9396031061259706,
+   "source": "results/experimental_v4/subgroup_decisions.csv",
+   "selector": "variable=income_group, level=High, column=specificity",
+   "description": "income High, specificity (rep 0)"
+  },
+  "income.high.flagged_pct": {
+   "value": 6.1354715476165484,
+   "source": "results/experimental_v4/subgroup_decisions.csv",
+   "selector": "variable=income_group, level=High, column=flagged_pct",
+   "description": "income High, flagged_pct (rep 0)"
+  },
+  "income.high.oe": {
+   "value": 1.0089936875411991,
+   "source": "results/experimental_v4/subgroup_decisions.csv",
+   "selector": "variable=income_group, level=High, column=oe",
+   "description": "income High, oe (rep 0)"
+  },
+  "income.high.roc_auc": {
+   "value": 0.8521418869898114,
+   "source": "results/experimental_v4/subgroup_decisions.csv",
+   "selector": "variable=income_group, level=High, column=roc_auc",
+   "description": "income High, roc_auc (rep 0)"
+  },
+  "income.high.recall_min_over_reps": {
+   "value": 0.4016393442622951,
+   "source": "results/experimental_v4/subgroup_decisions.csv",
+   "selector": "variable=income_group, level=High, column=recall_min_over_reps",
+   "description": "income High, recall_min_over_reps (rep 0)"
+  },
+  "income.high.recall_max_over_reps": {
+   "value": 0.4344262295081967,
+   "source": "results/experimental_v4/subgroup_decisions.csv",
+   "selector": "variable=income_group, level=High, column=recall_max_over_reps",
+   "description": "income High, recall_max_over_reps (rep 0)"
+  },
+  "income.middle.n": {
+   "value": 32896,
+   "source": "results/experimental_v4/subgroup_decisions.csv",
+   "selector": "variable=income_group, level=Middle, column=n",
+   "description": "income Middle, n (rep 0)"
+  },
+  "income.middle.cases": {
+   "value": 145,
+   "source": "results/experimental_v4/subgroup_decisions.csv",
+   "selector": "variable=income_group, level=Middle, column=cases",
+   "description": "income Middle, cases (rep 0)"
+  },
+  "income.middle.tp": {
+   "value": 93,
+   "source": "results/experimental_v4/subgroup_decisions.csv",
+   "selector": "variable=income_group, level=Middle, column=tp",
+   "description": "income Middle, tp (rep 0)"
+  },
+  "income.middle.fn": {
+   "value": 52,
+   "source": "results/experimental_v4/subgroup_decisions.csv",
+   "selector": "variable=income_group, level=Middle, column=fn",
+   "description": "income Middle, fn (rep 0)"
+  },
+  "income.middle.recall": {
+   "value": 0.6413793103448275,
+   "source": "results/experimental_v4/subgroup_decisions.csv",
+   "selector": "variable=income_group, level=Middle, column=recall",
+   "description": "income Middle, recall (rep 0)"
+  },
+  "income.middle.recall_lo": {
+   "value": 0.5605945908864594,
+   "source": "results/experimental_v4/subgroup_decisions.csv",
+   "selector": "variable=income_group, level=Middle, column=recall_lo",
+   "description": "income Middle, recall_lo (rep 0)"
+  },
+  "income.middle.recall_hi": {
+   "value": 0.7148660330251351,
+   "source": "results/experimental_v4/subgroup_decisions.csv",
+   "selector": "variable=income_group, level=Middle, column=recall_hi",
+   "description": "income Middle, recall_hi (rep 0)"
+  },
+  "income.middle.precision": {
+   "value": 0.020588886429045827,
+   "source": "results/experimental_v4/subgroup_decisions.csv",
+   "selector": "variable=income_group, level=Middle, column=precision",
+   "description": "income Middle, precision (rep 0)"
+  },
+  "income.middle.specificity": {
+   "value": 0.8649201551097676,
+   "source": "results/experimental_v4/subgroup_decisions.csv",
+   "selector": "variable=income_group, level=Middle, column=specificity",
+   "description": "income Middle, specificity (rep 0)"
+  },
+  "income.middle.flagged_pct": {
+   "value": 13.73115272373541,
+   "source": "results/experimental_v4/subgroup_decisions.csv",
+   "selector": "variable=income_group, level=Middle, column=flagged_pct",
+   "description": "income Middle, flagged_pct (rep 0)"
+  },
+  "income.middle.oe": {
+   "value": 0.9939960059101521,
+   "source": "results/experimental_v4/subgroup_decisions.csv",
+   "selector": "variable=income_group, level=Middle, column=oe",
+   "description": "income Middle, oe (rep 0)"
+  },
+  "income.middle.roc_auc": {
+   "value": 0.8658212068281148,
+   "source": "results/experimental_v4/subgroup_decisions.csv",
+   "selector": "variable=income_group, level=Middle, column=roc_auc",
+   "description": "income Middle, roc_auc (rep 0)"
+  },
+  "income.middle.recall_min_over_reps": {
+   "value": 0.6413793103448275,
+   "source": "results/experimental_v4/subgroup_decisions.csv",
+   "selector": "variable=income_group, level=Middle, column=recall_min_over_reps",
+   "description": "income Middle, recall_min_over_reps (rep 0)"
+  },
+  "income.middle.recall_max_over_reps": {
+   "value": 0.6620689655172414,
+   "source": "results/experimental_v4/subgroup_decisions.csv",
+   "selector": "variable=income_group, level=Middle, column=recall_max_over_reps",
+   "description": "income Middle, recall_max_over_reps (rep 0)"
+  },
+  "income.low.n": {
+   "value": 19608,
+   "source": "results/experimental_v4/subgroup_decisions.csv",
+   "selector": "variable=income_group, level=Low, column=n",
+   "description": "income Low, n (rep 0)"
+  },
+  "income.low.cases": {
+   "value": 119,
+   "source": "results/experimental_v4/subgroup_decisions.csv",
+   "selector": "variable=income_group, level=Low, column=cases",
+   "description": "income Low, cases (rep 0)"
+  },
+  "income.low.tp": {
+   "value": 84,
+   "source": "results/experimental_v4/subgroup_decisions.csv",
+   "selector": "variable=income_group, level=Low, column=tp",
+   "description": "income Low, tp (rep 0)"
+  },
+  "income.low.fn": {
+   "value": 35,
+   "source": "results/experimental_v4/subgroup_decisions.csv",
+   "selector": "variable=income_group, level=Low, column=fn",
+   "description": "income Low, fn (rep 0)"
+  },
+  "income.low.recall": {
+   "value": 0.7058823529411765,
+   "source": "results/experimental_v4/subgroup_decisions.csv",
+   "selector": "variable=income_group, level=Low, column=recall",
+   "description": "income Low, recall (rep 0)"
+  },
+  "income.low.recall_lo": {
+   "value": 0.6186102050180589,
+   "source": "results/experimental_v4/subgroup_decisions.csv",
+   "selector": "variable=income_group, level=Low, column=recall_lo",
+   "description": "income Low, recall_lo (rep 0)"
+  },
+  "income.low.recall_hi": {
+   "value": 0.7802774682131592,
+   "source": "results/experimental_v4/subgroup_decisions.csv",
+   "selector": "variable=income_group, level=Low, column=recall_hi",
+   "description": "income Low, recall_hi (rep 0)"
+  },
+  "income.low.precision": {
+   "value": 0.02208782540099921,
+   "source": "results/experimental_v4/subgroup_decisions.csv",
+   "selector": "variable=income_group, level=Low, column=precision",
+   "description": "income Low, precision (rep 0)"
+  },
+  "income.low.specificity": {
+   "value": 0.809174406075222,
+   "source": "results/experimental_v4/subgroup_decisions.csv",
+   "selector": "variable=income_group, level=Low, column=specificity",
+   "description": "income Low, specificity (rep 0)"
+  },
+  "income.low.flagged_pct": {
+   "value": 19.39514483884129,
+   "source": "results/experimental_v4/subgroup_decisions.csv",
+   "selector": "variable=income_group, level=Low, column=flagged_pct",
+   "description": "income Low, flagged_pct (rep 0)"
+  },
+  "income.low.oe": {
+   "value": 1.0019657302603284,
+   "source": "results/experimental_v4/subgroup_decisions.csv",
+   "selector": "variable=income_group, level=Low, column=oe",
+   "description": "income Low, oe (rep 0)"
+  },
+  "income.low.roc_auc": {
+   "value": 0.8347509972227385,
+   "source": "results/experimental_v4/subgroup_decisions.csv",
+   "selector": "variable=income_group, level=Low, column=roc_auc",
+   "description": "income Low, roc_auc (rep 0)"
+  },
+  "income.low.recall_min_over_reps": {
+   "value": 0.6974789915966386,
+   "source": "results/experimental_v4/subgroup_decisions.csv",
+   "selector": "variable=income_group, level=Low, column=recall_min_over_reps",
+   "description": "income Low, recall_min_over_reps (rep 0)"
+  },
+  "income.low.recall_max_over_reps": {
+   "value": 0.7142857142857143,
+   "source": "results/experimental_v4/subgroup_decisions.csv",
+   "selector": "variable=income_group, level=Low, column=recall_max_over_reps",
+   "description": "income Low, recall_max_over_reps (rep 0)"
+  },
+  "income.below_poverty.n": {
+   "value": 11420,
+   "source": "results/experimental_v4/subgroup_decisions.csv",
+   "selector": "variable=income_group, level=Below poverty, column=n",
+   "description": "income Below poverty, n (rep 0)"
+  },
+  "income.below_poverty.cases": {
+   "value": 73,
+   "source": "results/experimental_v4/subgroup_decisions.csv",
+   "selector": "variable=income_group, level=Below poverty, column=cases",
+   "description": "income Below poverty, cases (rep 0)"
+  },
+  "income.below_poverty.tp": {
+   "value": 45,
+   "source": "results/experimental_v4/subgroup_decisions.csv",
+   "selector": "variable=income_group, level=Below poverty, column=tp",
+   "description": "income Below poverty, tp (rep 0)"
+  },
+  "income.below_poverty.fn": {
+   "value": 28,
+   "source": "results/experimental_v4/subgroup_decisions.csv",
+   "selector": "variable=income_group, level=Below poverty, column=fn",
+   "description": "income Below poverty, fn (rep 0)"
+  },
+  "income.below_poverty.recall": {
+   "value": 0.6164383561643836,
+   "source": "results/experimental_v4/subgroup_decisions.csv",
+   "selector": "variable=income_group, level=Below poverty, column=recall",
+   "description": "income Below poverty, recall (rep 0)"
+  },
+  "income.below_poverty.recall_lo": {
+   "value": 0.5017387254305414,
+   "source": "results/experimental_v4/subgroup_decisions.csv",
+   "selector": "variable=income_group, level=Below poverty, column=recall_lo",
+   "description": "income Below poverty, recall_lo (rep 0)"
+  },
+  "income.below_poverty.recall_hi": {
+   "value": 0.7194956059732815,
+   "source": "results/experimental_v4/subgroup_decisions.csv",
+   "selector": "variable=income_group, level=Below poverty, column=recall_hi",
+   "description": "income Below poverty, recall_hi (rep 0)"
+  },
+  "income.below_poverty.precision": {
+   "value": 0.018915510718789406,
+   "source": "results/experimental_v4/subgroup_decisions.csv",
+   "selector": "variable=income_group, level=Below poverty, column=precision",
+   "description": "income Below poverty, precision (rep 0)"
+  },
+  "income.below_poverty.specificity": {
+   "value": 0.794306865250727,
+   "source": "results/experimental_v4/subgroup_decisions.csv",
+   "selector": "variable=income_group, level=Below poverty, column=specificity",
+   "description": "income Below poverty, specificity (rep 0)"
+  },
+  "income.below_poverty.flagged_pct": {
+   "value": 20.83187390542907,
+   "source": "results/experimental_v4/subgroup_decisions.csv",
+   "selector": "variable=income_group, level=Below poverty, column=flagged_pct",
+   "description": "income Below poverty, flagged_pct (rep 0)"
+  },
+  "income.below_poverty.oe": {
+   "value": 0.9989733562841959,
+   "source": "results/experimental_v4/subgroup_decisions.csv",
+   "selector": "variable=income_group, level=Below poverty, column=oe",
+   "description": "income Below poverty, oe (rep 0)"
+  },
+  "income.below_poverty.roc_auc": {
+   "value": 0.8018569871222977,
+   "source": "results/experimental_v4/subgroup_decisions.csv",
+   "selector": "variable=income_group, level=Below poverty, column=roc_auc",
+   "description": "income Below poverty, roc_auc (rep 0)"
+  },
+  "income.below_poverty.recall_min_over_reps": {
+   "value": 0.6164383561643836,
+   "source": "results/experimental_v4/subgroup_decisions.csv",
+   "selector": "variable=income_group, level=Below poverty, column=recall_min_over_reps",
+   "description": "income Below poverty, recall_min_over_reps (rep 0)"
+  },
+  "income.below_poverty.recall_max_over_reps": {
+   "value": 0.6575342465753424,
+   "source": "results/experimental_v4/subgroup_decisions.csv",
+   "selector": "variable=income_group, level=Below poverty, column=recall_max_over_reps",
+   "description": "income Below poverty, recall_max_over_reps (rep 0)"
+  },
+  "race.groups_under_20_cases": {
+   "value": 5,
+   "source": "results/experimental_v4/subgroup_decisions.csv",
+   "selector": "race_ethnicity rows with cases < 20",
+   "description": "race/ethnicity groups too small for inference"
+  },
+  "race.black.cases": {
+   "value": 39,
+   "source": "results/experimental_v4/subgroup_decisions.csv",
+   "selector": "level=Black",
+   "description": "Black cases"
+  },
+  "race.black.recall": {
+   "value": 0.4358974358974359,
+   "source": "results/experimental_v4/subgroup_decisions.csv",
+   "selector": "level=Black",
+   "description": "Black recall"
+  },
+  "income.high_vs_others.recall_others": {
+   "value": 0.658753709198813,
+   "source": "results/experimental_v4/income_recall_difference.csv",
+   "selector": "income_group=High, column=recall_others",
+   "description": "High vs other income groups, recall_others"
+  },
+  "income.high_vs_others.difference": {
+   "value": -0.22432747969061634,
+   "source": "results/experimental_v4/income_recall_difference.csv",
+   "selector": "income_group=High, column=difference",
+   "description": "High vs other income groups, difference"
+  },
+  "income.high_vs_others.diff_lo": {
+   "value": -0.32190602311371463,
+   "source": "results/experimental_v4/income_recall_difference.csv",
+   "selector": "income_group=High, column=diff_lo",
+   "description": "High vs other income groups, diff_lo"
+  },
+  "income.high_vs_others.diff_hi": {
+   "value": -0.12148919747721543,
+   "source": "results/experimental_v4/income_recall_difference.csv",
+   "selector": "income_group=High, column=diff_hi",
+   "description": "High vs other income groups, diff_hi"
+  },
+  "income.high.folds_below_others": {
+   "value": 24.0,
+   "source": "results/experimental_v4/income_fold_recall.csv",
+   "selector": "income_group=High",
+   "description": "folds (of 25) where high-income recall is below the other groups'"
+  },
+  "income.high.cases_per_fold": {
+   "value": 24.4,
+   "source": "results/experimental_v4/income_fold_recall.csv",
+   "selector": "income_group=High",
+   "description": "high-income cases per fold"
+  },
+  "income.high.recall_ever": {
+   "value": 0.6091954022988506,
+   "source": "results/experimental_v4/income_recall_by_stratum.csv",
+   "selector": "stratum=ever smoked, income_group=High",
+   "description": "recall among ever smoked cases, income High"
+  },
+  "income.middle.recall_ever": {
+   "value": 0.775,
+   "source": "results/experimental_v4/income_recall_by_stratum.csv",
+   "selector": "stratum=ever smoked, income_group=Middle",
+   "description": "recall among ever smoked cases, income Middle"
+  },
+  "income.low.recall_ever": {
+   "value": 0.8469387755102041,
+   "source": "results/experimental_v4/income_recall_by_stratum.csv",
+   "selector": "stratum=ever smoked, income_group=Low",
+   "description": "recall among ever smoked cases, income Low"
+  },
+  "income.below_poverty.recall_ever": {
+   "value": 0.7,
+   "source": "results/experimental_v4/income_recall_by_stratum.csv",
+   "selector": "stratum=ever smoked, income_group=Below poverty",
+   "description": "recall among ever smoked cases, income Below poverty"
+  },
+  "income.high.recall_age65": {
+   "value": 0.5161290322580645,
+   "source": "results/experimental_v4/income_recall_by_stratum.csv",
+   "selector": "stratum=age >= 65, income_group=High",
+   "description": "recall among age >= 65 cases, income High"
+  },
+  "income.middle.recall_age65": {
+   "value": 0.7586206896551724,
+   "source": "results/experimental_v4/income_recall_by_stratum.csv",
+   "selector": "stratum=age >= 65, income_group=Middle",
+   "description": "recall among age >= 65 cases, income Middle"
+  },
+  "income.low.recall_age65": {
+   "value": 0.7916666666666666,
+   "source": "results/experimental_v4/income_recall_by_stratum.csv",
+   "selector": "stratum=age >= 65, income_group=Low",
+   "description": "recall among age >= 65 cases, income Low"
+  },
+  "income.below_poverty.recall_age65": {
+   "value": 0.775,
+   "source": "results/experimental_v4/income_recall_by_stratum.csv",
+   "selector": "stratum=age >= 65, income_group=Below poverty",
+   "description": "recall among age >= 65 cases, income Below poverty"
+  },
+  "never_smokers.cases": {
+   "value": 83,
+   "source": "results/experimental_v4/income_recall_by_stratum.csv",
+   "selector": "sum of never-smoked strata",
+   "description": "never-smoking training cases"
+  },
+  "never_smokers.tp": {
+   "value": 2,
+   "source": "results/experimental_v4/income_recall_by_stratum.csv",
+   "selector": "sum of never-smoked strata",
+   "description": "never-smoking cases flagged (rep 0)"
+  },
+  "income.high.median_p_cases": {
+   "value": 0.00818337635,
+   "source": "results/experimental_v4/income_case_profile.csv",
+   "selector": "income_group=High",
+   "description": "median predicted risk of cases"
+  },
+  "income.high.ever_smoked_cases": {
+   "value": 0.7131147540983607,
+   "source": "results/experimental_v4/income_case_profile.csv",
+   "selector": "income_group=High",
+   "description": "share of cases who ever smoked"
+  },
+  "income.middle.median_p_cases": {
+   "value": 0.014363287,
+   "source": "results/experimental_v4/income_case_profile.csv",
+   "selector": "income_group=Middle",
+   "description": "median predicted risk of cases"
+  },
+  "income.middle.ever_smoked_cases": {
+   "value": 0.8275862068965517,
+   "source": "results/experimental_v4/income_case_profile.csv",
+   "selector": "income_group=Middle",
+   "description": "share of cases who ever smoked"
+  },
+  "perm.age.folds_top2": {
+   "value": 25,
+   "source": "results/experimental_v4/permutation_importance_stability.csv",
+   "selector": "field=age",
+   "description": "folds (of 25) where age ranks in the top two"
+  },
+  "perm.age.ap_drop_mean": {
+   "value": 0.01398295038563905,
+   "source": "results/experimental_v4/permutation_importance_stability.csv",
+   "selector": "field=age",
+   "description": "mean AP drop when age is permuted"
+  },
+  "perm.smoking_status.folds_top2": {
+   "value": 25,
+   "source": "results/experimental_v4/permutation_importance_stability.csv",
+   "selector": "field=smoking_status",
+   "description": "folds (of 25) where smoking_status ranks in the top two"
+  },
+  "perm.smoking_status.ap_drop_mean": {
+   "value": 0.011158642005221169,
+   "source": "results/experimental_v4/permutation_importance_stability.csv",
+   "selector": "field=smoking_status",
+   "description": "mean AP drop when smoking_status is permuted"
+  },
+  "perm.fields_interval_above_0": {
+   "value": 2,
+   "source": "results/experimental_v4/permutation_importance_stability.csv",
+   "selector": "ap_drop_nb_lo > 0",
+   "description": "fields whose corrected AP-drop interval excludes 0"
+  },
+  "v4.test_rows_used": {
+   "value": 0,
+   "source": "results/experimental_v4/run.json",
+   "selector": "test_rows_used",
+   "description": "held-out rows read by experimental_v4"
+  },
+  "uncert.income_diff.estimate": {
+   "value": -0.22432747969061634,
+   "source": "results/subgroup_uncertainty_v1/subgroup_intervals.csv",
+   "selector": "statistic=recall difference, high minus others, column=estimate",
+   "description": "recall difference, high minus others: estimate"
+  },
+  "uncert.income_diff.independent_lo": {
+   "value": -0.32190602311371463,
+   "source": "results/subgroup_uncertainty_v1/subgroup_intervals.csv",
+   "selector": "statistic=recall difference, high minus others, column=independent_lo",
+   "description": "recall difference, high minus others: independent_lo"
+  },
+  "uncert.income_diff.independent_hi": {
+   "value": -0.12148919747721543,
+   "source": "results/subgroup_uncertainty_v1/subgroup_intervals.csv",
+   "selector": "statistic=recall difference, high minus others, column=independent_hi",
+   "description": "recall difference, high minus others: independent_hi"
+  },
+  "uncert.income_diff.psu_boot_lo": {
+   "value": -0.3170345973300132,
+   "source": "results/subgroup_uncertainty_v1/subgroup_intervals.csv",
+   "selector": "statistic=recall difference, high minus others, column=psu_boot_lo",
+   "description": "recall difference, high minus others: psu_boot_lo"
+  },
+  "uncert.income_diff.psu_boot_hi": {
+   "value": -0.13614345454875001,
+   "source": "results/subgroup_uncertainty_v1/subgroup_intervals.csv",
+   "selector": "statistic=recall difference, high minus others, column=psu_boot_hi",
+   "description": "recall difference, high minus others: psu_boot_hi"
+  },
+  "uncert.income_diff.weighted_estimate": {
+   "value": -0.1849490590470328,
+   "source": "results/subgroup_uncertainty_v1/subgroup_intervals.csv",
+   "selector": "statistic=recall difference, high minus others, column=weighted_estimate",
+   "description": "recall difference, high minus others: weighted_estimate"
+  },
+  "uncert.income_diff.weighted_psu_boot_lo": {
+   "value": -0.2919870718230636,
+   "source": "results/subgroup_uncertainty_v1/subgroup_intervals.csv",
+   "selector": "statistic=recall difference, high minus others, column=weighted_psu_boot_lo",
+   "description": "recall difference, high minus others: weighted_psu_boot_lo"
+  },
+  "uncert.income_diff.weighted_psu_boot_hi": {
+   "value": -0.08321529235812068,
+   "source": "results/subgroup_uncertainty_v1/subgroup_intervals.csv",
+   "selector": "statistic=recall difference, high minus others, column=weighted_psu_boot_hi",
+   "description": "recall difference, high minus others: weighted_psu_boot_hi"
+  },
+  "uncert.income_diff.width_ratio_psu_vs_independent": {
+   "value": 0.9025746326775467,
+   "source": "results/subgroup_uncertainty_v1/subgroup_intervals.csv",
+   "selector": "statistic=recall difference, high minus others, column=width_ratio_psu_vs_independent",
+   "description": "recall difference, high minus others: width_ratio_psu_vs_independent"
+  },
+  "uncert.income_diff.bonferroni_newcombe_lo": {
+   "value": -0.3468367619818974,
+   "source": "results/subgroup_uncertainty_v1/subgroup_intervals.csv",
+   "selector": "statistic=recall difference, high minus others, column=bonferroni_newcombe_lo",
+   "description": "recall difference, high minus others: bonferroni_newcombe_lo"
+  },
+  "uncert.income_diff.bonferroni_newcombe_hi": {
+   "value": -0.09339747808785623,
+   "source": "results/subgroup_uncertainty_v1/subgroup_intervals.csv",
+   "selector": "statistic=recall difference, high minus others, column=bonferroni_newcombe_hi",
+   "description": "recall difference, high minus others: bonferroni_newcombe_hi"
+  },
+  "uncert.never.estimate": {
+   "value": 0.024096385542168676,
+   "source": "results/subgroup_uncertainty_v1/subgroup_intervals.csv",
+   "selector": "statistic=recall, never-smoking cases, column=estimate",
+   "description": "recall, never-smoking cases: estimate"
+  },
+  "uncert.never.independent_lo": {
+   "value": 0.006633027079790216,
+   "source": "results/subgroup_uncertainty_v1/subgroup_intervals.csv",
+   "selector": "statistic=recall, never-smoking cases, column=independent_lo",
+   "description": "recall, never-smoking cases: independent_lo"
+  },
+  "uncert.never.independent_hi": {
+   "value": 0.08366471041007639,
+   "source": "results/subgroup_uncertainty_v1/subgroup_intervals.csv",
+   "selector": "statistic=recall, never-smoking cases, column=independent_hi",
+   "description": "recall, never-smoking cases: independent_hi"
+  },
+  "uncert.never.psu_boot_lo": {
+   "value": 0.0,
+   "source": "results/subgroup_uncertainty_v1/subgroup_intervals.csv",
+   "selector": "statistic=recall, never-smoking cases, column=psu_boot_lo",
+   "description": "recall, never-smoking cases: psu_boot_lo"
+  },
+  "uncert.never.psu_boot_hi": {
+   "value": 0.0595282515991471,
+   "source": "results/subgroup_uncertainty_v1/subgroup_intervals.csv",
+   "selector": "statistic=recall, never-smoking cases, column=psu_boot_hi",
+   "description": "recall, never-smoking cases: psu_boot_hi"
+  },
+  "uncert.never.weighted_estimate": {
+   "value": 0.0664394404531277,
+   "source": "results/subgroup_uncertainty_v1/subgroup_intervals.csv",
+   "selector": "statistic=recall, never-smoking cases, column=weighted_estimate",
+   "description": "recall, never-smoking cases: weighted_estimate"
+  },
+  "uncert.never.weighted_psu_boot_lo": {
+   "value": 0.0,
+   "source": "results/subgroup_uncertainty_v1/subgroup_intervals.csv",
+   "selector": "statistic=recall, never-smoking cases, column=weighted_psu_boot_lo",
+   "description": "recall, never-smoking cases: weighted_psu_boot_lo"
+  },
+  "uncert.never.weighted_psu_boot_hi": {
+   "value": 0.15551679235234675,
+   "source": "results/subgroup_uncertainty_v1/subgroup_intervals.csv",
+   "selector": "statistic=recall, never-smoking cases, column=weighted_psu_boot_hi",
+   "description": "recall, never-smoking cases: weighted_psu_boot_hi"
+  },
+  "uncert.never.width_ratio_psu_vs_independent": {
+   "value": 0.7727762009809626,
+   "source": "results/subgroup_uncertainty_v1/subgroup_intervals.csv",
+   "selector": "statistic=recall, never-smoking cases, column=width_ratio_psu_vs_independent",
+   "description": "recall, never-smoking cases: width_ratio_psu_vs_independent"
+  },
+  "uncert.oe_18_49.estimate": {
+   "value": 0.41210082731550357,
+   "source": "results/subgroup_uncertainty_v1/subgroup_intervals.csv",
+   "selector": "statistic=O/E, age 18-49, column=estimate",
+   "description": "O/E, age 18-49: estimate"
+  },
+  "uncert.oe_18_49.independent_lo": {
+   "value": 0.22529935707704685,
+   "source": "results/subgroup_uncertainty_v1/subgroup_intervals.csv",
+   "selector": "statistic=O/E, age 18-49, column=independent_lo",
+   "description": "O/E, age 18-49: independent_lo"
+  },
+  "uncert.oe_18_49.independent_hi": {
+   "value": 0.6914351641168691,
+   "source": "results/subgroup_uncertainty_v1/subgroup_intervals.csv",
+   "selector": "statistic=O/E, age 18-49, column=independent_hi",
+   "description": "O/E, age 18-49: independent_hi"
+  },
+  "uncert.oe_18_49.psu_boot_lo": {
+   "value": 0.2076010644196398,
+   "source": "results/subgroup_uncertainty_v1/subgroup_intervals.csv",
+   "selector": "statistic=O/E, age 18-49, column=psu_boot_lo",
+   "description": "O/E, age 18-49: psu_boot_lo"
+  },
+  "uncert.oe_18_49.psu_boot_hi": {
+   "value": 0.6221296003847465,
+   "source": "results/subgroup_uncertainty_v1/subgroup_intervals.csv",
+   "selector": "statistic=O/E, age 18-49, column=psu_boot_hi",
+   "description": "O/E, age 18-49: psu_boot_hi"
+  },
+  "uncert.oe_18_49.weighted_estimate": {
+   "value": 0.3229637294189674,
+   "source": "results/subgroup_uncertainty_v1/subgroup_intervals.csv",
+   "selector": "statistic=O/E, age 18-49, column=weighted_estimate",
+   "description": "O/E, age 18-49: weighted_estimate"
+  },
+  "uncert.oe_18_49.weighted_psu_boot_lo": {
+   "value": 0.14850154202011884,
+   "source": "results/subgroup_uncertainty_v1/subgroup_intervals.csv",
+   "selector": "statistic=O/E, age 18-49, column=weighted_psu_boot_lo",
+   "description": "O/E, age 18-49: weighted_psu_boot_lo"
+  },
+  "uncert.oe_18_49.weighted_psu_boot_hi": {
+   "value": 0.5193237545819867,
+   "source": "results/subgroup_uncertainty_v1/subgroup_intervals.csv",
+   "selector": "statistic=O/E, age 18-49, column=weighted_psu_boot_hi",
+   "description": "O/E, age 18-49: weighted_psu_boot_hi"
+  },
+  "uncert.oe_18_49.width_ratio_psu_vs_independent": {
+   "value": 0.8892870483337345,
+   "source": "results/subgroup_uncertainty_v1/subgroup_intervals.csv",
+   "selector": "statistic=O/E, age 18-49, column=width_ratio_psu_vs_independent",
+   "description": "O/E, age 18-49: width_ratio_psu_vs_independent"
+  },
+  "uncert.oe_65_74.estimate": {
+   "value": 1.2008089435571792,
+   "source": "results/subgroup_uncertainty_v1/subgroup_intervals.csv",
+   "selector": "statistic=O/E, age 65-74, column=estimate",
+   "description": "O/E, age 65-74: estimate"
+  },
+  "uncert.oe_65_74.independent_lo": {
+   "value": 1.021413664223329,
+   "source": "results/subgroup_uncertainty_v1/subgroup_intervals.csv",
+   "selector": "statistic=O/E, age 65-74, column=independent_lo",
+   "description": "O/E, age 65-74: independent_lo"
+  },
+  "uncert.oe_65_74.independent_hi": {
+   "value": 1.402642647371854,
+   "source": "results/subgroup_uncertainty_v1/subgroup_intervals.csv",
+   "selector": "statistic=O/E, age 65-74, column=independent_hi",
+   "description": "O/E, age 65-74: independent_hi"
+  },
+  "uncert.oe_65_74.psu_boot_lo": {
+   "value": 1.0176895539680073,
+   "source": "results/subgroup_uncertainty_v1/subgroup_intervals.csv",
+   "selector": "statistic=O/E, age 65-74, column=psu_boot_lo",
+   "description": "O/E, age 65-74: psu_boot_lo"
+  },
+  "uncert.oe_65_74.psu_boot_hi": {
+   "value": 1.3792198024447815,
+   "source": "results/subgroup_uncertainty_v1/subgroup_intervals.csv",
+   "selector": "statistic=O/E, age 65-74, column=psu_boot_hi",
+   "description": "O/E, age 65-74: psu_boot_hi"
+  },
+  "uncert.oe_65_74.weighted_estimate": {
+   "value": 1.1832597513431173,
+   "source": "results/subgroup_uncertainty_v1/subgroup_intervals.csv",
+   "selector": "statistic=O/E, age 65-74, column=weighted_estimate",
+   "description": "O/E, age 65-74: weighted_estimate"
+  },
+  "uncert.oe_65_74.weighted_psu_boot_lo": {
+   "value": 0.9728769702831096,
+   "source": "results/subgroup_uncertainty_v1/subgroup_intervals.csv",
+   "selector": "statistic=O/E, age 65-74, column=weighted_psu_boot_lo",
+   "description": "O/E, age 65-74: weighted_psu_boot_lo"
+  },
+  "uncert.oe_65_74.weighted_psu_boot_hi": {
+   "value": 1.4034132617385386,
+   "source": "results/subgroup_uncertainty_v1/subgroup_intervals.csv",
+   "selector": "statistic=O/E, age 65-74, column=weighted_psu_boot_hi",
+   "description": "O/E, age 65-74: weighted_psu_boot_hi"
+  },
+  "uncert.oe_65_74.width_ratio_psu_vs_independent": {
+   "value": 0.9483283392855877,
+   "source": "results/subgroup_uncertainty_v1/subgroup_intervals.csv",
+   "selector": "statistic=O/E, age 65-74, column=width_ratio_psu_vs_independent",
+   "description": "O/E, age 65-74: width_ratio_psu_vs_independent"
+  },
+  "uncert.test_rows_used": {
+   "value": 0,
+   "source": "results/subgroup_uncertainty_v1/run.json",
+   "selector": "test_rows_used",
+   "description": "held-out rows read"
+  },
+  "uncert.recount_all_match": {
+   "value": true,
+   "source": "results/subgroup_uncertainty_v1/run.json",
+   "selector": "recount_all_match",
+   "description": "every reported number recounted"
+  },
+  "uncert.high_same_flag_all_reps": {
+   "value": 0.8934426229508197,
+   "source": "results/subgroup_uncertainty_v1/run.json",
+   "selector": "high_income_cases_same_flag_in_all_5_repetitions",
+   "description": "share of high-income cases flagged identically in all 5 repetitions"
+  },
+  "uncert.psus": {
+   "value": 713,
+   "source": "results/subgroup_uncertainty_v1/run.json",
+   "selector": "psus",
+   "description": "PSUs among training rows"
+  },
+  "uncert.income_diff_rep_min": {
+   "value": -0.26304908303740815,
+   "source": "results/subgroup_uncertainty_v1/income_gap_by_repetition.csv",
+   "selector": "min(difference)",
+   "description": "high minus others, lowest repetition"
+  },
+  "uncert.income_diff_rep_max": {
+   "value": -0.22432747969061634,
+   "source": "results/subgroup_uncertainty_v1/income_gap_by_repetition.csv",
+   "selector": "max(difference)",
+   "description": "high minus others, highest repetition"
+  }
+ },
+ "experiments": [
+  {
+   "id": "E1",
+   "objective": "screen model families and class weighting (library defaults)",
+   "dataset": "corrected cohort, training split (111,565 rows, 459 cases)",
+   "feature_set": "37-column development set (incl. COPD, self-rated health, BMI, current/former smoking, 3 regional variables)",
+   "model": "LR, tree, RF, extra trees, HGB, XGBoost, balanced RF",
+   "variants": "15 model variants + prior-only baseline + comparator rule",
+   "validation": "5 participant-grouped folds, seed 42 (= final_v1 repetition 0), no tuning",
+   "ap": "0.029-0.051",
+   "roc_auc": "0.809-0.899",
+   "calibration": "not recorded",
+   "decision": "exploratory; shortlist LR, balanced RF, XGBoost for E2",
+   "reason": "differences within one fold SD; weighting did not improve ranking",
+   "comparable": "rows and folds yes; feature set no (closest: final_v1 full-set CV)",
+   "source": "results/modelling/model_comparison.csv"
+  },
+  {
+   "id": "E2",
+   "objective": "nested tuning of the shortlist",
+   "dataset": "corrected cohort, training split (111,565 rows, 459 cases)",
+   "feature_set": "as E1",
+   "model": "LR, balanced RF, XGBoost",
+   "variants": "3 models, 20 random configurations each",
+   "validation": "nested: 5 outer folds (seed 42) x 3 inner",
+   "ap": "0.047 / 0.047 / 0.051",
+   "roc_auc": "0.898 / 0.893 / 0.897",
+   "calibration": "not recorded",
+   "decision": "no tuned model adopted",
+   "reason": "tuning did not beat the E1 defaults beyond fold SD; pooled AP invalid across fold scales",
+   "comparable": "as E1",
+   "source": "results/modelling/e2_model_summary.csv"
+  },
+  {
+   "id": "E3",
+   "objective": "operating points on outer folds",
+   "dataset": "corrected cohort, training split (111,565 rows, 459 cases)",
+   "feature_set": "as E1",
+   "model": "E2 models + comparator rule",
+   "variants": "thresholds 0.5, max F1, recall 0.60 (chosen on inner predictions)",
+   "validation": "as E2",
+   "ap": "n/a (decisions)",
+   "roc_auc": "n/a",
+   "calibration": "LR at 0.5 flags nobody in 5/5 folds",
+   "decision": "recall-target threshold chosen on training predictions",
+   "reason": "a 0.5 threshold is far above almost every predicted risk at 0.41% prevalence",
+   "comparable": "as E1",
+   "source": "results/modelling/e3_summary.csv"
+  },
+  {
+   "id": "final_v1 CV",
+   "objective": "pre-specified model and feature-set comparison",
+   "dataset": "corrected cohort, training split (111,565 rows, 459 cases)",
+   "feature_set": "reduced (11 fields, 39 matrix columns; primary); full, age only, age + smoking (sensitivity)",
+   "model": "L2 LR (C by log-loss), XGBoost",
+   "variants": "6 analyses",
+   "validation": "nested: 5 participant-grouped stratified folds x 5 repetitions (seeds 42-46), training rows; C chosen by inner log-loss",
+   "ap": "0.0244 (reduced LR); 0.0484 (full LR)",
+   "roc_auc": "0.855; 0.895",
+   "calibration": "O/E 0.998, slope 0.99 (reduced LR)",
+   "decision": "reduced LR approved as final_v1",
+   "reason": "pre-specified; XGBoost not better and less well calibrated; full set raises reverse-causation concern",
+   "comparable": "reference",
+   "source": "results/final_v1/cv/summary.csv"
+  },
+  {
+   "id": "final_v1 test",
+   "objective": "single held-out evaluation",
+   "dataset": "test split (27,962 rows, 111 cases)",
+   "feature_set": "reduced (primary); full, XGBoost (sensitivity)",
+   "model": "frozen final_v1 artifacts",
+   "variants": "3 frozen models",
+   "validation": "one evaluation (2026-12-03); row and PSU bootstrap",
+   "ap": "0.0249 (0.0175-0.0390)",
+   "roc_auc": "0.867",
+   "calibration": "O/E 0.970, slope 1.05",
+   "decision": "reported; never used for selection",
+   "reason": "protected; not repeated",
+   "comparable": "different rows (held out)",
+   "source": "results/final_v1/test/test_metrics.csv"
+  },
+  {
+   "id": "rare_event_v1",
+   "objective": "class-imbalance strategies on final_v1's design",
+   "dataset": "corrected cohort, training split (111,565 rows, 459 cases)",
+   "feature_set": "reduced",
+   "model": "LR, RF, XGBoost; weighting, resampling, recalibration",
+   "variants": "14 strategies + majority baseline + rule",
+   "validation": "5 participant-grouped stratified folds x 5 repetitions (seeds 42-46), training rows; thresholds on 3 inner folds",
+   "ap": "0.0211-0.0244",
+   "roc_auc": "0.835-0.855",
+   "calibration": "weighting and resampling: O/E down to 0.014",
+   "decision": "unweighted LR kept",
+   "reason": "no strategy improved AP, log-loss or decisions at equal recall",
+   "comparable": "yes (same rows, folds, features)",
+   "source": "results/rare_event_v1/strategy_summary.csv"
+  },
+  {
+   "id": "rare_event_v1 regional",
+   "objective": "add 3 regional variables",
+   "dataset": "corrected cohort, training split (111,565 rows, 459 cases)",
+   "feature_set": "reduced + PM2.5, regional smoking, regional incidence",
+   "model": "final_v1 LR spec",
+   "variants": "1",
+   "validation": "5 participant-grouped stratified folds x 5 repetitions (seeds 42-46), training rows",
+   "ap": "+0.0012 vs final_v1 spec (-0.0009 to +0.0033)",
+   "roc_auc": "0.856",
+   "calibration": "log-loss unchanged",
+   "decision": "not adopted",
+   "reason": "corrected interval includes 0; 20 region-year values; ecological; needs new data",
+   "comparable": "yes",
+   "source": "results/rare_event_v1/paired_nadeau_bengio.csv"
+  },
+  {
+   "id": "experimental_v2",
+   "objective": "does a flexible age term fix age-band calibration?",
+   "dataset": "corrected cohort, training split (111,565 rows, 459 cases)",
+   "feature_set": "reduced with age as restricted cubic spline",
+   "model": "final_v1 LR spec",
+   "variants": "3, 4, 5 knots",
+   "validation": "5 participant-grouped stratified folds x 5 repetitions (seeds 42-46), training rows",
+   "ap": "within 0.0004 of final_v1 spec",
+   "roc_auc": "within 0.002",
+   "calibration": "O/E 18-49 up to 0.52 (5 knots)",
+   "decision": "not adopted",
+   "reason": "no spline improved out-of-fold log-loss (pre-stated criterion)",
+   "comparable": "yes",
+   "source": "results/experimental_v2/age_spline_summary.csv"
+  },
+  {
+   "id": "experimental_v3",
+   "objective": "age x smoking; decomposition of the regional gain",
+   "dataset": "corrected cohort, training split (111,565 rows, 459 cases)",
+   "feature_set": "reduced + one addition",
+   "model": "final_v1 LR spec",
+   "variants": "6 specifications",
+   "validation": "5 participant-grouped stratified folds x 5 repetitions (seeds 42-46), training rows",
+   "ap": "age x smoking +0.0001",
+   "roc_auc": "within 0.003",
+   "calibration": "O/E 18-49 stays 0.41",
+   "decision": "not adopted",
+   "reason": "no specification distinguishably better",
+   "comparable": "yes",
+   "source": "results/experimental_v3/spec_summary.csv"
+  },
+  {
+   "id": "experimental_v4",
+   "objective": "age-band indicators (calibration experiment); income and importance stability",
+   "dataset": "corrected cohort, training split (111,565 rows, 459 cases)",
+   "feature_set": "reduced + one-hot age bands (4 report bands or 7 ten-year bands)",
+   "model": "final_v1 LR spec",
+   "variants": "2 candidates",
+   "validation": "5 participant-grouped stratified folds x 5 repetitions (seeds 42-46), training rows",
+   "ap": "-0.0003 / +0.0000",
+   "roc_auc": "within 0.001",
+   "calibration": "O/E 18-49 0.84 / 0.86; slope 0.96 / 0.96",
+   "decision": "not adopted",
+   "reason": "log-loss not distinguishably better; post hoc; band O/E partly circular; slope lower",
+   "comparable": "yes",
+   "source": "results/experimental_v4/ageband_candidates_summary.csv"
+  }
+ ]
+}

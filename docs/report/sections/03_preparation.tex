@@ -1,0 +1,84 @@
+\section{Data preparation and feature engineering}\label{sec:prep}
+
+\subsection{Cleaning and integration}
+The midterm pipeline (\texttt{run\_all.py}) read the five annual NHIS files, harmonised variable names across years,
+recoded answers into labelled categories, joined the regional aggregates by Census region and year, and logged every
+step. The final pipeline (\texttt{python -m lung\_cancer\_pipeline build-cohort}) starts from that cleaned file,
+recomputes the outcome from the raw codes (and checks it equals the cleaned value for every row), removes the
+re-interview rows and attaches the survey design variables. The resulting cohort file is identified by its SHA-256
+(\texttt{\R{cohortSha}\ldots}), which every downstream artifact records.
+
+\subsection{Missing values}
+Refused, not-ascertained and ``don't know'' answers are kept as an explicit \texttt{Unknown} category rather than
+imputed or merged with another answer (``unknown smoking'' is never treated as ``never smoked''). Missingness is low:
+at most about 3\% (smoking status, e-cigarette use, BMI). Age is the only numeric input; the few missing ages are
+imputed with the training median \emph{inside} the model pipeline, so the median comes from the rows being fitted.
+Income has no missing values because NCHS imputes the income-to-poverty ratio.
+
+\subsection{Encoding and feature engineering}
+Categorical answers are one-hot encoded with the categories fixed by the input schema, so every fold and every
+prediction produces the same columns in the same order; a value outside the schema is rejected at inference. For the
+logistic regression the columns are standardised. One feature is derived: \emph{ever-smoking} (Ever / Never /
+Unknown) from the four-level smoking status, because quitting after a diagnosis moves people from ``current'' to
+``former'' but not from ``ever'' to ``never''. Flags that reproduce the comparator rule (age 50--80 and ever smoked)
+are never used as features.
+
+\subsection{Feature sets}\label{sec:featuresets}
+Different stages of the project used different feature sets, and their sizes are counted differently.
+\Cref{tab:featurecounts} reconciles them. \emph{Input fields} are the questions a person answers;
+\emph{matrix columns} are the columns after one-hot encoding.
+
+\begin{table}[H]
+\centering\small
+\caption{Feature sets, their purpose and their size. The midterm's ``38 features'' and the approved model's ``11
+inputs'' count different things and are not interchangeable.}\label{tab:featurecounts}
+\begin{tabularx}{\linewidth}{P{3.4cm} p{1.5cm} p{1.5cm} L}
+\toprule
+Feature set & Input fields & Matrix columns & Purpose and content \\
+\midrule
+Midterm model-ready table & -- & \R{nMidtermKept} of \R{nMidtermCand} & End of the midterm (no model trained): one-hot columns kept after variance, redundancy and VIF screening; includes the three regional variables and the rule-derived screening flags \\
+E1--E3 development set & -- & \R{nEOne} & Earlier experiments (\cref{app:history}): midterm columns without the two rule flags, plus an unknown-smoking column \\
+\textbf{Reduced (approved)} & \textbf{\R{nIn-lr-reduced}} & \textbf{\R{nMat-lr-reduced}} & \textbf{Primary model}: age, sex, race/ethnicity, education, income group, ever-smoking, e-cigarette use, asthma, hypertension, heart disease, diabetes \\
+Full & \R{nIn-lr-full} & \R{nMat-lr-full} & Sensitivity analysis: reduced set with smoking status (current/former/never) instead of ever-smoking, plus COPD, self-rated health and BMI category \\
+Age + ever-smoking & 2 & -- & Reference model: the comparator rule's inputs \\
+Age only & 1 & -- & Reference model \\
+Reduced + regional & 14 & -- & Exploratory ablation: reduced set plus PM2.5, regional smoking and regional incidence \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Why the reduced set is primary} The choice was made on the timing of the answers, not on a score. COPD,
+self-rated health, BMI and the current/former distinction can all change \emph{because} of a lung-cancer diagnosis
+and its treatment, so they risk teaching the model what life after a diagnosis looks like. The reduced set is
+\emph{less} prone to this, but it is not a ``pre-diagnosis'' set: age and smoking are also reported at interview.
+The full set is kept as an upper-bound sensitivity analysis (\cref{sec:reverse}).
+
+\paragraph{Why regional features are excluded} They take 20 values, one of them is an ecological rate of the outcome
+itself, and they would tie every prediction to a 2019--2023 lookup table. Their exploratory contribution is examined
+in \cref{sec:regional}.
+
+\subsection{Leakage prevention}\label{sec:safeguards}
+With \R{cTrain} training cases, even a small leak could change the results more than any modelling choice.
+\Cref{tab:safeguards} lists the safeguards; each is enforced in code and checked by an automated test.
+
+\begin{table}[H]
+\centering\small
+\caption{Leakage safeguards and how they are enforced.}\label{tab:safeguards}
+\begin{tabularx}{\linewidth}{P{3.7cm} L}
+\toprule
+Safeguard & Implementation and check \\
+\midrule
+One row per participant & re-interviews removed; participant identifier on every row; duplicates asserted absent \\
+Held-out rows protected & the data loader returns test rows only with an explicit flag, used once by the test evaluation, which then refuses to run again \\
+Participant-grouped folds & \texttt{StratifiedGroupKFold} by participant for outer and inner folds \\
+Fold-local preprocessing & age median, encoder and scaler live inside one scikit-learn pipeline fitted on the fit rows only \\
+Nested selection & $C$ chosen on inner folds of the outer-training rows only \\
+Training-side thresholds & thresholds chosen on inner out-of-fold predictions; a test flips validation labels and checks that nothing changes \\
+No rule leakage & comparator-derived flags are never features \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Disclosure} During the midterm, the test rows were inspected \emph{descriptively} (prevalence, principal
+components, the comparator rule's recall). They were never used for fitting, feature selection, tuning, model
+selection or threshold selection.
