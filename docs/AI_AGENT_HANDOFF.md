@@ -23,7 +23,7 @@ implementation target.
 | Path | Responsibility |
 | --- | --- |
 | `api/main.py` | FastAPI application, validation and error handlers, CORS, routes, model selection, and static website mount. |
-| `web/index.html`, `web/app.js`, `web/style.css` | Bundled website. Plain JavaScript; no frontend package manager, build step, or separate dev server is configured. |
+| `web/index.html`, `web/app.js`, `web/style.css`, `web/fx.js`, `web/lung.js`, `web/vendor/` | Bundled website. Plain JavaScript; no frontend package manager, build step, or separate dev server is configured. Third-party files (three.js, GSAP, pixelarticons, fonts) are vendored in `web/vendor/` with versions and licenses in `web/vendor/README.md`. `lung.js` draws a decorative, procedural 3D lung on the dashboard (no data); `fx.js` holds optional visual effects. |
 | `src/lung_cancer_pipeline/config.py` | Cohort, features, constants, paths, and research framing. Changes can alter methodology. |
 | `src/lung_cancer_pipeline/data.py` | NHIS cohort creation, target and survey fields, split, and test-data guard. |
 | `src/lung_cancer_pipeline/model.py`, `cv.py`, `final.py`, `metrics.py`, `figures.py` | Shared model pipeline, CV, one-time final evaluation, metrics, and figures. |

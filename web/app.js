@@ -27,6 +27,14 @@ const int = (x) => (x == null ? "–" : Number(x).toLocaleString("en-US"));
 const ci = (lo, hi, f = fmt) => (lo == null ? "" : ` (95% ${f(lo)}–${f(hi)})`);
 const tag = (kind, text) => h("span", { class: `tag ${kind}`, text });
 const spinner = (t = "working…") => h("span", {}, h("span", { class: "spinner" }), " ", t);
+// pixel icon from the vendored sprite (vendor/icons.svg, pixelarticons)
+function icon(name, cls = "i") {
+  const sv = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  sv.setAttribute("class", cls); sv.setAttribute("aria-hidden", "true");
+  const u = document.createElementNS("http://www.w3.org/2000/svg", "use"); u.setAttribute("href", `vendor/icons.svg#i-${name}`);
+  sv.append(u); return sv;
+}
+const fxEnter = (el) => window.FX && window.FX.enter(el);
 
 async function api(path, opts = {}) {
   const r = await fetch(path, opts);
@@ -38,7 +46,7 @@ async function api(path, opts = {}) {
   }
   return body;
 }
-const errorBox = (e) => h("div", { class: "card err", role: "alert" }, "Error: ", e.message || String(e));
+const errorBox = (e) => h("div", { class: "card err", role: "alert" }, icon("warning-diamond"), h("span", {}, "Error: ", e.message || String(e)));
 
 function table(cols, rows, opts = {}) {
   // cols: [{k, label, f?, n?}]
@@ -187,7 +195,7 @@ function thresholdExplorer(sweep) {
   return h("div", { class: "grid2" }, h("div", {}, h("label", {}, "Move the threshold", slider), out), chartBox);
 }
 
-async function performance() {
+async function performancePage() {  // not "performance": a global of that name would replace window.performance
   const [info, M] = await Promise.all([api("/api/model/info"), api("/api/model/metrics")]);
   const cvRow = (a) => (M.cv_summary || []).find((r) => r.analysis === a) || {};
   const cv = cvRow("logreg_reduced");
@@ -195,7 +203,7 @@ async function performance() {
   const op = (m, o) => (M.test_operating || []).find((r) => r.model === m && r.operating_point === o) || {};
   const cvop = (a, o) => (M.cv_operating || []).find((r) => r.analysis === a && r.operating_point === o) || {};
   const tOp = op("lr_reduced", "recall_0.60"), d = derived(tOp);
-  const fig = (name, cap) => h("figure", { class: "card" }, h("img", { class: "fig", src: `/api/figures/${name}`, alt: cap }), h("figcaption", { class: "muted", text: cap }));
+  const fig = (name, cap) => h("figure", { class: "card" }, h("img", { class: "fig", src: `/api/figures/${name}`, alt: cap, loading: "lazy", onclick: () => lightbox(`/api/figures/${name}`, cap) }), h("figcaption", { class: "muted", text: cap }));
   const rare = M.rare_event || {};
   const out = [
     h("div", { class: "card" }, h("h3", { text: "Approved, deployed model" }),
@@ -313,6 +321,7 @@ function resultCard(r) {
     h("div", { class: "row" }, h("div", {}, h("div", { class: "muted", text: "Model score (probability on the training-sample scale)" }), h("div", { class: "big", text: pct(r.probability, 2) })),
       h("div", {}, h("div", { class: "muted", text: "Relative to training prevalence" }), h("div", { class: "big", text: `${fmt(r.ratio_to_training_prevalence, 1)}×` })),
       h("div", {}, h("div", { class: "muted", text: `Decision at threshold ${fmt(r.threshold, 5)} (${r.operating_point})` }), h("div", { class: "big", text: r.above_threshold ? "above" : "below" }))),
+    scoreMeter(r),
     h("p", { text: r.interpretation }),
     r.limitations ? h("ul", { class: "muted" }, r.limitations.map((x) => h("li", { text: x }))) : null,
     ex ? h("div", {}, h("h3", { text: "How the answers moved the score (log-odds vs the average training adult)" }),
@@ -320,6 +329,20 @@ function resultCard(r) {
       hbarChart({ items: ex.contributions.map((c) => ({ label: c.field, value: c.log_odds })), diverging: true, xLabel: "contribution to log-odds", fmtV: (v) => fmt(v, 3) }),
       h("p", { class: "muted", text: ex.note })) : null,
     h("p", { class: "muted" }, `Model ${r.model_version}. Missing values: ${r.missing_handling || "see schema"}. ${r.disclaimer}`));
+}
+
+// the score on a log scale (0.01%–100%) with the training prevalence and the decision threshold marked
+function scoreMeter(r) {
+  const prev = r.ratio_to_training_prevalence ? r.probability / r.ratio_to_training_prevalence : null;
+  const X = (p) => `${Math.min(100, Math.max(0, ((Math.log10(Math.max(p, 1e-4)) + 4) / 4) * 100)).toFixed(2)}%`;
+  const fill = h("div", { class: "meter-fill" + (r.above_threshold ? " hot" : "") });
+  requestAnimationFrame(() => requestAnimationFrame(() => (fill.style.width = X(r.probability))));
+  return h("div", { class: "meter", role: "img", "aria-label": `Score ${pct(r.probability, 2)} on a log scale; threshold ${pct(r.threshold, 2)}` },
+    h("div", { class: "meter-track" }, fill,
+      prev ? h("span", { class: "meter-mark", style: `left:${X(prev)}` }, h("em", {}, `training prevalence ${pct(prev, 2)}`)) : null,
+      h("span", { class: "meter-mark thr", style: `left:${X(r.threshold)}` }, h("em", {}, `threshold ${pct(r.threshold, 2)}`))),
+    h("div", { class: "meter-scale" }, ["0.01%", "0.1%", "1%", "10%", "100%"].map((t) => h("span", { text: t }))),
+    h("p", { class: "muted", text: "Log scale. Bar = this score." }));
 }
 
 async function scoreRecord(rec, outEl) {
@@ -336,6 +359,8 @@ function predictPage() {
   buildForm(form, { age: 62, sex: "Female", race_ethnicity: "White", education: "Some college", income_group: "Middle", smoking_status: "Former", ever_ecigarette: "No", asthma: "No", hypertension: "Yes", heart_disease: "No", diabetes: "No" });
   form.append(h("div", { class: "row" }, h("button", { type: "submit", text: "Compute score" }), h("span", { class: "muted", text: "Example answers are pre-filled (synthetic)." })));
   form.onsubmit = (e) => { e.preventDefault(); if (form.reportValidity()) scoreRecord(readRecord(form), $("#predict-out")); };
+  $("#predict-out").replaceChildren(h("div", { class: "card placeholder" }, icon("ai-scan"),
+    h("p", { text: "The score, its position against the threshold and the per-answer explanation appear here. Nothing is stored." })));
 }
 
 // ------------------------------------------------------------------------------------------- document
@@ -488,6 +513,8 @@ async function adminPage() {
       { k: "x", label: "action", f: (_, r) => r.status === "evaluated" ? twoClick("Approve", "Confirm approve", act(() => adminApi(`/api/models/${encodeURIComponent(r.model_version)}/approve`, { method: "POST", body: JSON.stringify({ note: "approved in admin UI" }) })))
         : r.status === "approved" ? twoClick(r.kind === "baseline" ? "Roll back to this" : "Deploy", "Confirm: serve this model", act(() => adminApi(`/api/models/${encodeURIComponent(r.model_version)}/deploy`, { method: "POST", body: JSON.stringify({ note: "deployed in admin UI" }) }))) : "–" }],
     models.models, { hl: (r) => r.model_version === models.deployed }));
+  organize(out, "admin");
+  fxEnter($("#admin"));
 }
 
 // ------------------------------------------------------------------------------------------- docs
@@ -512,6 +539,7 @@ function docsPage() {
     REPRODUCIBILITY: "Reproducibility", TEMPORAL_VALIDATION_PROTOCOL: "Temporal validation protocol (not run)", REPORTING_CHECKLIST: "TRIPOD+AI checklist", FINAL_IMPLEMENTATION_AUDIT: "Implementation audit", PRE_SUBMISSION_AUDIT: "Pre-submission audit" };
   const out = $("#docs-out");
   const show = async (name) => {
+    document.querySelectorAll("#docs-buttons button").forEach((b) => b.classList.toggle("on", b.dataset.doc === name));
     out.replaceChildren(spinner("loading…"));
     try {
       if (name === "dictionary") { const rows = await api("/api/data-dictionary"); return out.replaceChildren(h("h2", { text: "Data dictionary (midterm clean dataset)" }), table([{ k: "column", label: "column" }, { k: "meaning", label: "meaning" }, { k: "built_from", label: "NHIS source" }], rows)); }
@@ -519,32 +547,199 @@ function docsPage() {
       out.innerHTML = markdown(await r.text());
     } catch (e) { out.replaceChildren(errorBox(e)); }
   };
-  $("#docs-buttons").replaceChildren(...Object.entries(docs).map(([k, v]) => h("button", { type: "button", class: "secondary", text: v, onclick: () => show(k) })), h("button", { type: "button", class: "secondary", text: "Data dictionary", onclick: () => show("dictionary") }));
+  $("#docs-buttons").replaceChildren(...Object.entries(docs).map(([k, v]) => h("button", { type: "button", class: "chip", "data-doc": k, text: v, onclick: () => show(k) })), h("button", { type: "button", class: "chip", "data-doc": "dictionary", text: "Data dictionary", onclick: () => show("dictionary") }));
   show("PLATFORM_GUIDE");
 }
 
 // ------------------------------------------------------------------------------------------- routing
 async function refreshInfo() {
   S.info = await api("/health");
-  $("#model-pill").textContent = `serving ${S.info.model_version} · threshold ${fmt(S.info.threshold, 5)}`;
+  $("#model-pill span").textContent = `serving ${S.info.model_version} · threshold ${fmt(S.info.threshold, 5)}`;
 }
+// ------------------------------------------------------------------------------------------- dashboard
+// The hero lung is decoration (lung.js); every number on this page is read from the API, as on the other pages.
+function mountLung() {
+  if (S.lungTried) return;
+  S.lungTried = true;
+  const stage = $("#lung-stage");
+  import("./lung.js")
+    .then((m) => {
+      S.lung = m.mountLung(stage, { reduced: matchMedia("(prefers-reduced-motion: reduce)").matches });
+      S.lung.setActive(document.body.dataset.page === "dashboard");
+    })
+    .catch((e) => { stage.classList.add("no-gl"); stage.append(h("p", { class: "gl-fail muted" }, `3D view unavailable in this browser (${e.message}). Everything else works.`)); });
+}
+
+function pixelEdge() {  // stepped pixel border on top of the lime band (square cells, fixed seed)
+  const NS2 = "http://www.w3.org/2000/svg", cols = Math.ceil(Math.max(window.innerWidth, 800) / 12), sv = document.createElementNS(NS2, "svg");
+  for (const [k, v] of Object.entries({ class: "pix-edge", viewBox: `0 0 ${cols} 3`, preserveAspectRatio: "none", "shape-rendering": "crispEdges", "aria-hidden": "true" })) sv.setAttribute(k, v);
+  let seed = 434; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  const px = (x, y) => { const r = document.createElementNS(NS2, "rect"); r.setAttribute("x", x); r.setAttribute("y", y); r.setAttribute("width", 1.02); r.setAttribute("height", 1.02); sv.append(r); };
+  for (let x = 0; x < cols; x++) {
+    const hgt = rnd() < 0.45 ? 0 : rnd() < 0.55 ? 1 : rnd() < 0.6 ? 2 : 3;
+    for (let y = 0; y < hgt; y++) px(x, 2 - y);
+    if (hgt < 2 && rnd() < 0.12) px(x, 0);  // a few loose pixels
+  }
+  return sv;
+}
+
+async function dashboardPage() {
+  mountLung();
+  const [p, M] = await Promise.all([api("/api/project"), api("/api/model/metrics")]);
+  const c = p.cohort;
+  const te = (M.test_metrics || []).find((r) => r.model === "lr_reduced" && r.subset === "all") || {};
+  const op = (M.test_operating || []).find((r) => r.model === "lr_reduced" && r.operating_point === "recall_0.60") || {};
+  const cv = (M.cv_summary || []).find((r) => r.analysis === "logreg_reduced") || {};
+  if (p.question) $("#hero-q").textContent = p.question;
+
+  const F = { int, pct2: (v) => pct(v, 2), f3: (v) => fmt(v, 3), f2: (v) => fmt(v, 2) };
+  const kpi = (ic, label, value, f, ...sub) => h("div", { class: "card kpi tile" },
+    h("div", { class: "kpi-top" }, h("span", { class: "k", text: label }), icon(ic)),
+    h("div", { class: "v", "data-count": value, "data-fmt": f, text: value == null ? "–" : F[f](value) }),
+    h("div", { class: "sub" }, ...sub));
+  const kpis = h("div", { class: "kpis" },
+    kpi("users", "Adults in cohort", c.all.adults, "int", "NHIS 2019–2023, corrected cohort"),
+    kpi("human", "Reported cases", c.all.cases, "int", `prevalence ${pct(c.all.prevalence, 2)}`),
+    kpi("chart-line", "Average precision", te.ap, "f3", tag("test", "internal test"), `no-skill ${fmt(te.prevalence, 4)}`),
+    kpi("target", "ROC-AUC", te.roc_auc, "f3", tag("test", "internal test"), "secondary metric"));
+
+  const apMax = Math.max(te.ap || 0, cv.ap_mean || 0) * 1.25 || 1;
+  const bar = (label, v, dim) => h("div", { class: "bar-row" }, h("span", { text: label }),
+    h("div", { class: "track" }, h("div", { class: "fill" + (dim ? " dim" : ""), "data-w": `${((100 * (v || 0)) / apMax).toFixed(1)}%` })), h("span", { class: "val", text: fmt(v, 3) }));
+  const signal = h("div", { class: "card" }, h("h3", {}, "How much signal? ", tag("test", "internal test"), tag("cv", "CV")),
+    h("div", { class: "bars" }, bar("model AP, test", te.ap), bar("model AP, CV mean", cv.ap_mean), bar("no-skill AP", te.prevalence, true)),
+    h("p", { class: "muted" }, `${fmt(te.ap / te.prevalence, 1)}× the no-skill value (test 95% interval ${fmt(te.ap_row_lo)}–${fmt(te.ap_row_hi)}). Better than chance, low in absolute terms.`));
+
+  const per = op.precision ? Math.round(1 / op.precision) : null;
+  const waffle = per && per <= 200 ? h("div", { class: "waffle", role: "img", "aria-label": `About 1 in ${per} flagged adults is a reported case` },
+    Array.from({ length: per }, (_, i) => h("i", { class: i === Math.floor(per * 0.74) ? "hot" : null }))) : null;
+  const decision = h("div", { class: "card" }, h("h3", {}, "At the frozen threshold ", tag("test", "internal test")),
+    h("div", { class: "stats" },
+      h("div", {}, h("b", { text: pct(op.recall, 0) }), h("span", { text: `of test cases found (${op.tp} of ${op.tp + op.fn})` })),
+      h("div", {}, h("b", { text: pct(op.flagged_pct / 100, 1) }), h("span", { text: "of adults flagged" })),
+      h("div", {}, h("b", { text: pct(op.precision, 1) }), h("span", { text: "of flagged are cases" }))),
+    waffle,
+    per ? h("p", { class: "muted", text: `About 1 in ${per} flagged adults is a reported case. Threshold chosen on training data only.` }) : null);
+
+  const MODS = [
+    ["predict", "algorithm", "Score answers", "Enter one person's survey answers; see the score, the threshold and how each answer moved it."],
+    ["document", "file-text", "Read a document", "Upload a PDF, DOCX or TXT; review every extracted value before anything is scored."],
+    ["batch", "database", "Score a dataset", "Validate a CSV or XLSX, see every excluded row, download the scores."],
+    ["performance", "chart-line", "Evidence", "Cross-validation and internal-test results, thresholds, calibration, subgroups."],
+  ];
+  const mods = h("div", { class: "mods" }, MODS.map(([id, ic, title, text]) => h("a", { class: "card mod", href: `#${id}` },
+    h("span", { class: "mod-ic" }, icon(ic)), h("h3", { text: title }), h("p", { text }),
+    h("span", { class: "mod-go" }, "Open", icon("arrow-right")))));
+
+  const band = h("div", { class: "limeband" }, pixelEdge(),
+    h("div", { class: "lb-grid" },
+      h("div", {}, h("p", { class: "lb-k" }, icon("target"), "What the model describes"), h("p", { class: "lb-big", text: p.target.definition }), h("p", { text: p.target.type })),
+      h("div", {}, h("p", { class: "lb-k" }, icon("close"), "What it is not"), h("ul", {}, p.target.is_not.map((x) => h("li", {}, x))))));
+
+  const label = (t) => h("div", { class: "sec-label", text: t });
+  $("#dash-body").replaceChildren(kpis, label("Signal"), h("div", { class: "duo" }, signal, decision), label("Tools"), mods, band);
+}
+
+// ------------------------------------------------------------------------------------------- page organisation
+// Long pages are split at their h2 headings into numbered blocks with a sticky "jump to" bar and scroll-spy.
+function organize(body, id) {
+  if (!body || [...body.children].some((k) => k.classList.contains("block"))) return;
+  const groups = [];
+  let cur = { title: null, nodes: [] };
+  for (const k of [...body.children]) {
+    if (k.tagName === "H2") { if (cur.title || cur.nodes.length) groups.push(cur); cur = { title: k, nodes: [] }; } else cur.nodes.push(k);
+  }
+  groups.push(cur);
+  if (groups.filter((g) => g.title).length < 2) return;
+  let n = 0;
+  const blocks = groups.map((g) => {
+    const sec = h("section", { class: "block", "aria-label": g.title ? g.title.textContent : "Summary" });
+    if (g.title) { sec.id = `${id}-${++n}`; sec.append(h("div", { class: "block-head" }, h("span", { class: "block-n", text: String(n).padStart(2, "0") }), g.title)); }
+    sec.append(...g.nodes);
+    return sec;
+  });
+  const smooth = !(window.FX && window.FX.reduced());
+  const chips = blocks.filter((b) => b.id).map((b) => h("button", { type: "button", class: "chip", "data-target": b.id, onclick: () => b.scrollIntoView({ behavior: smooth ? "smooth" : "auto", block: "start" }) },
+    h("b", { text: b.querySelector(".block-n").textContent }), b.querySelector("h2").textContent));
+  body.replaceChildren(h("nav", { class: "toc", "aria-label": "On this page" }, h("span", { class: "toc-k", text: "Jump to" }), chips), ...blocks);
+  const spy = new IntersectionObserver((entries) => entries.forEach((e) => {
+    if (e.isIntersecting) chips.forEach((c) => c.classList.toggle("on", c.dataset.target === e.target.id));
+  }), { rootMargin: "-35% 0px -60% 0px" });
+  blocks.filter((b) => b.id).forEach((b) => spy.observe(b));
+}
+
+function lightbox(src, cap) {
+  const lb = $("#lightbox"), img = lb.querySelector("img");
+  img.src = src; img.alt = cap; lb.querySelector("figcaption").textContent = cap;
+  lb.hidden = false;
+  if (window.gsap && !(window.FX && window.FX.reduced())) window.gsap.fromTo(lb.querySelector("figure"), { scale: 0.94, autoAlpha: 0 }, { scale: 1, autoAlpha: 1, duration: 0.35, ease: "power3.out" });
+}
+
+function initDrops() {  // show the chosen file name; highlight while dragging over
+  document.querySelectorAll(".drop").forEach((d) => {
+    const inp = d.querySelector("input[type=file]"), name = d.querySelector(".drop-name"), orig = name.innerHTML;
+    inp.addEventListener("change", () => {
+      const f = inp.files[0];
+      d.classList.toggle("has-file", !!f);
+      if (f) name.textContent = `${f.name} · ${(f.size / 1024).toFixed(1)} KB`; else name.innerHTML = orig;
+    });
+    ["dragenter", "dragover"].forEach((t) => inp.addEventListener(t, () => d.classList.add("over")));
+    ["dragleave", "drop"].forEach((t) => inp.addEventListener(t, () => d.classList.remove("over")));
+  });
+}
+
+// ------------------------------------------------------------------------------------------- routing
 const PAGES = {
-  overview: async () => $("#overview-body").replaceChildren(...(await overview())),
-  performance: async () => $("#performance-body").replaceChildren(...(await performance())),
+  dashboard: dashboardPage,
+  overview: async () => { $("#overview-body").replaceChildren(...(await overview())); organize($("#overview-body"), "overview"); },
+  performance: async () => { $("#performance-body").replaceChildren(...(await performancePage())); organize($("#performance-body"), "performance"); },
   predict: predictPage, document: documentPage, batch: batchPage, contribute: contributePage, admin: adminPage, docs: docsPage,
 };
+const ORDER = Object.keys(PAGES);  // keyboard 0-8, same order as the rail
+let current = null;
 async function route() {
-  const page = (location.hash || "#overview").slice(1);
-  const name = PAGES[page] ? page : "overview";
-  document.querySelectorAll("main > section").forEach((sec) => (sec.hidden = sec.id !== name));
-  document.querySelectorAll("#nav a").forEach((a) => a.classList.toggle("active", a.getAttribute("href") === `#${name}`));
+  const page = (location.hash || "#dashboard").slice(1);
+  const name = PAGES[page] ? page : "dashboard";
+  const swap = () => {
+    document.querySelectorAll("main > section").forEach((sec) => (sec.hidden = sec.id !== name));
+    document.querySelectorAll("#nav a").forEach((a) => {
+      const on = a.getAttribute("href") === `#${name}`;
+      a.classList.toggle("active", on);
+      if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+    });
+    document.body.dataset.page = name;
+    window.scrollTo({ top: 0, behavior: "instant" });
+    if (S.lung) S.lung.setActive(name === "dashboard");
+  };
+  if (current && current !== name && window.FX) await window.FX.wipe(swap); else swap();
+  current = name;
+  const sec = document.getElementById(name);
+  fxEnter(sec);
   if (!S.loaded[name] || name === "admin") {
     S.loaded[name] = true;
-    try { await PAGES[name](); } catch (e) { document.getElementById(name).append(errorBox(e)); S.loaded[name] = false; }
+    try { await PAGES[name](); } catch (e) { sec.append(errorBox(e)); S.loaded[name] = false; }
+    fxEnter(sec);
   }
 }
+let chain = Promise.resolve();
+const queueRoute = () => (chain = chain.then(route, route));  // one transition at a time
+
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") { $("#lightbox").hidden = true; return; }
+  if (e.altKey || e.ctrlKey || e.metaKey || (e.target.closest && e.target.closest("input, select, textarea, [contenteditable]"))) return;
+  const i = "012345678".indexOf(e.key);
+  if (e.key.length === 1 && i >= 0 && ORDER[i]) location.hash = `#${ORDER[i]}`;
+});
+
 (async () => {
-  try { [S.schema] = await Promise.all([api("/api/schema"), refreshInfo()]); }
-  catch (e) { document.querySelector("main").prepend(errorBox(new Error("the API is not reachable: " + e.message))); return; }
-  window.addEventListener("hashchange", route); route();
+  initDrops();
+  $("#lightbox").addEventListener("click", () => ($("#lightbox").hidden = true));
+  try {
+    [S.schema] = await Promise.all([api("/api/schema"), refreshInfo()]);
+  } catch (e) {
+    document.querySelector("main").prepend(errorBox(new Error("the API is not reachable: " + e.message)));
+    return;
+  }
+  window.addEventListener("hashchange", queueRoute);
+  queueRoute();
 })();
