@@ -128,7 +128,21 @@ decision is made.
 - **How to test:** `gh workflow list --repo ZeinebMegaadi/Lung-cancer-early-detection`; then
   `gh run list --repo ZeinebMegaadi/Lung-cancer-early-detection --branch <branch>`.
 - **Dependencies / blockers:** Owner authorization to publish/push; workflow is currently untracked.
-- **Status:** Unverified / blocked on authorization.
+- **Status (2026-12-20):** The workflow is now on GitHub. Runs for 8dff49d, c2fc6bd and 4dea8e8 passed the Docker job
+  but failed two others:
+  - **Secret scan:** a gitleaks false positive, the Docker image tag on `docs/FINAL_HANDOFF_AUDIT.md` line 208 in
+    commit 8dff49d. It is now listed in `.gitleaksignore`, and a local `gitleaks git` run reports no leaks.
+  - **Tests:** `test_results_registry.py` failed for two reasons:
+    - The registry's source hashes were taken from a Windows CRLF checkout, so 31 of the 32 tracked files differ on
+      the LF runner. Their content is unchanged.
+    - CI rebuilds `cohort.csv.gz`, and the gzip header holds the build time, so `cohort.sha256` can never be
+      reproduced.
+  - **Fix:** the hash check now ignores line endings (`same_content` in `scripts/build_results_registry.py`). A
+    rebuilt git-ignored cohort summary is checked value by value, except for that one gzip hash.
+  - **Not changed:** the registry file, `final_v1` and all results.
+  - **Local check, with the cohort rebuilt from the committed raw files:** 131 passed, 5 skipped. Five failed only
+    because the local venv lacks the pinned `pypdf` and `openpyxl`, which CI installs.
+  - **Still to do:** a green remote run has not yet been observed.
 
 #### P1-SEC-01 — Approve a security design before any non-local deployment
 

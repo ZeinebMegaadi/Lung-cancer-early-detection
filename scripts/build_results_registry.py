@@ -32,6 +32,14 @@ def sha256(rel):
     return hashlib.sha256((ROOT / rel).read_bytes()).hexdigest()
 
 
+def same_content(rel, recorded):
+    """True if the file still hashes to `recorded`, whatever its line endings. Git stores text with LF
+    (.gitattributes), a Windows checkout may hold CRLF, and the stored hashes came from such a checkout."""
+    b = (ROOT / rel).read_bytes()
+    lf = b.replace(b"\r\n", b"\n")
+    return recorded in {hashlib.sha256(x).hexdigest() for x in (b, lf, lf.replace(b"\n", b"\r\n"))}
+
+
 def src(rel):
     SOURCES.setdefault(rel, sha256(rel))
     return rel
@@ -525,7 +533,7 @@ def main():
     old = OUT / "verified_results.json"
     if old.exists() and "--accept-changed-sources" not in sys.argv:
         prev = json.loads(old.read_text())["sources"]
-        changed = sorted(k for k, h in SOURCES.items() if k in prev and prev[k] != h)
+        changed = sorted(k for k in SOURCES if k in prev and not same_content(k, prev[k]))
         if changed:
             sys.exit("source files changed since the registry was built (explain, then rerun with "
                      "--accept-changed-sources):\n  " + "\n  ".join(changed))  # fmt: skip

@@ -1,0 +1,3 @@
+# Reviewed gitleaks false positives (CI scans the full history). One fingerprint per line: commit:file:rule:line.
+# docs/FINAL_HANDOFF_AUDIT.md line 208 is the Docker image tag lung-cancer-research-api:handoff-verify-20261216, not a key.
+8dff49ddc97a0d673f4be6efc26f64bef8be352c:docs/FINAL_HANDOFF_AUDIT.md:generic-api-key:208

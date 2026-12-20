@@ -5,7 +5,6 @@ registry value no longer matches a fresh read of its source, if the report, API 
 number, or if a known-wrong historical statement reappears in a current document.
 """
 
-import hashlib
 import json
 import re
 import subprocess
@@ -27,14 +26,32 @@ def _ignored(rel):
     return subprocess.run(["git", "check-ignore", "-q", rel], cwd=ROOT).returncode == 0
 
 
+def _rebuilt_outputs(reg):
+    """Git-ignored build outputs regenerated since the registry was built (CI rebuilds the cohort from the public NHIS
+    files). build-cohort gzips cohort.csv.gz with the build time in the gzip header, so the cohort file's SHA-256 in
+    cohort_summary.json changes on every build even when the rows are identical; every other value must still match."""
+    import scripts.build_results_registry as B
+
+    return {
+        rel
+        for rel, sha in reg["sources"].items()
+        if (ROOT / rel).exists() and _ignored(rel) and not B.same_content(rel, sha)
+    }
+
+
 def test_every_source_still_has_the_hash_recorded_in_the_registry(reg):
+    import scripts.build_results_registry as B
+
     checked = 0
+    rebuilt = _rebuilt_outputs(reg)
     for rel, sha in reg["sources"].items():
         p = ROOT / rel
         if not p.exists():
             assert _ignored(rel), f"tracked registry source missing: {rel}"
             continue  # git-ignored local build output (e.g. data/processed/cohort_summary.json) not present here
-        assert hashlib.sha256(p.read_bytes()).hexdigest() == sha, f"{rel} changed after the registry was built"
+        if rel in rebuilt:
+            continue  # regenerated build output: its values are compared in the next test
+        assert B.same_content(rel, sha), f"{rel} changed after the registry was built"
         checked += 1
     assert checked >= len(reg["sources"]) - 1
 
@@ -44,6 +61,7 @@ def test_registry_values_equal_a_fresh_read_of_the_sources(reg):
         pytest.skip("a git-ignored source is not present")
     import scripts.build_results_registry as B
 
+    rebuilt = _rebuilt_outputs(reg)
     B.SOURCES.clear()
     B.VALUES.clear()
     B.build()
@@ -51,6 +69,8 @@ def test_registry_values_equal_a_fresh_read_of_the_sources(reg):
     stored = {k: v["value"] for k, v in reg["values"].items()}
     assert fresh.keys() == stored.keys()
     for k in fresh:
+        if reg["values"][k]["source"] in rebuilt and reg["values"][k]["selector"] == "sha256":
+            continue  # the gzip file's hash includes its build time (see _rebuilt_outputs)
         assert fresh[k] == pytest.approx(stored[k]) if isinstance(fresh[k], float) else fresh[k] == stored[k], k
     assert B.master_table().to_dict(orient="records") == reg["experiments"]
 
