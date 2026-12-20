@@ -23,7 +23,7 @@ implementation target.
 | Path | Responsibility |
 | --- | --- |
 | `api/main.py` | FastAPI application, validation and error handlers, CORS, routes, model selection, and static website mount. |
-| `web/index.html`, `web/app.js`, `web/style.css`, `web/fx.js`, `web/lung.js`, `web/vendor/` | Bundled website. Plain JavaScript; no frontend package manager, build step, or separate dev server is configured. Third-party files (three.js, GSAP, pixelarticons, fonts) are vendored in `web/vendor/` with versions and licenses in `web/vendor/README.md`. `lung.js` draws a decorative, procedural 3D lung on the dashboard (no data); `fx.js` holds optional visual effects. |
+| `web/index.html`, `web/app.js`, `web/style.css`, `web/fx.js`, `web/lung.js`, `web/vendor/` | Bundled website. Plain JavaScript; no frontend package manager, build step, or separate dev server is configured. Third-party files (three.js, GSAP, pixelarticons, fonts) are vendored in `web/vendor/` with versions and licenses in `web/vendor/README.md`. `lung.js` draws a decorative, procedural 3D lung on the dashboard (no data); `fx.js` holds optional visual effects. `web/slides/` is a presentation deck for the project video (served at `/slides/`, reuses the site's theme and effects; static numbers from the model card); its timed narration and demo steps are in `docs/VIDEO_SCRIPT.md`. |
 | `src/lung_cancer_pipeline/config.py` | Cohort, features, constants, paths, and research framing. Changes can alter methodology. |
 | `src/lung_cancer_pipeline/data.py` | NHIS cohort creation, target and survey fields, split, and test-data guard. |
 | `src/lung_cancer_pipeline/model.py`, `cv.py`, `final.py`, `metrics.py`, `figures.py` | Shared model pipeline, CV, one-time final evaluation, metrics, and figures. |
@@ -36,7 +36,7 @@ implementation target.
 | `results/rare_event_v1/`, `results/experimental_v2/`–`experimental_v4/`, `results/subgroup_uncertainty_v1/` | Historical/post-freeze analyses; not new approved models. |
 | `scripts/` | Research runs, registry/report builders, verification, download, and Docker smoke utilities. Inspect output paths before running. |
 | `tests/` | Pytest unit, API, synthetic end-to-end, platform, registry, and data tests. |
-| `docs/report/` | LaTeX research report, generated tables, figures, and archived editions. |
+| `docs/report/` | LaTeX research report, generated tables, figures, and archived editions. The 2026-12-20 source revision (§9 website section and screenshots, see `docs/FINAL_REPORT_CHANGELOG.md`) is not yet compiled: `project_research_report.pdf` is still the 2026-12-15 edition until it is rebuilt where the LaTeX packages are available. |
 | `data/` | Raw, cleaned, and derived data. Do not add participant-level or restricted data. |
 | `.github/workflows/ci.yml` | Defined CI workflow. It was untracked in the inspected worktree and no GitHub run was visible. |
 | `Dockerfile`, `docker-compose.yml`, `.dockerignore` | Container build, local-only port binding, read-only model mount, and state volume. |

@@ -1,5 +1,27 @@
 # Final report changelog
 
+## Revision of 2026-12-20 (website section and screenshots; PDF not yet rebuilt)
+
+The 49-page edition it replaces (PDF and sources) is preserved in `docs/report/archive/edition_2026-12-15c/`.
+final_v1, its threshold, its test results and every generated number and table are unchanged; only §9 changed.
+
+- **§9 intro and Fig. 13:** the website now has a dashboard and a documentation page; the architecture node lists
+  all nine sections.
+- **§9.1 (new paragraph):** plain HTML/CSS/JavaScript with no build step; three.js and GSAP bundled in `web/vendor/`;
+  the dashboard's 3D lung is procedural and decorative (no data); animations off under reduced motion.
+- **§9.2:** new items "Dashboard" and "Documentation"; "Performance dashboard" renamed "Performance page".
+- **§9.3 (new) "The website in use":** five figures (14–18) of the running application, captured on 2026-12-20 with
+  synthetic files from `examples/demo/` only (dashboard; threshold explorer; prediction and document review; batch
+  scoring; experiment report and model registry). Every value in the text and captions was read from the pages at
+  capture time; the threshold-explorer values equal Table `tab:rare-sweep`. Images: `docs/report/figures/web_*`.
+- **§9 Limits:** the website's workflows are covered by API tests, not by an automated browser test suite.
+- **Build status:** `build.py` cannot run in this checkout (`data/processed/` is absent) and the local MiKTeX lacks
+  packages the preamble needs (geometry, caption, natbib, cleveref, fancyhdr, titlesec and others). No packages were
+  to be installed, so `project_research_report.pdf` is still the 2026-12-15 edition. A preview built in a scratch
+  copy with stand-ins for the missing packages had no undefined references, citations or number keys; it is not a
+  publishable PDF. Rebuild with pdfLaTeX + BibTeX (`main.tex`) where the packages are available, inspect §9, then
+  replace the published PDF.
+
 ## Revision of 2026-12-15 (handoff audit; 49 pages)
 
 The 48-page edition it replaces is preserved byte-identical in `docs/report/archive/edition_2026-12-15b/`.

@@ -1,8 +1,8 @@
 \section{Website and system implementation}\label{sec:platform}
 
-The approved model is served by a local research application: a FastAPI service \citep{fastapi} that also serves a
-plain HTML/JavaScript website. It is an academic demonstration, not clinical or production software, and it adds no
-evidence about how good the model is. The full user guide is \texttt{docs/PLATFORM\_GUIDE.md}.
+The approved model is served by a local research application: a FastAPI service \citep{fastapi} that also serves the
+project website. It is an academic demonstration, not clinical or production software, and it adds no evidence about
+how good the model is. The full user guide is \texttt{docs/PLATFORM\_GUIDE.md}.
 
 \subsection{Architecture}
 \begin{figure}[H]
@@ -12,7 +12,7 @@ evidence about how good the model is. The full user guide is \texttt{docs/PLATFO
   art/.style={box, draw=accent, very thick, fill=white},
   grp/.style={draw=rulegray, dashed, rounded corners=3pt, inner sep=5pt},
   ar/.style={-{Stealth[length=2mm]}, thick, ink}]
-\node[box] (web) at (0, 0) {\textbf{Website} (\texttt{web/})\\ overview, performance, predict, document, batch, contribute, admin};
+\node[box] (web) at (0, 0) {\textbf{Website} (\texttt{web/})\\ dashboard, overview, performance, predict, document, batch, contribute, admin, documentation};
 \node[box] (api) at (4.0, 0) {\textbf{FastAPI} (\texttt{api/main.py})\\ schema from manifest, validation, logging};
 \node[box] (pred) at (8.0, 0.95) {\texttt{predict.py}\\ validate and score};
 \node[box] (upl) at (8.0, -0.95) {\texttt{uploads.py}\\ PDF/DOCX/TXT, CSV/XLSX checks};
@@ -34,11 +34,20 @@ evidence about how good the model is. The full user guide is \texttt{docs/PLATFO
 API and the command line. The approved artifact is mounted read-only; candidates live in a separate registry.}\label{fig:arch}
 \end{figure}
 
+The website is plain HTML, CSS and JavaScript, with no build step or front-end package manager, and it calls the API
+with relative addresses from the same origin. Its only third-party code, three.js and GSAP, is bundled in
+\texttt{web/vendor/} together with the fonts, icons and licences, so the site needs no external resources. three.js
+draws an illustrative 3D lung on the dashboard: the model is generated procedurally, uses no data and is labelled as an
+illustration. Page transitions and number animations are switched off when the browser requests reduced motion.
+
 \subsection{Functions}
 \begin{itemize}[leftmargin=*]
+  \item \textbf{Dashboard.} The landing page: the research question and its scope, the headline numbers of this
+  report read from the saved evidence (cohort, cases, test AP and ROC-AUC, decisions at the frozen threshold), and
+  links to the tools.
   \item \textbf{Research overview.} Question, outcome definition (and what it is not), cohort and class balance,
   data sources, feature sets, methodology and limitations.
-  \item \textbf{Performance dashboard.} The saved final\_v1 evidence of this report: CV and test metrics, decisions
+  \item \textbf{Performance page.} The saved final\_v1 evidence of this report: CV and test metrics, decisions
   at the frozen threshold, confusion matrix, saved curves, an interactive threshold explorer, the rare-event
   comparison, permutation importance and subgroups. Every block is tagged with its evaluation population (CV,
   internal test, training OOF); no curve is redrawn from summary statistics.
@@ -59,12 +68,97 @@ API and the command line. The approved artifact is mounted read-only; candidates
   \item \textbf{Approval and version management.} A candidate must be approved before deployment; deployment
   re-verifies the artifact (hash, allowed types, library versions, identical input schema) before the registry
   changes. final\_v1 can always be restored, and every step is recorded in a version history.
+  \item \textbf{Documentation.} The project's reference documents and the data dictionary, served from an
+  allow-list and shown inside the site.
 \end{itemize}
 
 \keybox{\textbf{Uploaded data never retrain the approved model.} Uploads are validated and, at most, stored as
 pending. Each later step is a separate administrator action, protected by a token; without a token, administration
 is disabled. A candidate is evaluated on a split of its own upload, so its score describes that dataset, not NHIS
 adults; approving and deploying it demonstrates governance, not a validated improvement.}
+
+\subsection{The website in use}\label{sec:web-use}
+The screenshots in this subsection were taken from the running application on 20 December 2026, with the approved
+model \texttt{lr\_reduced@final\_v1+8aa1ec783746} served at its frozen threshold (0.00975). Every input is one of the
+synthetic demonstration files in \texttt{examples/demo/}; no real person's data were used. Each page carries the scope
+notice visible at the top of \cref{fig:web-dash}, and the badge at the top right always names the model being served.
+
+\begin{figure}[H]
+\centering\includegraphics[width=\linewidth]{web_dashboard.jpg}
+\caption{Dashboard. The headline numbers are read from the saved final\_v1 evidence (\cref{sec:test}). The 3D lung
+is a procedurally generated illustration, not patient data; it can be rotated and pulsed with the mouse.}\label{fig:web-dash}
+\end{figure}
+
+\paragraph{Evidence} The performance page shows only saved results, each block tagged with its evaluation
+population. In the threshold explorer (\cref{fig:web-perf}) a slider steps through the saved threshold sweep; the
+table gives recall, precision, specificity, the number of adults flagged and the confusion counts at the selected
+threshold, from out-of-fold predictions on the training rows averaged over the five repetitions, and the chart shows
+how recall, precision and the share flagged change with the threshold. These are the values of \cref{fig:sweep} and
+\cref{tab:rare-sweep}: at the frozen operating point, recall 0.60, precision 0.020 and 12.3\% of adults flagged.
+
+\begin{figure}[H]
+\centering\includegraphics[width=\linewidth]{web_performance}
+\caption{Threshold explorer on the performance page, at the frozen operating point (recall 0.60). Values are
+out-of-fold predictions on the training rows (tag ``training OOF''); the held-out test results are shown in a
+separate block of the same page.}\label{fig:web-perf}
+\end{figure}
+
+\paragraph{One person} The prediction form is generated from the schema of the served model and is pre-filled with a
+synthetic example: a 62-year-old White woman with some college education and middle income, a former smoker who has
+never used e-cigarettes, with hypertension and without asthma, heart disease or diabetes. She scores 0.74\%, 1.8 times
+the training prevalence of 0.41\% and below the threshold (\cref{fig:web-predict}). The bars show each answer's
+contribution to the log-odds relative to the average training adult; smoking status and age move the score most.
+In \texttt{person\_document.docx} the extraction reads eight fields explicitly, infers two (age and sex, the latter
+from ``F''), and leaves the income empty because its value is ambiguous (\cref{fig:web-doc}). COPD and pack-years are
+found in the file and listed as not used, with the reason. The scoring button stays disabled until every field is
+filled in and the reviewer has ticked the confirmation.
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}[t]{0.335\linewidth}\centering
+\includegraphics[width=\linewidth]{web_predict}\caption{Score and explanation}\label{fig:web-predict}
+\end{subfigure}\hfill
+\begin{subfigure}[t]{0.625\linewidth}\centering
+\includegraphics[width=\linewidth]{web_document}\caption{Values extracted from a document, before review}\label{fig:web-doc}
+\end{subfigure}
+\caption{Scoring one set of answers. (a)~Result for the pre-filled synthetic example, with the limitations printed
+next to every score; the explanation is the model's arithmetic, not a cause. (b)~Extraction from the synthetic file
+\texttt{person\_document.docx}: each field carries its status, and nothing can be scored until all values are
+reviewed and confirmed.}\label{fig:web-review}
+\end{figure}
+
+\paragraph{A dataset} \texttt{batch\_unlabelled.csv} has 300 rows, of which 297 are usable; the three excluded rows,
+with one invalid value each (sex, income group and age), are listed by file line rather than dropped silently, and the
+\texttt{person\_id} column is recognised as an identifier and ignored (\cref{fig:web-batch}). Of the 297 scored rows,
+30 (10.1\%) are at or above the threshold and the mean score is 0.73\%; the scores can be downloaded as a CSV file.
+
+\begin{figure}[H]
+\centering\includegraphics[width=0.8\linewidth]{web_batch}
+\caption{Validation report and scores for the synthetic file \texttt{batch\_unlabelled.csv}. The file has no
+\texttt{lung\_cancer} column, so it can be scored but not used for training.}\label{fig:web-batch}
+\end{figure}
+
+\paragraph{Governance} Submitting \texttt{training\_labelled.csv} (6{,}000 rows, 147 cases) stored it as pending and
+changed no model. An administrator then approved it into a snapshot and trained a candidate on 4{,}800 of its rows
+(118 cases). The experiment report scores the candidate and the deployed model on the same snapshot-internal test part
+of 1{,}200 rows and 29 cases (\cref{fig:web-report}): AP 0.092 (95\% bootstrap interval 0.067--0.150) against 0.058,
+but the interval of the difference, 0.033 ($-0.025$ to 0.096), includes zero, and the data are synthetic. After two
+further explicit actions, approve and deploy, the registry showed the candidate serving and final\_v1 available for
+roll-back (\cref{fig:web-registry}); one roll-back action restored final\_v1.
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}{\linewidth}\centering
+\includegraphics[width=\linewidth]{web_admin_report}\caption{Experiment report of the candidate trained on the
+synthetic contribution}\label{fig:web-report}
+\end{subfigure}\par\medskip
+\begin{subfigure}{\linewidth}\centering
+\includegraphics[width=\linewidth]{web_admin_registry}\caption{Model registry after the candidate was approved and
+deployed}\label{fig:web-registry}
+\end{subfigure}
+\caption{Administration of the synthetic contribution. The report states that a score on a split of the uploaded data
+says nothing about NHIS adults; deploying the candidate demonstrates the governed lifecycle, not a better model.}\label{fig:web-admin}
+\end{figure}
 
 \subsection{Engineering verification}
 The model artifact is saved with \texttt{skops}, which loads only allow-listed types, and is refused if its SHA-256
@@ -78,7 +172,8 @@ current code and the same checks were re-run, passing \R{dockerNow-passed} of \R
 \texttt{docker run} and \R{composeNow-passed} of \R{composeNow-checks} with \texttt{docker compose}
 (\texttt{results/handoff\_audit/}). The current test-suite count is reported in \cref{app:repro}.
 
-\paragraph{Limits} The service binds to 127.0.0.1 and has no user accounts, rate limiting or TLS. There is no ethics
+\paragraph{Limits} The service binds to 127.0.0.1 and has no user accounts, rate limiting or TLS. The website's
+workflows are covered by the API tests, not by an automated browser test suite. There is no ethics
 or data-protection basis for real health records; the demonstration uses synthetic files only
 (\texttt{examples/demo/}). Candidates are never compared with final\_v1 on a common, independently governed
 benchmark from the intended population, so no candidate can be shown to be better for NHIS adults.
