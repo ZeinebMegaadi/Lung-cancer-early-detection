@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>LUNG/HX · project presentation</title>
+  <link rel="preload" href="../vendor/fonts/departure-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../vendor/fonts/jetbrains-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="slides.css">
+  <link rel="icon" href="data:,">
+  <script type="importmap">{ "imports": { "three": "../vendor/three/three.module.js", "three/addons/": "../vendor/three/addons/" } }</script>
+</head>
+<!-- Presentation deck for the project video. Keys: → / space / click = next, ← = back, F = fullscreen,
+     H = hide the frame (logo, progress, counter), Home / End. #3 opens slide 3. Same theme and effects as the site
+     (../style.css, ../fx.js, ../lung.js). Every number is from docs/model_card.md and docs/methodology.md. -->
+<body class="deck-body">
+<canvas id="trail" aria-hidden="true"></canvas>
+<canvas id="wipe" aria-hidden="true"></canvas>
+<div id="reticle" aria-hidden="true"></div>
+
+<main class="deck" id="deck">
+
+  <!-- frame -->
+  <div class="chrome">
+    <div class="brand-mini"><svg class="logo" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"></svg><span>LUNG<em>/</em>HX</span></div>
+    <div class="sec" id="sec"><span id="sec-word">IDEA</span></div>
+    <div class="count" id="count">01 / 10</div>
+    <div class="progress" id="progress"></div>
+  </div>
+
+  <!-- 1 · title -->
+  <section class="slide s-title" data-sec="01 · Idea">
+    <div class="lung-stage" id="lung-stage"><canvas></canvas></div>
+    <div class="intro" id="intro" aria-hidden="true"><pre class="boot" id="boot"></pre><div class="field-wrap" id="field-wrap"><div class="pfield" id="pfield"></div><p class="pf-cap" id="pf-cap">1 adult in ~245 reports a lung-cancer history</p></div><i class="flash" id="flash"></i></div>
+    <div class="title-copy">
+      <p class="kicker" data-in>Data science project · NHIS 2019–2023</p>
+      <h1>Lung cancer<br>history <i>/</i> model</h1>
+      <p class="sub" data-in>Can five years of national health-survey answers identify adults who report having had lung cancer?</p>
+      <p class="tags" data-in><span>research prototype</span><span>pipeline</span><span>API</span><span>dashboard</span></p>
+    </div>
+    <p class="fine" data-in>3D lung: illustration, not patient data</p>
+  </section>
+
+  <!-- 2 · the question -->
+  <section class="slide" data-sec="01 · Idea">
+    <h2 data-in>The question, <em>and why it is hard</em></h2>
+    <div class="body">
+    <div class="q-grid">
+      <div class="q-left">
+        <div class="big-stat" data-in><b data-count="139527" data-fmt="int">139,527</b><span>adults interviewed by the US National Health Interview Survey, 2019–2023</span></div>
+        <div class="big-stat hot" data-in><b data-count="570" data-fmt="int">570</b><span>said a doctor had <strong>ever</strong> told them they had lung cancer</span></div>
+        <div class="target card" data-in>
+          <span class="lab">Target</span>
+          <p>Self-reported <strong>lifetime lung-cancer history</strong>: <code>CANEV_A = 1</code> and <code>LUNGCAN_A = 1</code></p>
+        </div>
+      </div>
+      <div class="q-right card" data-in>
+        <div class="waffle-head"><span class="lab">1 adult in ~245</span><b>0.41%</b></div>
+        <div class="waffle-big" id="waffle"></div>
+        <div class="trap">
+          <svg class="i"><use href="../vendor/icons.svg#i-warning-diamond"/></svg>
+          <p>A model that always says <strong>“no”</strong> is <b class="lime">99.59%</b> accurate and finds nobody. So we judge it by <strong>average precision</strong>, recall and calibration, not accuracy.</p>
+        </div>
+      </div>
+    </div>
+    </div>
+  </section>
+
+  <!-- 3 · what we built -->
+  <section class="slide" data-sec="01 · Idea">
+    <h2 data-in>What we built</h2>
+    <div class="body">
+    <div class="pillars">
+      <article class="pillar card" data-in>
+        <span class="num">01</span><svg class="i"><use href="../vendor/icons.svg#i-algorithm"/></svg>
+        <h3>Research pipeline</h3>
+        <p>Cohort, leakage-safe cross-validation, one frozen model, a test set used exactly once.</p>
+        <code>src/lung_cancer_pipeline</code>
+      </article>
+      <article class="pillar card" data-in>
+        <span class="num">02</span><svg class="i"><use href="../vendor/icons.svg#i-cpu"/></svg>
+        <h3>Inference service</h3>
+        <p>FastAPI loads the verified model and serves a JSON API. Packaged with Docker.</p>
+        <code>api/main.py</code>
+      </article>
+      <article class="pillar card" data-in>
+        <span class="num">03</span><svg class="i"><use href="../vendor/icons.svg#i-analytics"/></svg>
+        <h3>Dashboard</h3>
+        <p>Results, single scoring, document reading, dataset scoring and model governance.</p>
+        <code>web/</code>
+      </article>
+    </div>
+    <div class="isnot" data-in>
+      <span class="lab">It is not</span>
+      <span class="x">a diagnosis</span><span class="x">screening</span><span class="x">early detection</span><span class="x">a future-risk prediction</span>
+    </div>
+    </div>
+  </section>
+
+  <!-- 4 · pipeline -->
+  <section class="slide" data-sec="02 · Pipeline">
+    <h2 data-in>The pipeline, <em>end to end</em></h2>
+    <p class="lead" data-in>One command per stage: <code>python -m lung_cancer_pipeline &lt;stage&gt;</code></p>
+    <div class="track" id="track">
+      <div class="trk-line"><i class="trk-fill"></i><i class="trk-pk"></i></div>
+      <div class="stn" data-step="0"><i></i><div class="lbl"><b>01 · Raw data</b><span>5 public NHIS files, 2019–2023</span><code>download_data.py</code></div></div>
+      <div class="stn" data-step="1"><i></i><div class="lbl"><b>02 · Cohort</b><span>one row per adult, 10,401 re-interviews removed, counts asserted</span><code>build-cohort</code></div></div>
+      <div class="stn" data-step="2"><i></i><div class="lbl"><b>03 · Split</b><span>train 111,565 (459 cases) · test 27,962 (111) locked away</span><code>data.py</code></div></div>
+      <div class="stn" data-step="3"><i></i><div class="lbl"><b>04 · Cross-validation</b><span>5 × 5 nested, grouped by person; C by log-loss; threshold for 60% recall</span><code>cv</code></div></div>
+      <div class="stn" data-step="4"><i></i><div class="lbl"><b>05 · Freeze</b><span>refit on all training rows; artifact + manifest + SHA-256</span><code>train</code></div></div>
+      <div class="stn hotstn" data-step="5"><i></i><div class="lbl"><b>06 · Test once</b><span>held-out evaluation; a lock file refuses a second run</span><code>evaluate-test</code></div></div>
+      <div class="stn" data-step="6"><i></i><div class="lbl"><b>07 · Serve</b><span>API + dashboard + Docker, same model file</span><code>uvicorn api.main:app</code></div></div>
+    </div>
+  </section>
+
+  <!-- 5 · model -->
+  <section class="slide" data-sec="02 · Pipeline">
+    <h2 data-in>The model</h2>
+    <div class="body">
+    <div class="model-grid">
+      <div class="card col" data-in>
+        <span class="lab">11 inputs, as a person would answer</span>
+        <div class="chips" id="chips">
+          <span>age</span><span>sex</span><span>race / ethnicity</span><span>education</span><span>income group</span><span class="key">ever smoked</span><span>e-cigarette</span><span>asthma</span><span>hypertension</span><span>heart disease</span><span>diabetes</span>
+        </div>
+        <p class="note">Missing answers stay explicit as <code>Unknown</code>.</p>
+      </div>
+      <div class="card col" data-in>
+        <span class="lab">One scikit-learn pipeline</span>
+        <ol class="flow">
+          <li><b>derive</b> ever-smoking</li>
+          <li><b>impute</b> age (training median)</li>
+          <li><b>one-hot</b> fixed categories</li>
+          <li><b>standardise</b></li>
+          <li class="out"><b>L2 logistic regression</b> C = 0.1</li>
+        </ol>
+        <p class="note">Flag if score ≥ <b class="lime">0.00975</b>, chosen on training data to find 60% of cases.</p>
+      </div>
+      <div class="card col" data-in>
+        <span class="lab">Why this model</span>
+        <ul class="why">
+          <li><svg class="i"><use href="../vendor/icons.svg#i-check"/></svg>Chosen in advance for calibration and readability</li>
+          <li><svg class="i"><use href="../vendor/icons.svg#i-check"/></svg>XGBoost was no better: AP 0.022 vs 0.024</li>
+          <li><svg class="i"><use href="../vendor/icons.svg#i-check"/></svg>13 class-imbalance strategies: none improved AP</li>
+          <li><svg class="i"><use href="../vendor/icons.svg#i-check"/></svg>COPD, health, BMI left out: they can follow a diagnosis</li>
+        </ul>
+      </div>
+    </div>
+    </div>
+  </section>
+
+  <!-- 6 · results -->
+  <section class="slide" data-sec="02 · Pipeline">
+    <h2 data-in>Results, <em>held-out test set</em></h2>
+    <div class="body">
+    <div class="kpis4">
+      <div class="kpi card" data-in><span class="lab">Average precision</span><b data-count="0.025" data-fmt="f3">0.025</b><small>≈ 6× the no-skill 0.004</small></div>
+      <div class="kpi card" data-in><span class="lab">ROC-AUC</span><b data-count="0.867" data-fmt="f3">0.867</b><small>95% CI 0.840–0.892</small></div>
+      <div class="kpi card" data-in><span class="lab">Calibration slope</span><b data-count="1.05" data-fmt="f2">1.05</b><small>1 = perfect · CI 0.91–1.21</small></div>
+      <div class="kpi card" data-in><span class="lab">Recall at threshold</span><b data-count="0.62" data-fmt="f2">0.62</b><small>flags 12.4% of adults</small></div>
+    </div>
+    <div class="res-grid">
+      <div class="card" data-in>
+        <span class="lab">Average precision</span>
+        <div class="hbars" id="hbars">
+          <div><span>No skill</span><i data-w="6%"></i><b>0.004</b></div>
+          <div><span>Cross-validation</span><i data-w="36%"></i><b>0.024</b></div>
+          <div class="hl"><span>Test (once)</span><i data-w="37.5%"></i><b>0.025</b></div>
+          <div class="ub"><span>Full feature set*</span><i data-w="100%"></i><b>0.067</b></div>
+        </div>
+        <p class="note">* upper bound only: includes answers that can follow a diagnosis.</p>
+      </div>
+      <div class="card" data-in>
+        <span class="lab">Against a simple rule</span>
+        <div class="vs">
+          <div><b>12.4%</b><span>adults flagged by the model<br>recall 0.62</span></div>
+          <div class="dim"><b>21.8%</b><span>flagged by an age 50–80 + ever-smoked rule<br>recall 0.67</span></div>
+        </div>
+        <p class="honest"><svg class="i"><use href="../vendor/icons.svg#i-info-box"/></svg>Precision is about 0.02: 98 of 100 flagged adults are not cases. Modest, and we say so. Internal validation only.</p>
+      </div>
+    </div>
+    </div>
+  </section>
+
+  <!-- 7 · architecture -->
+  <section class="slide" data-sec="03 · Code">
+    <h2 data-in>How the code is organised</h2>
+    <div class="body">
+    <div class="arch-grid">
+      <pre class="tree card" data-in><span class="d">src/lung_cancer_pipeline/</span>
+  config.py     <span class="c"># every fixed setting</span>
+  data.py       <span class="c"># cohort, split, test guard</span>
+  model.py      <span class="c"># the one sklearn pipeline</span>
+  cv.py final.py metrics.py
+  artifacts.py  <span class="c"># verified loading</span>
+  predict.py    <span class="c"># single inference path</span>
+  uploads.py registry.py
+<span class="d">api/</span>main.py      <span class="c"># FastAPI routes</span>
+<span class="d">web/</span>             <span class="c"># dashboard, plain JS</span>
+<span class="d">models/final_v1/</span> <span class="c"># frozen artifacts</span>
+<span class="d">tests/</span>           <span class="c"># 140 pytest tests</span>
+Dockerfile · uv.lock</pre>
+      <div class="layers" data-in>
+        <div class="layer"><svg class="i"><use href="../vendor/icons.svg#i-eye"/></svg><div><b>Browser</b><span>web/ · three.js, GSAP, no build step</span></div></div>
+        <div class="layer"><svg class="i"><use href="../vendor/icons.svg#i-terminal"/></svg><div><b>FastAPI</b><span>api/main.py · validation, uploads, admin token</span></div></div>
+        <div class="layer"><svg class="i"><use href="../vendor/icons.svg#i-zap"/></svg><div><b>predict.py</b><span>same path for CLI, API and dashboard</span></div></div>
+        <div class="layer core"><svg class="i"><use href="../vendor/icons.svg#i-lock"/></svg><div><b>models/final_v1</b><span>frozen · SHA-256 checked on load</span></div></div>
+        <i class="pk"></i>
+      </div>
+    </div>
+    <p class="stack" data-in><span>Python 3.13</span><span>pandas</span><span>scikit-learn 1.9.1</span><span>skops</span><span>FastAPI</span><span>pytest</span><span>uv</span><span>Docker</span></p>
+    </div>
+  </section>
+
+  <!-- 8 · code -->
+  <section class="slide" data-sec="03 · Code">
+    <h2 data-in>Inside: <em>the path of one prediction</em></h2>
+    <div class="body">
+    <div class="code-grid">
+      <div class="win card" data-in>
+        <div class="win-bar"><i></i><i></i><i></i><span>artifacts.py · predict.py</span></div>
+<pre class="code" id="code"><span class="ln c"># artifacts.py: only the exact tested file may load</span>
+<span class="ln">sha = file_sha256(path)</span>
+<span class="ln hl">if sha != manifest["artifact_sha256"]:</span>
+<span class="ln hl">    raise ValueError("does not match the manifest; refusing to load")</span>
+<span class="ln">check_versions(manifest)  <span class="c"># scikit-learn 1.9.1 / skops 0.16.0</span></span>
+<span class="ln"> </span>
+<span class="ln c"># predict.py: one path for CLI, API and dashboard</span>
+<span class="ln">recs = [validate(r, model.schema) for r in records]</span>
+<span class="ln">p = model.pipe.predict_proba(X)[:, 1]</span>
+<span class="ln hl">above = p &gt;= manifest["thresholds"]["recall_0.60"]</span>
+<span class="ln">return {"probability": p, "above_threshold": above,</span>
+<span class="ln">        "disclaimer": DISCLAIMER}</span></pre>
+      </div>
+      <ul class="guards">
+        <li data-in><svg class="i"><use href="../vendor/icons.svg#i-lock"/></svg><div><b>Test set used once</b><span>evaluate-test writes a lock file and refuses to run again</span></div></li>
+        <li data-in><svg class="i"><use href="../vendor/icons.svg#i-shield"/></svg><div><b>Safe loading</b><span>skops type allow-list + hash + pinned versions</span></div></li>
+        <li data-in><svg class="i"><use href="../vendor/icons.svg#i-upload"/></svg><div><b>Uploads in memory</b><span>5 MB cap, content checked, nothing logged</span></div></li>
+        <li data-in><svg class="i"><use href="../vendor/icons.svg#i-git-branch"/></svg><div><b>Governed updates</b><span>new models are candidates; an admin approves, deploys, rolls back</span></div></li>
+      </ul>
+    </div>
+    </div>
+  </section>
+
+  <!-- 9 · demo -->
+  <section class="slide s-demo" data-sec="04 · Demo">
+    <h1>Dashboard <i>/</i> demo</h1>
+    <ol class="stops">
+      <li data-in><span>01</span>Dashboard</li>
+      <li data-in><span>02</span>Performance</li>
+      <li data-in><span>03</span>Score answers</li>
+      <li data-in><span>04</span>Read a document</li>
+      <li data-in><span>05</span>Score a dataset</li>
+      <li data-in><span>06</span>Governance</li>
+    </ol>
+    <p class="fine" data-in>All demo files are synthetic · <code>examples/demo/</code></p>
+  </section>
+
+  <!-- 10 · close -->
+  <section class="slide s-close" data-sec="05 · Wrap-up">
+    <h2 data-in>What we take away</h2>
+    <div class="body">
+    <div class="take">
+      <div class="card" data-in><span class="num">01</span><p>Age and smoking carry most of the signal. A careful model is <strong>modest but honest</strong>: AP 0.025, well calibrated overall.</p></div>
+      <div class="card" data-in><span class="num">02</span><p>The engineering is what makes it trustworthy: <strong>one frozen, hashed model</strong>, a test set used once, 140 tests.</p></div>
+      <div class="card" data-in><span class="num">03</span><p>Limits: survey answers given <strong>after</strong> diagnosis, miscalibrated under 50, internal validation only.</p></div>
+    </div>
+    <div class="next" data-in><svg class="i"><use href="../vendor/icons.svg#i-arrow-right"/></svg>Next: a one-time temporal validation on NHIS 2024–2025, protocol written, not yet run.</div>
+    <h1 class="thanks">Thank <i>/</i> you</h1>
+    </div>
+  </section>
+
+</main>
+
+<script src="../vendor/gsap/gsap.min.js"></script>
+<script src="../vendor/gsap/ScrambleTextPlugin.min.js"></script>
+<script src="../fx.js"></script>
+<script src="slides.js"></script>
+</body>
+</html>
