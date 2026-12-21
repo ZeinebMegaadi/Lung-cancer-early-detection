@@ -128,7 +128,7 @@ decision is made.
 - **How to test:** `gh workflow list --repo ZeinebMegaadi/Lung-cancer-early-detection`; then
   `gh run list --repo ZeinebMegaadi/Lung-cancer-early-detection --branch <branch>`.
 - **Dependencies / blockers:** Owner authorization to publish/push; workflow is currently untracked.
-- **Status (2026-12-20):** The workflow is now on GitHub. Runs for 8dff49d, c2fc6bd and 4dea8e8 passed the Docker job
+- **Status (2026-12-20, resolved):** The workflow is now on GitHub. Runs for 8dff49d, c2fc6bd and 4dea8e8 passed the Docker job
   but failed two others:
   - **Secret scan:** a gitleaks false positive, the Docker image tag on `docs/FINAL_HANDOFF_AUDIT.md` line 208 in
     commit 8dff49d. It is now listed in `.gitleaksignore`, and a local `gitleaks git` run reports no leaks.
@@ -142,7 +142,10 @@ decision is made.
   - **Not changed:** the registry file, `final_v1` and all results.
   - **Local check, with the cohort rebuilt from the committed raw files:** 131 passed, 5 skipped. Five failed only
     because the local venv lacks the pinned `pypdf` and `openpyxl`, which CI installs.
-  - **Still to do:** a green remote run has not yet been observed.
+  - **Resolved:** run 50678016023 for ee4a45f on `feature/frontend-redesign` passed all three jobs (lint and
+    tests, Docker build and smoke test, dependency and secret scans):
+    https://github.com/ZeinebMegaadi/Lung-cancer-early-detection/actions/runs/50678016023. On 2026-12-21 the branch
+    was fast-forwarded into `main`; that push starts CI on `main`, whose result is on GitHub Actions.
 
 #### P1-SEC-01 — Approve a security design before any non-local deployment
 
@@ -314,8 +317,8 @@ running any smoke or registry/report script.
 
 ### Engineering and operations
 
-- GitHub CI execution is unverified: the workflow was untracked in this worktree and GitHub CLI returned no visible
-  workflow/run. Do not claim a green remote CI run.
+- GitHub CI passed on `feature/frontend-redesign` (run 50678016023, commit ee4a45f; see P1-CI-01). On 2026-12-21 the
+  branch was fast-forwarded into `main`; the CI run on `main` is on GitHub Actions.
 - No production identity/accounts, TLS, or API rate limiting are provided. Docker binds to localhost by default.
 - `pyproject.toml` package version `1.0.0` and the Compose image tag `1.1.0` differ; decide whether this is an
   intentional package/platform version distinction before changing either.
@@ -330,7 +333,7 @@ specialist detail.
 
 | Document | Disposition |
 | --- | --- |
-| `README.md` | Rewritten as a short project entry point to this handoff and specialist references. |
+| `README.md` | Short project entry point to this handoff and the specialist references. Since 2026-12-21 it also shows website screenshots, reusing `docs/report/figures/web_*`. |
 | `docs/AI_AGENT_HANDOFF.md` | This single authoritative developer/AI handoff. |
 | `docs/API_REFERENCE.md` | Retained: full route, schema, error, and configuration reference; do not duplicate it here. |
 | `docs/FRONTEND_HANDOFF.md` | Merged into §§4–6 and removed; its full API schemas remain in `API_REFERENCE.md`. |
