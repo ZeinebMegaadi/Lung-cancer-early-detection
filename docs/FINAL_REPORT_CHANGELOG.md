@@ -1,6 +1,24 @@
 # Final report changelog
 
-## Revision of 2026-12-20 (website section and screenshots; PDF not yet rebuilt)
+## Published edition of 2026-12-21 (compiled on Overleaf; 49 pages)
+
+`project_research_report.pdf` is now the final edition submitted for the course. The team compiled it on Overleaf
+from the 2026-12-20 source revision below. It was published as received, without changes.
+
+- **The repo source differs from the PDF.** Edits made on Overleaf were not copied back into `docs/report/`. The
+  visible difference is wording: the PDF says "the final model" where the source says `final_v1`, and "fixed"
+  where the source says "frozen". The PDF is authoritative; rebuilding the source will not reproduce it word for
+  word.
+- **Known wording slips in the published PDF, kept as submitted:**
+  - p. 23: "The saved the final model evidence".
+  - p. 24: a sentence starting with lower-case "the final model".
+  - p. 25, Fig. 14 caption: "the saved the final model evidence".
+  - p. 26: "The recorded the final model test-suite run".
+  - p. 9: a missing closing quote after "LR, reduced.".
+  - p. 11: the heading §6.2 has no text, because its table moved to the next page.
+- **Numbers:** none changed. `final_v1`, its threshold and every result are as in the 2026-12-20 revision.
+
+## Revision of 2026-12-20 (website section and screenshots; compiled 2026-12-21, see above)
 
 The 49-page edition it replaces (PDF and sources) is preserved in `docs/report/archive/edition_2026-12-15c/`.
 final_v1, its threshold, its test results and every generated number and table are unchanged; only §9 changed.

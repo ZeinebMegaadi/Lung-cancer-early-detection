@@ -36,7 +36,7 @@ implementation target.
 | `results/rare_event_v1/`, `results/experimental_v2/`–`experimental_v4/`, `results/subgroup_uncertainty_v1/` | Historical/post-freeze analyses; not new approved models. |
 | `scripts/` | Research runs, registry/report builders, verification, download, and Docker smoke utilities. Inspect output paths before running. |
 | `tests/` | Pytest unit, API, synthetic end-to-end, platform, registry, and data tests. |
-| `docs/report/` | LaTeX research report, generated tables, figures, and archived editions. The 2026-12-20 source revision (§9 website section and screenshots, see `docs/FINAL_REPORT_CHANGELOG.md`) is not yet compiled: `project_research_report.pdf` is still the 2026-12-15 edition until it is rebuilt where the LaTeX packages are available. |
+| `docs/report/` | LaTeX research report, generated tables, figures, and archived editions. `project_research_report.pdf` is the final edition submitted on 2026-12-21. The team compiled it on Overleaf from the 2026-12-20 source revision, which added §9 website screenshots. Wording edits made on Overleaf (for example "the final model" for `final_v1`) are not in the repo source, so the PDF is authoritative; see `docs/FINAL_REPORT_CHANGELOG.md`. |
 | `data/` | Raw, cleaned, and derived data. Do not add participant-level or restricted data. |
 | `.github/workflows/ci.yml` | Defined CI workflow. It was untracked in the inspected worktree and no GitHub run was visible. |
 | `Dockerfile`, `docker-compose.yml`, `.dockerignore` | Container build, local-only port binding, read-only model mount, and state volume. |
